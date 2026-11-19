@@ -18,6 +18,13 @@ TEXT_COLUMNS = ('prod_name', 'product_type_name', 'product_group_name', 'detail_
 ENRICHED_COLUMNS = ('colour_group_name', 'department_name', 'section_name', 'garment_group_name')
 
 
+def base_and_enriched_text(frame):
+    """Current Stage 2 text, and the same text with colour, department, section and garment group."""
+    base = frame.apply(build_text_for_embedding, axis=1)
+    extra = frame[list(ENRICHED_COLUMNS)].fillna('').agg('. '.join, axis=1)
+    return base, base + '. ' + extra
+
+
 def count_image_files(images_dir):
     return sum(len(files) for _, _, files in os.walk(images_dir))
 
@@ -41,8 +48,7 @@ def audit_cold_start_inputs(cohort_csv, articles_csv, images_dir, output_dir, de
         mask = frame.in_embedding_sample
         frame.loc[mask, 'decode_status'] = frame.loc[mask, 'article_id'].map(decoded).to_numpy()
     frame['text_available'] = frame.apply(lambda row: any(clean_text(row.get(c)) for c in TEXT_COLUMNS), axis=1)
-    frame['text_base'] = frame.apply(build_text_for_embedding, axis=1)
-    frame['text_enriched'] = frame.text_base + '. ' + frame[list(ENRICHED_COLUMNS)].fillna('').agg('. '.join, axis=1)
+    frame['text_base'], frame['text_enriched'] = base_and_enriched_text(frame)
 
     keep = ['article_id', 'split', 'launch_week', 'product_group_name', 'in_embedding_sample',
             'image_exists', 'decode_status', 'text_available']

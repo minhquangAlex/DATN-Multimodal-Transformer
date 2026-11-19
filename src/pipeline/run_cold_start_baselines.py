@@ -8,6 +8,7 @@ import argparse
 import platform
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -114,11 +115,9 @@ def score_by_launch_volume(name, split, meta, history, observed, target, pred):
     return rows
 
 
-def run_cold_start_baselines(weekly_dir, articles_csv, output_dir, evaluate_test=False, config=None):
-    config = config or ColdStartConfig()
-    started = time.time()
-    weekly_dir, output = Path(weekly_dir), Path(output_dir)
-    output.mkdir(parents=True, exist_ok=True)
+def prepare_cold_start(weekly_dir, articles_csv, config):
+    """Cohort, samples and leak-free features shared by every cold-start experiment."""
+    weekly_dir = Path(weekly_dir)
     weekly = pd.read_csv(weekly_dir / 'weekly_sales_all.csv', dtype={'article_id': str})
     calendar = pd.read_csv(weekly_dir / 'week_calendar.csv')
     articles = pd.read_csv(articles_csv, dtype={'article_id': str})
@@ -129,10 +128,23 @@ def run_cold_start_baselines(weekly_dir, articles_csv, output_dir, evaluate_test
     meta, history, observed, target = build_samples(matrix, launch, labels, config)
     assert_no_future_information(meta, history, observed, launch.set_index('article_id').launch_index)
     features = history_features(history, observed, meta, week_sin, week_cos)
-
     train_ids = launch.article_id[launch.split == 'train']
-    codes_table = encode_metadata(articles, train_ids)
-    codes = codes_table.reindex(meta.article_id).fillna(0).to_numpy(dtype=np.int64)
+    codes = encode_metadata(articles, train_ids).reindex(meta.article_id).fillna(0).to_numpy(dtype=np.int64)
+    return SimpleNamespace(articles=articles, launch=launch, labels=labels, matrix=matrix, meta=meta,
+                           history=history, observed=observed, target=target, features=features, codes=codes)
+
+
+def run_cold_start_baselines(weekly_dir, articles_csv, output_dir, evaluate_test=False, config=None):
+    config = config or ColdStartConfig()
+    started = time.time()
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    data = prepare_cold_start(weekly_dir, articles_csv, config)
+    weekly_dir = Path(weekly_dir)
+    articles, launch, labels, matrix = data.articles, data.launch, data.labels, data.matrix
+    meta, history, observed, target = data.meta, data.history, data.observed, data.target
+    features, codes = data.features, data.codes
+
     sets = {'h': features, 'm': np.column_stack([features[:, [0, 7, 8]], codes]),
             'hm': np.column_stack([features, codes])}
     n_cat = codes.shape[1]
