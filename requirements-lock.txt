@@ -1,0 +1,19 @@
+# Versions recorded in run_config.json / embedding metadata of the reported results.
+# This is documentation of the environments used, not one installable resolver output.
+#
+# Kaggle GPU (Stage 4-5 training, Python 3.12.13):
+#   torch==2.10.0+cu128  numpy==2.0.2  pandas==2.3.3
+# Embedding extraction (CPU, embeddings/v2/metadata.json):
+#   torch==2.10.0+cpu  transformers==5.0.0  sentence-transformers==5.4.1  Pillow==11.3.0
+#   models: openai/clip-vit-base-patch32 (revision "main", not resolved/pinned in metadata),
+#           sentence-transformers/all-MiniLM-L6-v2 @ 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+#
+# Local CPU environment (Stage 3 baselines, tests, report figures; Python 3.13.3):
+torch==2.14.0
+numpy==2.3.1
+pandas==2.3.0
+Pillow==11.3.0
+pytest==8.4.1
+pytest-cov==7.1.0
+coverage==7.17.3
+matplotlib==3.10.3
