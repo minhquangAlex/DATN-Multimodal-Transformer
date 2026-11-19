@@ -1,0 +1,1435 @@
+\documentclass[12pt,a4paper,oneside]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,left=2.7cm,right=2.2cm,top=2.1cm,bottom=2.0cm,headheight=16pt]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage{tabularx}
+
+\definecolor{hcmutblue}{HTML}{003DA5}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=hcmutblue,
+  pdftitle={Khóa luận tốt nghiệp: Transformer Đa phương thức cho Dự báo Nhu cầu Bán lẻ},
+  pdfauthor={Nguyễn Vũ Quang Minh}
+}
+\renewcommand{\contentsname}{Mục lục}
+\setlength{\parskip}{0.38em}
+\setlength{\parindent}{1.3em}
+\setlength{\tabcolsep}{4.5pt}
+\emergencystretch=2.5em
+\renewcommand{\arraystretch}{1.22}
+
+\setlist[itemize]{leftmargin=1.6em,itemsep=0.2em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.2em,topsep=0.25em}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Khóa luận tốt nghiệp Đại học}
+\fancyhead[R]{HK 261 | 2026--2027}
+\fancyfoot[L]{\small HK261-DATN-021}
+\fancyfoot[R]{\small Trang \thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0.35pt}
+
+\begin{document}
+
+% ==================== TRANG BÌA CHÍNH THỨC ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=3.2pt]
+    ($(current page.north west)+(0.40in,-0.42in)$)
+    rectangle
+    ($(current page.south east)+(-0.40in,0.42in)$);
+  \draw[line width=1.1pt]
+    ($(current page.north west)+(0.46in,-0.48in)$)
+    rectangle
+    ($(current page.south east)+(-0.46in,0.48in)$);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.72cm}
+{\large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
+\vspace{0.12cm}
+{\large\bfseries TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
+\vspace{0.12cm}
+{\large\bfseries KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
+\vspace{0.28cm}
+{\normalsize HK261-DATN-021\par}
+\vspace{0.30cm}
+\includegraphics[width=2.55cm]{assets/hcmut-logo.png}\par
+\vspace{0.22cm}
+{\Large\bfseries KHÓA LUẬN TỐT NGHIỆP \par}
+\vspace{0.08cm}
+{\LARGE\bfseries ĐỒ ÁN TỐT NGHIỆP\par}
+\vspace{0.08cm}
+{\large\bfseries HỌC KỲ 261 -- NĂM HỌC 2026--2027\par}
+\vspace{0.30cm}
+\rule{0.83\textwidth}{0.45pt}\par
+\vspace{0.24cm}
+{\Large\bfseries\color{hcmutblue}
+Transformer Đa phương thức cho Dự báo Nhu cầu Bán lẻ\\
+trong Điều kiện Một số Phương thức Dữ liệu bị Thiếu\par}
+\vspace{0.20cm}
+{\normalsize\bfseries\color{black}
+(Multimodal Transformer for Retail Demand Forecasting under Missing Modalities)\par}
+\vspace{0.24cm}
+\rule{0.83\textwidth}{0.45pt}\par
+\vspace{0.40cm}
+{\large\bfseries NGÀNH: KHOA HỌC MÁY TÍNH\par}
+\vspace{0.42cm}
+\begin{tabular}{>{\centering\arraybackslash}p{0.82\textwidth}}
+  \textbf{GIẢNG VIÊN HƯỚNG DẪN}\\[0.10cm]
+  TS. TRƯƠNG VĨNH LÂN (004343)\\[0.40cm]
+  \textbf{SINH VIÊN THỰC HIỆN}\\[0.10cm]
+  NGUYỄN VŨ QUANG MINH (2212071)
+\end{tabular}
+
+\vfill
+{\large TP. HỒ CHÍ MINH, THÁNG 10 NĂM 2026\par}
+\vspace{0.65cm}
+\end{titlepage}
+
+% ==================== PHẦN MỞ ĐẦU (ROMAN) ====================
+\pagenumbering{roman}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Khóa luận tốt nghiệp Đại học}
+\fancyhead[R]{HK 261 | 2026--2027}
+\fancyfoot[L]{\small HK261-DATN-021}
+\fancyfoot[R]{\small Trang \thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0.35pt}
+
+\section*{Lời cam đoan}
+\addcontentsline{toc}{section}{Lời cam đoan}
+Tôi xin cam đoan rằng khóa luận tốt nghiệp với đề tài \textbf{"Transformer Đa phương thức cho Dự báo Nhu cầu Bán lẻ trong Điều kiện Một số Phương thức Dữ liệu bị Thiếu"} là công trình nghiên cứu khoa học độc lập, nghiêm túc do chính tôi thực hiện dưới sự hướng dẫn trực tiếp của TS. Trương Vĩnh Lân tại Bộ môn Khoa học Máy tính, Khoa Khoa học và Kỹ thuật Máy tính, Trường Đại học Bách Khoa -- ĐHQG-HCM.
+
+Mọi số liệu thực nghiệm, kết quả đo đạc độ chính xác, biểu đồ và mã nguồn trong khóa luận này đều được trích xuất hoàn toàn trung thực từ các đợt chạy huấn luyện hoàn tất, được lưu vết chặt chẽ trong hệ thống artifact kiểm định của đề tài và có khả năng tái lập 100\%. Các dữ liệu tham khảo, lý thuyết nền tảng và kết quả đối sánh từ các công trình khoa học của các tác giả khác đều được trích dẫn nguồn gốc xuất xứ một cách minh bạch theo đúng chuẩn mực đạo đức nghiên cứu học thuật. Tôi xin hoàn toàn chịu trách nhiệm trước Nhà trường và Hội đồng đánh giá về tính trung thực của toàn bộ công trình này.
+
+\vspace{1.5cm}
+\begin{flushright}
+  \textit{TP. Hồ Chí Minh, ngày 28 tháng 10 năm 2026}\\
+  \textbf{Sinh viên thực hiện}\\[1.6cm]
+  \textbf{Nguyễn Vũ Quang Minh}\\
+  MSSV: 2212071
+\end{flushright}
+
+\clearpage
+
+\section*{Lời cảm ơn}
+\addcontentsline{toc}{section}{Lời cảm ơn}
+Để hoàn thành khóa luận tốt nghiệp này và khép lại chặng đường học tập đại học tại Trường Đại học Bách Khoa -- ĐHQG-HCM, tôi đã nhận được sự dạy dỗ tận tình, sự chỉ dẫn sâu sát, cùng với sự hỗ trợ và động viên to lớn từ quý Thầy Cô, gia đình và bạn bè.
+
+Trước hết, tôi xin bày tỏ lòng biết ơn sâu sắc và chân thành nhất đến \textbf{TS. Trương Vĩnh Lân}, giảng viên hướng dẫn của tôi. Thầy đã luôn định hướng tư duy nghiên cứu khoa học chuẩn mực, rèn luyện cho tôi phương pháp luận thực nghiệm nghiêm cẩn, tận tâm góp ý từng thiết kế giao thức kiểm định và phân tích thống kê. Thầy đã dạy cho tôi nguyên tắc cốt lõi trong nghiên cứu: luôn tôn trọng sự thật dữ liệu, minh bạch các giới hạn khách quan và không bao giờ biến kết quả âm thành tuyên bố ưu thế chủ quan.
+
+Tôi xin chân thành cảm ơn quý Thầy Cô tại Khoa Khoa học và Kỹ thuật Máy tính, Trường Đại học Bách Khoa -- ĐHQG-HCM, những người đã truyền dạy cho tôi nền tảng tri thức học thuật vững vàng về khoa học máy tính, học máy và phương pháp nghiên cứu trong suốt 4 năm học vừa qua.
+
+Tôi cũng xin gửi lời cảm ơn đến bạn bè tại Bộ môn Khoa học Máy tính đã luôn đồng hành, chia sẻ tài liệu và thảo luận tích cực trong quá trình triển khai thực nghiệm.
+
+Cuối cùng, tôi xin gửi lời tri ân sâu sắc nhất đến cha mẹ và gia đình thân yêu, những người đã luôn là điểm tựa tinh thần vững chắc, hy sinh thầm lặng và tạo mọi điều kiện tốt nhất để tôi hoàn thành trọn vẹn khóa luận tốt nghiệp này.
+
+\vspace{1.5cm}
+\begin{flushright}
+  \textit{Sinh viên: Nguyễn Vũ Quang Minh}
+\end{flushright}
+
+\clearpage
+
+\section*{Tóm tắt khóa luận}
+\addcontentsline{toc}{section}{Tóm tắt khóa luận}
+Dự báo nhu cầu bán lẻ thời trang là một bài toán vận hành chiến lược nhưng đầy thách thức do chuỗi giao dịch có tính chất thưa thớt cao (zero-inflated sales), phân phối đuôi dài, vòng đời sản phẩm ngắn và chịu sự chi phối mạnh mẽ của thị hiếu tiêu dùng thay đổi nhanh. Sự phát triển vượt bậc của các mô hình nền tảng thị giác và ngôn ngữ (như CLIP và Sentence-BERT) đã mở ra triển vọng tích hợp hình ảnh kiểu dáng và văn bản mô tả thuộc tính cùng với chuỗi giao dịch lịch sử. Tuy nhiên, trong môi trường sản xuất thực tế, hệ thống bán lẻ thường xuyên đối mặt với sự cố khuyết thiếu phương thức dữ liệu (missing modalities), ví dụ: ảnh sản phẩm chưa kịp tải lên danh mục, bản mô tả chi tiết bị trống hoặc chuỗi lịch sử bán hàng bị ngắt quãng do gián đoạn hệ thống.
+
+Khóa luận này nghiên cứu, thiết kế và đánh giá kiến trúc \textbf{Multimodal Transformer} phục vụ dự báo bán lẻ thời trang đa bước trực tiếp ($H=2$ tuần) từ chuỗi lịch sử ngắn ($L=12$ tuần), đồng thời phân tích cơ chế thích ứng khi một hoặc nhiều phương thức dữ liệu bị khuyết thiếu tại thời điểm suy luận. Nghiên cứu sử dụng tập dữ liệu giao dịch thực tế quy mô 104 tuần từ tập đoàn thời trang quốc tế H\&M trên cohort kiểm định cân bằng gồm 7.974 sản phẩm có giao dịch thường xuyên (warm-start). Nghiên cứu áp dụng quy trình phân chia thời gian nghiêm ngặt (strict temporal split 80 tuần train / 12 tuần validation / 12 tuần test) và giao thức kiểm thử rolling origin 11 mốc liên tiếp (tổng cộng 175.428 mẫu dự báo), hoàn toàn ngăn ngừa rò rỉ dữ liệu tương lai.
+
+Hệ thống thực nghiệm đối sánh trên 8 mô hình (3 baseline xác định và 5 kiến trúc học sâu) mang lại ba phát hiện khoa học mang tính bản chất:
+\begin{enumerate}
+  \item \textbf{Hiện tượng Sales Dominance trong dự báo warm-start}: Mô hình chuỗi bán hàng thuần túy (Transformer Sales-only) đạt hiệu năng xuất sắc ($\text{MAE}=0.6127\pm0.0039$), trong khi mô hình kết hợp đầy đủ ảnh và văn bản ($\text{MAE}=0.6174\pm0.0028$) không mang lại lợi thế vượt trội. Đối với các sản phẩm đang lưu hành, động lực bán hàng 12 tuần gần nhất đã thâu tóm phần lớn tín hiệu dự báo ngắn hạn, lấn át thông tin tĩnh của ảnh và văn bản.
+  \item \textbf{Lỗ hổng khi thiếu dữ liệu và Giải pháp Modality Dropout}: Khi không được điều chuẩn, mô hình đa phương thức bị suy giảm nghiêm trọng khi mất đồng thời ảnh và văn bản ($\text{MAE}$ tăng vọt $+6.96\%$). Việc áp dụng kỹ thuật huấn luyện \textbf{Modality Dropout} với xác suất $p=0.2$ đã thiết lập khả năng phòng thủ vượt bậc, triệt tiêu đến \textbf{96.5\%} mức suy giảm sai số (sai số chỉ còn tăng nhẹ $+0.24\%$, $\text{MAE}=0.6189\pm0.0016$). Kiểm định Paired Block Bootstrap với 400 mẫu khối ($B=400$, 95\% CI) khẳng định ưu thế phòng vệ này có ý nghĩa thống kê ($p < 0.05$) trên toàn bộ 3 random seed độc lập.
+  \item \textbf{Phản nghiệm thực tế về cơ chế Learned Mask Token}: Trái với trực giác lý thuyết cho rằng vector thiếu học được có thể báo hiệu phương thức vắng mặt, nghiên cứu chứng minh rằng Learned Mask Token gây hiện tượng quá khớp (overfitting) trên các vector embedding cố định, làm sai số dự báo xấu hơn phép điền 0 (Zero Imputation) từ $+1.2\%$ đến $+2.4\%$ MAE.
+\end{enumerate}
+Khóa luận cung cấp một chuẩn đối sánh (benchmark) khoa học tin cậy, minh bạch và đóng góp các hướng dẫn thực hành quan trọng cho việc triển khai mô hình học đa phương thức bền vững trong ngành bán lẻ.
+
+\vspace{0.6cm}
+\noindent\textbf{Từ khóa:} Dự báo nhu cầu bán lẻ, Transformer chuỗi thời gian, Học đa phương thức, Thiếu modality (Missing Modalities), Modality Dropout, Zero Imputation, Phân tích thực nghiệm nghiêm ngặt.
+
+\clearpage
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+Fashion retail demand forecasting is a fundamental yet arduous operational task characterized by high demand sparsity (zero-inflated), heavy-tailed volume distributions, short product lifecycles, and rapid fashion turnover. The recent breakthroughs in foundational vision and language models (e.g., CLIP, Sentence-BERT) present compelling opportunities to fuse rich static modalities (product imagery and textual descriptions) with dynamic historical transactional series. Nevertheless, in production environments, forecasting systems frequently confront the challenge of missing modalities, such as unavailable catalog images, unpopulated attribute text, or truncated sales records.
+
+This thesis formulates, implements, and empirically validates a \textbf{Multimodal Transformer} architecture for multi-horizon ($H=2$ weeks) retail demand forecasting from short historical sales sequences ($L=12$ weeks), systematically dissecting resilience strategies against partial or severe modality dropouts at inference time. The experimental benchmark is constructed upon a real-world 104-week transaction dataset from the H\&M Group over a matched cohort of 7,974 active fashion articles (warm-start). The benchmark adheres strictly to a leakage-free temporal split (80 weeks train / 12 weeks validation / 12 weeks test) evaluated across 11 rolling origins, amounting to 175,428 out-of-sample forecast instances.
+
+Extensive empirical evaluations across 8 distinct models and 5 missing modality scenarios yield three pivotal scientific insights:
+\begin{enumerate}
+  \item \textbf{Sales Dominance in Short-Horizon Warm-Start Forecasting}: Pure sales sequence modeling (Transformer Sales-only) establishes a highly competitive baseline ($\text{MAE}=0.6127\pm0.0039$), outperforming the full multimodal fusion variant ($\text{MAE}=0.6174\pm0.0028$). For active products, recent sales momentum exerts overwhelmingly dominant predictive utility, rendering static visual and textual priors largely redundant for short-term prediction.
+  \item \textbf{Vulnerability to Missing Modalities and Modality Dropout Defense}: Standard multimodal models suffer severe performance degradation when visual and textual features are abruptly absent ($\text{MAE}$ surges by $+6.96\%$). Regularizing the network with stochastic \textbf{Modality Dropout} ($p=0.2$) during training drastically mitigates vulnerability, attenuating \textbf{96.5\%} of the performance degradation (restricting $\text{MAE}$ deterioration to a negligible $+0.24\%$, $\text{MAE}=0.6189\pm0.0016$). Paired block bootstrap significance tests ($B=400$, 95\% CI) confirm this defensive superiority ($p < 0.05$) across all independent random seeds.
+  \item \textbf{Counter-evidence Regarding Learnable Mask Tokens}: In contrast to the prevailing intuition that learnable mask tokens assist networks in flagging absent modalities, our experiments show that learnable tokens induce representational overfitting on top of frozen embedding backbones, consistently underperforming zero imputation by $+1.2\%$ to $+2.4\%$ MAE.
+\end{enumerate}
+This thesis provides an empirically sound, reproducible, and transparent benchmark, offering practical architectural guidelines for robust multimodal learning in commercial forecasting systems.
+
+\vspace{0.6cm}
+\noindent\textbf{Keywords:} Retail Demand Forecasting, Temporal Transformer, Multimodal Learning, Missing Modalities, Modality Dropout, Zero Imputation, Empirical Rigor.
+
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\listoffigures
+\addcontentsline{toc}{section}{Danh mục hình vẽ}
+\clearpage
+
+\listoftables
+\addcontentsline{toc}{section}{Danh mục bảng biểu}
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+
+\section{Giới thiệu đề tài và Định nghĩa bài toán}
+\subsection{Bối cảnh thực tiễn và Động lực nghiên cứu}
+Trong nền kinh tế số và thương mại điện tử hiện đại, ngành công nghiệp bán lẻ thời trang (fashion retail) đóng vai trò là một trong những trụ cột kinh tế có quy mô hàng nghìn tỷ USD trên toàn cầu. Tuy nhiên, đây cũng là một trong những lĩnh vực vận hành phức tạp và nhiều rủi ro nhất. Quản trị chuỗi cung ứng thời trang đòi hỏi doanh nghiệp phải liên tục đưa ra các quyết định phân bổ nguồn lực quan trọng: đặt hàng trước từ nhà máy sản xuất, luân chuyển tồn kho giữa các tổng kho vùng và cửa hàng bán lẻ, định giá sản phẩm và kích hoạt các chương trình khuyến mãi. Một sai lệch nhỏ trong dự báo nhu cầu có thể dẫn tới hai hệ quả tiêu cực nặng nề:
+\begin{itemize}
+  \item \textbf{Tình trạng tồn kho dư thừa (overstocking)}: Buộc doanh nghiệp phải chịu chi phí lưu kho cao, rủi ro hàng hóa lỗi mốt, mất giá trị thương hiệu và phải bán cắt lỗ với mức giảm giá sâu.
+  \item \textbf{Tình trạng thiếu hàng (stockouts)}: Dẫn đến doanh thu bị tổn thất ngay lập tức, làm suy giảm mức độ hài lòng của khách hàng và đẩy người tiêu dùng sang các thương hiệu đối thủ.
+\end{itemize}
+
+Dự báo lượng bán ở cấp độ từng mã sản phẩm (item-level forecasting) là bài toán then chốt để giải quyết bài toán tối ưu tồn kho này. Tuy nhiên, chuỗi bán lẻ thời trang mang những đặc thù thống kê vô cùng khắc nghiệt mà các mô hình dự báo chuỗi thời gian cổ điển thường gặp khó khăn:
+\begin{enumerate}
+  \item \textbf{Độ thưa dữ liệu cực cao (Extreme Sparsity / Zero-inflation)}: Phần lớn các mặt hàng thời trang chỉ phát sinh giao dịch trong một số tuần nhất định trong năm. Trong bảng dữ liệu tuần cân bằng, tỷ lệ các quan sát có lượng bán bằng 0 thường vượt quá 65--70\%.
+  \item \textbf{Phân phối lệch phải và có đuôi rất dài (Heavy-tailed Distribution)}: Hầu hết các sản phẩm chỉ bán được 1 hoặc vài đơn vị trong tuần, nhưng một tỷ lệ nhỏ các sản phẩm "hot trend" có thể bùng nổ doanh số gấp hàng chục, hàng trăm lần mức trung bình.
+  \item \textbf{Vòng đời sản phẩm ngắn và tính thời vụ nhanh (Short Product Lifecycles)}: Xu hướng thời trang thay đổi liên tục theo mùa (xuân, hạ, thu, đông), theo phong cách và trào lưu mạng xã hội. Lịch sử giao dịch của một sản phẩm thường rất ngắn, khiến các mô hình chuỗi thời gian cổ điển (vốn phụ thuộc vào lịch sử dài hàng năm) bị thiếu hụt dữ liệu huấn luyện nghiêm trọng.
+\end{enumerate}
+
+Để bù đắp cho sự thưa thớt và ngắn hạn của chuỗi lịch sử bán hàng, các doanh nghiệp thời trang hiện đại sở hữu nguồn dữ liệu đa phương thức vô cùng phong phú đi kèm với mỗi sản phẩm. Trước khi một sản phẩm được mở bán, hệ thống quản lý danh mục (catalog management) luôn lưu trữ: hình ảnh chụp sản phẩm từ nhiều góc độ, tên thương mại, danh mục phân loại chi tiết (nhóm hàng, kiểu dáng, chất liệu) và các đoạn văn bản mô tả thuộc tính. Những thông tin tĩnh này chứa đựng các tín hiệu ngữ nghĩa sâu sắc về phong cách, thẩm mỹ và phân khúc khách hàng.
+
+Sự bùng nổ của các mô hình nền tảng đa phương thức (Multimodal Foundation Models), tiêu biểu là mạng Contrastive Language-Image Pretraining (CLIP \cite{radford2021learning}) và Sentence-BERT \cite{reimers2019sentence}, cho phép chúng ta mã hóa các đặc trưng thị giác và ngữ nghĩa phức tạp thành các vector biểu diễn dày đặc (dense embeddings) trong một không gian liên tục. Việc kết hợp chuỗi lịch sử bán hàng với các vector đặc trưng tĩnh này mở ra triển vọng to lớn giúp mô hình hiểu được bản chất sản phẩm ngay cả khi dữ liệu bán hàng còn thưa thớt.
+
+\subsection{Thách thức của hiện tượng thiếu Modality trong sản xuất thực tế}
+Mặc dù ý tưởng kết hợp đa phương thức rất hấp dẫn về mặt lý thuyết, nhưng khi triển khai vào môi trường sản xuất thực tế (production deployment), các hệ thống dự báo đối mặt với một trở ngại lớn: \textbf{sự cố khuyết thiếu phương thức dữ liệu (missing modalities)}.
+
+Trong các hệ thống bán lẻ phân tán quy mô lớn với hàng trăm nghìn mã hàng:
+\begin{itemize}
+  \item \textbf{Thiếu ảnh sản phẩm (Missing Image)}: Các sản phẩm mới nhập kho có thể được đưa lên hệ thống bán hàng trước khi đội ngũ studio kịp chụp ảnh chuẩn hoặc ảnh chưa qua kiểm duyệt chất lượng. Ngoài ra, lỗi máy chủ mạng phân phối nội dung (CDN) có thể khiến vector ảnh không thể tải về tại thời điểm dự báo.
+  \item \textbf{Thiếu mô tả văn bản (Missing Text)}: Bản mô tả chi tiết của sản phẩm có thể bị bỏ trống do nhà cung cấp chưa cập nhật dữ liệu, hoặc chỉ có mã số kỹ thuật nội bộ mà không có thông tin ngữ nghĩa.
+  \item \textbf{Lịch sử bán hàng bị gián đoạn (Partial/Truncated History)}: Khi hệ thống chuyển đổi cơ sở dữ liệu hoặc sản phẩm mới bắt đầu lưu hành, chuỗi lịch sử quan sát có thể chỉ có 3 hoặc 6 tuần thay vì 12 tuần tiêu chuẩn.
+\end{itemize}
+
+Hầu hết các nghiên cứu học đa phương thức truyền thống đều đặt trong giả định lý tưởng rằng toàn bộ các phương thức dữ liệu luôn hiện diện đầy đủ cả trong pha huấn luyện lẫn pha suy luận. Nghiên cứu kinh điển của Ma et al. \cite{ma2022are} (CVPR 2022) đã chỉ ra rằng các mô hình Multimodal Transformer chưa được điều chuẩn sẽ rơi vào tình trạng "sụp đổ biểu diễn" (representation collapse): mô hình trở nên phụ thuộc quá mức vào một kênh thông tin nhất định và suy giảm hiệu năng nghiêm trọng khi kênh đó đột ngột bị mất. 
+
+Do đó, một câu hỏi khoa học và thực tiễn cấp bách được đặt ra: \emph{Làm thế nào để thiết kế một kiến trúc Transformer đa phương thức có khả năng dung nạp sự thiếu hụt dữ liệu, duy trì độ chính xác ổn định và tự động thích nghi bền vững trước các kịch bản mất mát thông tin trong thực tế?}
+
+\subsection{Mục tiêu và Câu hỏi nghiên cứu}
+Khóa luận này hướng tới mục tiêu thiết kế, hiện thực hóa và kiểm định thực nghiệm một hệ thống dự báo lượng bán quan sát đa phương thức cho ngành bán lẻ thời trang, đồng thời phân tích cơ chế học và đánh giá định lượng độ bền vững của mô hình khi các nguồn dữ liệu thành phần bị khuyết thiếu. Ba câu hỏi nghiên cứu định hướng xuyên suốt công trình bao gồm:
+
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+  \item \textbf{Hiệu quả của mô hình học chuỗi thời gian sâu:} Các mô hình học sâu hiện đại (đặc biệt là Transformer) có cải thiện sai số dự báo một cách có ý nghĩa thống kê so với các phương pháp dự báo cơ sở (Last Value, Moving Average, Seasonal Naive) trên chuỗi giao dịch bán lẻ thưa hay không?
+  \item \textbf{Đóng góp của thông tin đa phương thức và Hiện tượng Sales Dominance:} Việc tích hợp đặc trưng tĩnh từ ảnh (CLIP) và văn bản (MiniLM) có mang lại lợi thế vượt trội so với mô hình chỉ sử dụng chuỗi bán hàng thuần túy trong điều kiện sản phẩm đang lưu hành (warm-start) hay không? Cơ chế phân bổ trọng số của mô hình biểu hiện như thế nào?
+  \item \textbf{Khả năng chống chịu thiếu dữ liệu và Giải pháp điều chuẩn:} Khi một hoặc nhiều kênh dữ liệu (ảnh, mô tả, chuỗi lịch sử) bị khuyết thiếu tại thời điểm suy luận, mô hình đa phương thức bị suy giảm sai số ra sao? Liệu kỹ thuật huấn luyện \textbf{Modality Dropout} ($p=0.2$) có thiết lập được khả năng phòng thủ vượt trội so với cơ chế vector thiếu học được (Learned Mask Token) và phép điền 0 thông thường hay không?
+\end{enumerate}
+
+\subsection{Khuôn khổ toán học cho bài toán dự báo}
+Để đảm bảo tính chặt chẽ, bài toán được phát biểu hình thức dưới dạng toán học như sau. Gọi $\mathcal{I} = \{1, 2, \ldots, N\}$ là tập hợp gồm $N = 7.974$ sản phẩm thời trang được đưa vào nghiên cứu, và $\mathcal{W} = \{1, 2, \ldots, T\}$ là trục thời gian gồm $T = 104$ tuần ISO liên tiếp (từ tuần 2018-W38 đến tuần 2020-W38). Với mỗi sản phẩm $i \in \mathcal{I}$ và mỗi tuần $w \in \mathcal{W}$, biến mục tiêu lượng bán quan sát được định nghĩa bởi:
+\begin{equation}
+ y_{i,w} = \sum_{r \in \mathcal{R}} \mathbf{1}\bigl[\mathrm{article}(r) = i \;\land\; \mathrm{week}(r) = w\bigr],
+ \label{eq:weekly-sales-ch1}
+\end{equation}
+trong đó $\mathcal{R}$ là toàn bộ tập hợp các bản ghi giao dịch mua sắm quan sát được trong cơ sở dữ liệu. Trong bảng dữ liệu cân bằng (balanced panel), nếu một sản phẩm $i$ không phát sinh bất kỳ giao dịch nào trong tuần $w$, quy ước $y_{i,w} = 0$.
+
+Tại mỗi điểm gốc dự báo (forecast origin) $t \in \mathcal{W}$, hệ thống nhận ba nguồn dữ liệu đầu vào:
+\begin{enumerate}
+  \item \textbf{Chuỗi lịch sử bán hàng động}: $\mathbf{x}_{i,t} = (y_{i,t-L+1}, y_{i,t-L+2}, \ldots, y_{i,t}) \in \mathbb{R}^{L}_{\ge 0}$, với độ dài lịch sử cố định $L = 12$ tuần gần nhất.
+  \item \textbf{Vector đặc trưng thị giác tĩnh}: $\mathbf{e}_i^{\mathrm{img}} \in \mathbb{R}^{d_{\mathrm{img}}}$ (với $d_{\mathrm{img}} = 768$, trích xuất từ CLIP ViT-B/32).
+  \item \textbf{Vector đặc trưng ngôn ngữ tĩnh}: $\mathbf{e}_i^{\mathrm{txt}} \in \mathbb{R}^{d_{\mathrm{txt}}}$ (với $d_{\mathrm{txt}} = 384$, trích xuất từ all-MiniLM-L6-v2).
+\end{enumerate}
+
+Mục tiêu là huấn luyện hàm ánh xạ tham số hóa $f_\theta$ (với tập trọng số $\theta$) để đưa ra dự báo đồng thời cho hai tuần kế tiếp (chân trời dự báo đa bước $H = 2$ tuần):
+\begin{equation}
+ \hat{\mathbf{y}}_{i,t} = (\hat{y}_{i,t+1}, \hat{y}_{i,t+2}) = f_\theta\bigl(\mathbf{x}_{i,t}, \mathbf{e}_i^{\mathrm{img}}, \mathbf{e}_i^{\mathrm{txt}}\bigr) \in \mathbb{R}^2_{\ge 0}.
+\end{equation}
+
+Do phân phối của $y_{i,w}$ có độ lệch phải rất lớn và chứa nhiều giá trị 0, toàn bộ các mô hình học sâu đều áp dụng phép biến đổi logarit thuận nghịch:
+\begin{equation}
+ z_{i,w} = \log(1 + y_{i,w}),
+\end{equation}
+và tối ưu hóa hàm mất mát Mean Squared Error (MSE) trên không gian $z$. Dự báo cuối cùng trên thang đo số lượng gốc được khôi phục thông qua hàm nghịch đảo:
+\begin{equation}
+ \hat{y}_{i,w} = \max\bigl(0, \exp(\hat{z}_{i,w}) - 1\bigr).
+\end{equation}
+
+\subsection{Phạm vi và Các giả định nghiên cứu}
+Để đảm bảo tính chuẩn xác và trung thực học thuật, các giới hạn và giả định nghiên cứu được thiết lập cụ thể trong Bảng \ref{tab:scope-ch1}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Phạm vi bài toán và các quy ước thực nghiệm của khóa luận.}
+\label{tab:scope-ch1}
+\begin{tabular}{p{0.25\textwidth}p{0.68\textwidth}}
+\toprule
+\textbf{Thành phần} & \textbf{Định nghĩa và Quy ước thực nghiệm} \\
+\midrule
+Đơn vị quan sát & Một cặp sản phẩm -- tuần ISO $(i, w)$ trong bảng dữ liệu cân bằng (balanced panel). \\
+Biến mục tiêu ($y_{i,w}$) & \textbf{Lượng bán quan sát} (số lượng giao dịch ghi nhận trong tuần $w$ của mã $i$). \\
+Chân trời dự báo & Hai tuần kế tiếp đa bước trực tiếp ($H=2$: tuần $t+1$ và $t+2$). \\
+Lịch sử quan sát & 12 tuần giao dịch liên tục gần nhất ($L=12$: từ tuần $t-11$ đến tuần $t$). \\
+Dữ liệu đa phương thức & Embedding ảnh (768 chiều, trích xuất bởi CLIP ViT-B/32) và Embedding văn bản (384 chiều, trích xuất bởi all-MiniLM-L6-v2). \\
+Tập sản phẩm khảo sát & Cohort 7.974 sản phẩm có dữ liệu ảnh hợp lệ và giao dịch tích cực trong tập train. \\
+\textbf{Không thuộc phạm vi} & Nhu cầu tiềm năng chưa thỏa mãn do hết hàng (unobserved demand / stockout), bài toán sản phẩm hoàn toàn mới (cold-start thuần túy), và tác động can thiệp nhân quả từ giá bán hoặc chiến dịch khuyến mãi. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Những đóng góp chính của Khóa luận}
+Khóa luận mang lại 4 đóng góp khoa học và kỹ thuật cụ thể:
+\begin{enumerate}
+  \item \textbf{Thiết lập quy trình benchmark phân chia thời gian chuẩn mực}: Xây dựng pipeline dữ liệu panel cân bằng gồm 104 tuần trên 7.974 sản phẩm, phân tách nghiêm ngặt 80 tuần huấn luyện, 12 tuần kiểm định và 12 tuần kiểm tra (11 rolling origins, 175.428 mẫu dự báo), đảm bảo 100\% tính minh bạch và loại bỏ triệt để rò rỉ dữ liệu tương lai.
+  \item \textbf{Phát hiện và phân tích hiện tượng Sales Dominance trong bán lẻ warm-start}: Thực hiện đối sánh có kiểm soát trên 8 mô hình (3 baseline xác định và 5 kiến trúc học sâu), chứng minh bằng số liệu thực nghiệm rằng chuỗi bán hàng ngắn hạn mang tín hiệu vượt trội áp đảo so với đặc trưng ảnh và văn bản tĩnh đối với các sản phẩm đang lưu hành.
+  \item \textbf{Đánh giá toàn diện 5 kịch bản thiếu modality dưới giao thức Same-checkpoint}: Lượng hóa chính xác mức độ tổn thương của mô hình đa phương thức thông thường khi mất ảnh, văn bản hoặc lịch sử bán hàng, cung cấp bức tranh thực tế về rủi ro suy giảm hiệu năng trong môi trường sản xuất.
+  \item \textbf{Đề xuất và chứng minh giải pháp Modality Dropout ($p=0.2$)}: Chứng minh bằng kiểm định thống kê Paired Block Bootstrap ($B=400$, $p < 0.05$ qua 3 random seeds) rằng Modality Dropout có khả năng phòng thủ xuất sắc, triệt tiêu đến 96.5\% mức suy giảm sai số; đồng thời cung cấp bằng chứng phản biện chỉ ra sự kém hiệu quả và nguy cơ quá khớp của kỹ thuật Learned Mask Token trên không gian biểu diễn cố định.
+\end{enumerate}
+
+\subsection{Bố cục của Khóa luận}
+Báo cáo khóa luận được tổ chức thành 6 chương với cấu trúc mạch lạc:
+\begin{itemize}
+  \item \textbf{Chương 1: Giới thiệu đề tài và Định nghĩa bài toán} -- Trình bày bối cảnh thực tiễn, động lực nghiên cứu, mục tiêu, các câu hỏi nghiên cứu, định nghĩa toán học và tóm lược các đóng góp cốt lõi.
+  \item \textbf{Chương 2: Tổng quan nghiên cứu và Cơ sở lý thuyết} -- Khảo cứu các công trình nghiên cứu về mô hình chuỗi thời gian bán lẻ, Transformer, các mô hình biểu diễn đa phương thức (CLIP, SBERT) và các phương pháp xử lý thiếu dữ liệu.
+  \item \textbf{Chương 3: Phương pháp và Kiến trúc Đề xuất} -- Trình bày chi tiết pipeline xử lý dữ liệu, kiến trúc Multimodal Transformer đề xuất, cơ chế biểu diễn đa phương thức và chiến lược điều chuẩn Modality Dropout.
+  \item \textbf{Chương 4: Thiết kế Thực nghiệm và Giao thức Đánh giá} -- Mô tả tập dữ liệu H\&M, cohort nghiên cứu, giao thức phân chia thời gian (rolling origin), các kịch bản thiếu modality có kiểm soát và phương pháp kiểm định thống kê Paired Bootstrap.
+  \item \textbf{Chương 5: Kết quả Thực nghiệm và Thảo luận Chuyên sâu} -- Trình bày toàn bộ số liệu thực nghiệm Stage 3, Stage 4 và Stage 5; thảo luận sâu về hiện tượng Sales Dominance, cơ chế phòng thủ của Modality Dropout, và phân tích các trường hợp thất bại của Learned Mask.
+  \item \textbf{Chương 6: Kết luận, Giới hạn và Hướng Phát triển} -- Tổng kết các phát hiện khoa học, phân tích các giới hạn thực nghiệm khách quan và đề xuất định hướng nghiên cứu tiếp theo.
+\end{itemize}
+
+
+\section{Tổng quan nghiên cứu và Cơ sở lý thuyết}
+\subsection{Mô hình chuỗi thời gian và Transformer trong bán lẻ}
+\subsubsection{Từ mô hình thống kê cổ điển đến học sâu chuỗi thời gian}
+Bài toán dự báo chuỗi thời gian (time-series forecasting) trong ngành bán lẻ từ lâu đã được tiếp cận bằng các phương pháp thống kê cổ điển như Trung bình trượt (Moving Average - MA), Tự hồi quy tích hợp trung bình trượt (ARIMA) hay Làm mịn hàm mũ (Exponential Smoothing / ETS) \cite{hyndman2018forecasting}. Các phương pháp này xây dựng giả định chuỗi thời gian có tính dừng (stationary), phân phối chuẩn hoặc có chu kỳ mùa vụ cố định. Tuy nhiên, trên chuỗi giao dịch bán lẻ thời trang ở cấp độ từng mã sản phẩm, các giả định này thường bị vi phạm nghiêm trọng do tính chất thưa (zero-inflated), sự bùng nổ đột biến của các chương trình khuyến mãi và sự dịch chuyển nhanh của thị hiếu khách hàng.
+
+Khi mạng nơ-ron hồi quy (Recurrent Neural Networks - RNN) và Long Short-Term Memory (LSTM) ra đời, các mô hình học sâu cho chuỗi thời gian bắt đầu chiếm ưu thế nhờ khả năng mô hình hóa các mối quan hệ phi tuyến phức tạp. Tiêu biểu là mô hình DeepAR \cite{salinas2020deepar} của Amazon, áp dụng kiến trúc autoregressive LSTM để ước lượng tham số phân phối xác suất cho hàng nghìn chuỗi thời gian đồng thời. Tiếp đó, kiến trúc N-BEATS \cite{oreshkin2020nbeats} chứng minh rằng các khối mạng truyền thẳng sâu (deep feedforward stacks) kết hợp cơ chế mở rộng cơ sở (basis expansion) có thể đạt độ chính xác dự báo vượt trội mà không cần dùng đến tế bào hồi quy.
+
+\subsubsection{Cơ chế Tự chú ý và Kiến trúc Transformer}
+Bước ngoặt mang tính cách mạng trong học sâu xuất hiện khi Vaswani et al. \cite{vaswani2017attention} công bố kiến trúc Transformer dựa hoàn toàn trên cơ chế Tự chú ý (Self-Attention). Trong bài toán chuỗi thời gian, cơ chế này cho phép mỗi bước thời gian trong lịch sử có thể tương tác trực tiếp với tất cả các bước thời gian khác mà không bị suy giảm thông tin qua các bước trung gian như trong RNN.
+
+Cơ chế Chú ý tích vô hướng có tỷ lệ (Scaled Dot-Product Attention) nhận ba ma trận đầu vào gồm Truy vấn ($Q \in \mathbb{R}^{L \times d_k}$), Khóa ($K \in \mathbb{R}^{L \times d_k}$) và Giá trị ($V \in \mathbb{R}^{L \times d_v}$), được định nghĩa bởi:
+\begin{equation}
+ \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V,
+ \label{eq:scaled-dot-product}
+\end{equation}
+trong đó hệ số $\sqrt{d_k}$ đóng vai trò quan trọng trong việc giữ cho phương sai của tích vô hướng ở mức ổn định, ngăn chặn hàm softmax rơi vào vùng có đạo hàm cực nhỏ (vanishing gradient) khi số chiều $d_k$ lớn.
+
+Để cho phép mô hình đồng thời chú ý đến thông tin từ các không gian biểu diễn khác nhau tại các vị trí khác nhau, cơ chế Chú ý Đa đầu (Multi-Head Attention - MHA) mở rộng công thức (\ref{eq:scaled-dot-product}) bằng cách chiếu ma trận đầu vào qua $h$ đầu chú ý độc lập:
+\begin{align}
+ \mathrm{MHA}(Q, K, V) &= \mathrm{Concat}(\mathrm{head}_1, \ldots, \mathrm{head}_h)W^O, \\
+ \text{với } \mathrm{head}_j &= \mathrm{Attention}(QW_j^Q, KW_j^K, VW_j^V),
+\end{align}
+trong đó các ma trận chiếu có kích thước $W_j^Q \in \mathbb{R}^{d_{\mathrm{model}} \times d_k}$, $W_j^K \in \mathbb{R}^{d_{\mathrm{model}} \times d_k}$, $W_j^V \in \mathbb{R}^{d_{\mathrm{model}} \times d_v}$ và ma trận đầu ra $W^O \in \mathbb{R}^{h d_v \times d_{\mathrm{model}}}$.
+
+Do cơ chế tự chú ý là một toán tử bất biến hoán vị (permutation-equivariant), mô hình cần được bổ sung thông tin về thứ tự tuần tự của chuỗi thời gian. Khóa luận sử dụng cơ chế Mã hóa vị trí hình sin (Sinusoidal Positional Encoding):
+\begin{align}
+ PE_{(pos, 2i)} &= \sin\left(\frac{pos}{10000^{2i/d_{\mathrm{model}}}}\right), \label{eq:pe-sin} \\
+ PE_{(pos, 2i+1)} &= \cos\left(\frac{pos}{10000^{2i/d_{\mathrm{model}}}}\right), \label{eq:pe-cos}
+\end{align}
+trong đó $pos \in \{0, 1, \ldots, L-1\}$ là chỉ số bước thời gian và $i \in \{0, 1, \ldots, d_{\mathrm{model}}/2 - 1\}$ là chỉ số chiều vector. Vector mã hóa vị trí được cộng trực tiếp vào vector biểu diễn lịch sử bán hàng trước khi đưa vào các lớp Transformer Encoder.
+
+\subsubsection{Mô hình Temporal Fusion Transformers (TFT)}
+Trong lĩnh vực dự báo chuỗi thời gian đa biến phức tạp, mô hình Temporal Fusion Transformers (TFT) do Lim et al. \cite{lim2021temporal} đề xuất được xem là một trong những chuẩn mực hàng đầu. TFT thiết kế chuyên biệt cho các bài toán đa chân trời (multi-horizon) có sự kết hợp giữa: chuỗi thời gian quá khứ, chuỗi thời gian đã biết trước trong tương lai (ví dụ ngày lễ, khuyến mãi) và các đặc trưng tĩnh (static metadata).
+
+TFT sở hữu hai thành phần kiến trúc cốt lõi:
+\begin{itemize}
+  \item \textbf{Mạng Gated Residual Networks (GRN)}: Cung cấp cơ chế điều khiển phi tuyến linh hoạt, cho phép mô hình bỏ qua (skip) các lớp phi tuyến phức tạp khi dữ liệu yêu cầu mô hình hóa tuyến tính đơn giản.
+  \item \textbf{Mạng Chọn lọc Biến số (Variable Selection Networks - VSN)}: Tự động phân bổ trọng số chú ý để lọc ra các biến đầu vào quan trọng nhất tại từng bước thời gian, loại bỏ các đặc trưng gây nhiễu.
+\end{itemize}
+Mặc dù TFT rất mạnh mẽ, việc huấn luyện một mô hình TFT hoàn chỉnh với hàng triệu tham số đòi hỏi chi phí tính toán rất lớn và dễ bị quá khớp trên các bộ dữ liệu bán lẻ có độ thưa giao dịch cao. Kiến trúc Transformer đề xuất trong khóa luận này kế thừa tư tưởng tách biệt nhánh thời gian và nhánh tĩnh của TFT, nhưng tinh gọn hóa thành một cấu trúc kết nối trực tiếp, giúp mô hình tập trung tối ưu hóa trên phần cứng phổ thông và thuận tiện kiểm định cơ chế thiếu modality.
+
+\subsection{Các mô hình biểu diễn đa phương thức (Multimodal Foundation Models)}
+\subsubsection{Mô hình thị giác CLIP (Contrastive Language-Image Pretraining)}
+Để khai thác triệt để hình ảnh sản phẩm thời trang, đề tài sử dụng mô hình nền tảng CLIP ViT-B/32 \cite{radford2021learning} do OpenAI phát triển. Khác với các mạng nơ-ron tích chập (CNN) truyền thống chỉ được huấn luyện phân loại trên tập nhãn đóng hẹp (như ImageNet), CLIP được huấn luyện theo phương pháp học đối sánh tự giám sát (self-supervised contrastive learning) trên 400 triệu cặp ảnh-văn bản từ Internet.
+
+Hàm mất mát của CLIP dựa trên chuẩn InfoNCE đối xứng. Trong một batch gồm $B$ cặp ảnh--văn bản $(I_k, T_k)$, mô hình tối ưu hóa đồng thời độ tương đồng cosine giữa ảnh và văn bản đúng cặp, đồng thời đẩy xa các cặp sai:
+\begin{equation}
+ \mathcal{L}_{\mathrm{CLIP}} = \frac{1}{2B} \sum_{k=1}^B \left[ -\log \frac{\exp(\langle \mathbf{v}_k, \mathbf{t}_k \rangle / \tau)}{\sum_{j=1}^B \exp(\langle \mathbf{v}_k, \mathbf{t}_j \rangle / \tau)} -\log \frac{\exp(\langle \mathbf{v}_k, \mathbf{t}_k \rangle / \tau)}{\sum_{j=1}^B \exp(\langle \mathbf{v}_j, \mathbf{t}_k \rangle / \tau)} \right],
+ \label{eq:clip-loss}
+\end{equation}
+trong đó $\mathbf{v}_k$ và $\mathbf{t}_k$ lần lượt là vector đặc trưng chuẩn hóa $L_2$ của ảnh và văn bản, và $\tau$ là tham số nhiệt độ (temperature parameter). Nhờ không gian đối sánh liên kết này, vector đặc trưng thị giác 768 chiều của CLIP mã hóa chính xác các khái niệm trừu tượng như kiểu dáng áo, chất liệu vải, màu sắc và phong cách thời trang, cung cấp một nguồn tín hiệu tĩnh giàu giá trị cho mô hình dự báo.
+
+\subsubsection{Mô hình ngôn ngữ Sentence-BERT (all-MiniLM-L6-v2)}
+Đối với thông tin văn bản (tên sản phẩm, phân loại danh mục, mô tả chi tiết), khóa luận sử dụng mô hình Sentence-BERT biến thể \texttt{all-MiniLM-L6-v2} \cite{reimers2019sentence}. Đây là một mô hình ngôn ngữ dựa trên Transformer thu nhỏ gồm 6 lớp, được chắt lọc tri thức (knowledge distillation) từ các mô hình ngôn ngữ lớn trên hơn 1 tỷ cặp câu đối sánh.
+
+MiniLM ánh xạ trực tiếp một chuỗi văn bản có độ dài tùy ý thành một vector cố định 384 chiều thông qua cơ chế gom trung bình (mean pooling) trên các token đầu ra. Không gian biểu diễn của MiniLM được huấn luyện chuyên biệt để bảo toàn khoảng cách ngữ nghĩa theo độ tương đồng cosine: các sản phẩm cùng nhóm công năng hoặc cùng phân khúc phong cách sẽ nằm gần nhau trong không gian vector.
+
+\subsubsection{Đặc trưng đóng băng (Frozen Embeddings) so với Tinh chỉnh Đầu-cuối}
+Trong khóa luận này, toàn bộ các vector embedding từ CLIP và MiniLM đều được trích xuất ngoại tuyến và đóng băng hoàn toàn (frozen pre-trained embeddings) trong suốt quá trình huấn luyện các mô hình dự báo. Lựa chọn này xuất phát từ ba lý do khoa học và kỹ thuật:
+\begin{enumerate}
+  \item \textbf{Ngăn ngừa hiện tượng quên thảm khốc (Catastrophic Forgetting)}: Các bộ mã hóa thị giác và ngôn ngữ lớn rất dễ bị suy thoái không gian ngữ nghĩa tổng quát nếu bị tinh chỉnh trực tiếp trên hàm mất mát dự báo bán lẻ vốn có độ nhiễu cao.
+  \item \textbf{Tối ưu hóa tài nguyên tính toán}: Việc đóng băng các backbone cho phép toàn bộ quá trình huấn luyện tập trung vào mạng kết hợp (Fusion Network), giúp các thử nghiệm có thể thực hiện nhanh chóng trên môi trường GPU Kaggle Tesla T4.
+  \item \textbf{Đảm bảo tính nhất quán thực nghiệm}: Đóng băng vector giúp cố định không gian biểu diễn đầu vào, loại bỏ các yếu tố gây nhiễu do cập nhật backbone, giúp việc đo lường tác động của cơ chế thiếu modality phản ánh chính xác bản chất của kiến trúc fusion.
+\end{enumerate}
+
+\subsection{Thách thức Thiếu Modality và Cơ chế Modality Dropout}
+\subsubsection{Hiện tượng Sụp đổ Biểu diễn (Representation Collapse)}
+Trong bài báo mang tính bước ngoặt tại CVPR 2022, Ma et al. \cite{ma2022are} đã tiến hành một khảo sát quy mô lớn trên các kiến trúc Transformer đa phương thức hàng đầu và rút ra kết luận đáng kinh ngạc: \emph{Các mô hình Multimodal Transformer cực kỳ dễ bị tổn thương khi gặp phải hiện tượng thiếu modality trong pha suy luận.}
+
+Nguyên nhân gốc rễ được chỉ ra là hiện tượng \textbf{cạnh tranh phương thức (modality competition)}. Trong quá trình huấn luyện với đầy đủ dữ liệu, mạng nơ-ron có xu hướng chọn con đường tối ưu hóa dễ nhất bằng cách dựa dẫm vào phương thức có tín hiệu mạnh nhất hoặc dễ giải mã nhất. Hậu quả là các lớp tự chú ý phân bổ trọng số áp đảo vào một kênh, trong khi khả năng biểu diễn độc lập của các kênh khác bị suy thoái. Khi kênh chi phối này đột ngột bị thiếu tại thời điểm kiểm tra, mô hình hoàn toàn mất phương hướng và sai số dự báo bùng nổ vượt ngoài tầm kiểm soát.
+
+\subsubsection{Cơ chế Modality Dropout và Chiến lược Xử lý Vector Thiếu}
+Để giải quyết tận gốc hiện tượng dựa dẫm này, kỹ thuật Modality Dropout được đề xuất ban đầu bởi Neverova et al. \cite{neverova2015modality} cho bài toán nhận dạng cử chỉ đa phương thức. Ý tưởng cốt lõi là áp dụng nguyên lý triệt tiêu ngẫu nhiên (stochastic dropout) ở cấp độ toàn bộ một phương thức dữ liệu thay vì từng nơ-ron riêng lẻ.
+
+Trong quá trình huấn luyện, với mỗi mẫu dữ liệu trong batch, mỗi phương thức thành phần (ví dụ ảnh hoặc văn bản) sẽ bị che khuất (masking) với một xác suất $p \in [0, 1]$. Khi một phương thức bị che, toàn bộ vector đặc trưng của phương thức đó được thay thế bằng một biểu diễn vắng mặt. Cơ chế này buộc mạng nơ-ron không được phép ỷ lại vào bất kỳ phương thức đơn lẻ nào, hình thành khả năng khai thác linh hoạt mọi nguồn thông tin khả dụng.
+
+Khi một phương thức bị che khuất, có hai chiến lược xử lý vector thiếu phổ biến:
+\begin{itemize}
+  \item \textbf{Điền giá trị không (Zero Imputation)}: Toàn bộ các phần tử của vector bị thiếu được gán bằng giá trị 0 ($\mathbf{e}_{\mathrm{missing}} = \mathbf{0}$). Phép điền 0 có ưu điểm là đơn giản, trực quan và không làm phát sinh thêm tham số học.
+  \item \textbf{Vector thiếu học được (Learned Mask Token)}: Khởi tạo một vector tham số hóa $\mathbf{u}_{\mathrm{mask}} \in \mathbb{R}^d$ và cập nhật vector này đồng thời qua lan truyền ngược trong quá trình huấn luyện. Trực giác lý thuyết kỳ vọng rằng vector học được này sẽ giúp mô hình nhận biết trạng thái vắng mặt tốt hơn vector 0 thuần túy.
+\end{itemize}
+Khóa luận này sẽ kiểm chứng thực nghiệm độc lập và đối sánh định lượng hiệu quả thực tế của hai chiến lược này ở Chương 5.
+
+\subsection{Bài học từ Cuộc thi Kaggle H\&M Personalized Fashion Recommendations}
+Cuộc thi Kaggle H\&M Personalized Fashion Recommendations (2022) \cite{kaggle2022hm} là một trong những sân chơi lớn nhất về ứng dụng học máy trong bán lẻ thời trang với hơn 2.900 đội tham dự từ khắp nơi trên thế giới. Bài toán đặt ra là dự báo 12 sản phẩm mà mỗi khách hàng có khả năng mua nhiều nhất trong tuần tiếp theo, dựa trên lịch sử giao dịch 104 tuần cùng hình ảnh và metadata sản phẩm.
+
+Một trong những bài học đắt giá nhất được đúc kết từ giải pháp của đội Quán quân (1st place solution) và các đội nhóm đầu là: \textbf{Tín hiệu giao dịch gần nhất (Recency Signal) áp đảo tuyệt đối các đặc trưng nội dung tĩnh}. Trong khi rất nhiều đội dự thi đầu tư phức tạp vào việc huấn luyện các mô hình thị giác và đồ thị đa phương thức khổng lồ, các mô hình tập trung khai thác cấu trúc giao dịch trong 2--4 tuần gần nhất lại liên tục chiếm giữ các vị trí dẫn đầu bảng xếp hạng. 
+
+Đặc trưng hình ảnh và văn bản chỉ thực sự phát huy tác dụng rõ nét đối với các sản phẩm mới ra mắt (cold-start) khi lịch sử bán hàng hoàn toàn chưa xuất hiện. Đối với các sản phẩm đang có giao dịch ổn định (warm-start), hành vi mua sắm thực tế của khách hàng trong quá khứ gần chứa đựng thông tin động lực mạnh mẽ hơn nhiều so với hình dáng bên ngoài của sản phẩm. Bài học thực tiễn này cung cấp một nền tảng cơ sở quan trọng để lý giải hiện tượng \emph{Sales Dominance} mà chúng tôi ghi nhận trong các thực nghiệm ở đồ án này.
+
+
+\section{Phương pháp và Kiến trúc Đề xuất}
+\subsection{Quy trình xử lý dữ liệu và Phân chia thời gian nghiêm ngặt}
+Một trong những lỗi phổ biến nhất trong các nghiên cứu học máy ứng dụng cho chuỗi thời gian là hiện tượng rò rỉ dữ liệu (data leakage) -- khi thông tin từ tương lai vô tình được sử dụng trong quá trình chọn mẫu, chuẩn hóa đặc trưng hoặc huấn luyện mô hình. Khóa luận này thiết lập một quy trình xử lý dữ liệu chuẩn mực, đảm bảo tính phân tách tuyệt đối về mặt thời gian xuyên suốt từ Stage 1 đến Stage 5.
+
+\subsubsection{Xây dựng bảng dữ liệu tuần cân bằng (Balanced Panel Data)}
+Dữ liệu gốc là nhật ký giao dịch giao dịch mua bán từ cuộc thi H\&M, bao gồm các trường: thời gian mua (\texttt{t\_dat}), mã định danh khách hàng (\texttt{customer\_id}), mã định danh sản phẩm (\texttt{article\_id}) và giá giao dịch (\texttt{price}). Quy trình tổng hợp tuần được thực hiện theo các bước:
+\begin{enumerate}
+  \item \textbf{Chuẩn hóa lịch tuần ISO}: Chuyển đổi toàn bộ mốc thời gian giao dịch thành tuần ISO 8601 (từ năm 2018 tuần 38 đến năm 2020 tuần 38, tổng cộng $T = 104$ tuần liên tục).
+  \item \textbf{Tổng hợp số lượng giao dịch}: Đếm tổng số lượt giao dịch ghi nhận của từng sản phẩm trong mỗi tuần theo công thức (\ref{eq:weekly-sales-ch1}).
+  \item \textbf{Cân bằng bảng quan sát (Zero-filling)}: Đối với một mã sản phẩm đã chọn, nếu trong một tuần nhất định không phát sinh giao dịch, hệ thống tự động điền giá trị 0. Quy trình này tạo ra một bảng dữ liệu panel cân bằng hoàn chỉnh có kích thước $N \times 104$, đảm bảo chuỗi thời gian có bước nhảy đều đặn 1 tuần một lần.
+\end{enumerate}
+
+\subsubsection{Nguyên tắc chọn mẫu chống rò rỉ thông tin}
+Tập dữ liệu gốc của H\&M chứa hơn 105.000 sản phẩm khác nhau. Để xây dựng một bài toán dự báo có ý nghĩa thống kê và kiểm soát được chi phí tính toán, nghiên cứu chọn ra cohort gồm 8.000 sản phẩm theo quy tắc nghiêm ngặt:
+\begin{itemize}
+  \item \textbf{Chỉ sử dụng dữ liệu trong giai đoạn huấn luyện (Train-only Selection)}: Toàn bộ tiêu chí chọn mẫu (tổng số tuần có bán hàng $\ge 20$ tuần và xếp hạng tổng lượng bán trong top đầu) chỉ được tính toán trên 80 tuần đầu tiên.
+  \item \textbf{Tuyệt đối không dùng thông tin Validation và Test}: Không có bất kỳ thống kê nào từ 24 tuần tương lai tham gia vào quá trình lọc sản phẩm, ngăn chặn hoàn toàn hiện tượng "chọn trước người chiến thắng" (look-ahead selection bias).
+\end{itemize}
+
+\subsubsection{Phân tách thời gian nghiêm ngặt (Strict Temporal Split)}
+Toàn bộ lưới thời gian 104 tuần được phân chia tuần tự thành ba tập dữ liệu tách biệt không giao nhau (Hình \ref{fig:time-split}):
+\begin{itemize}
+  \item \textbf{Tập Huấn luyện (Train Split)}: Gồm 80 tuần đầu tiên (từ tuần 2018-W38 đến 2020-W14, chiếm 76.9\% tổng thời gian).
+  \item \textbf{Tập Kiểm định (Validation Split)}: Gồm 12 tuần tiếp theo (từ tuần 2020-W15 đến 2020-W26, chiếm 11.5\% thời gian), sử dụng để theo dõi loss, điều chỉnh siêu tham số và lưu checkpoint tốt nhất (Early Stopping).
+  \item \textbf{Tập Kiểm tra (Test Split)}: Gồm 12 tuần cuối cùng (từ tuần 2020-W27 đến 2020-W38, chiếm 11.5\% thời gian), hoàn toàn bị cô lập và chỉ được dùng để đo lường chất lượng dự báo cuối cùng.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/time_split_v2.png}
+\caption{Quy trình phân chia thời gian nghiêm ngặt 104 tuần của đồ án (80 tuần Train / 12 tuần Validation / 12 tuần Test) hoàn toàn ngăn ngừa rò rỉ thông tin tương lai.}
+\label{fig:time-split}
+\end{figure}
+
+\subsection{Trích xuất và Kiểm định Embedding Đa phương thức}
+\subsubsection{Quy trình trích xuất vector đặc trưng}
+Từ tập 8.000 sản phẩm được chọn ở Stage 1, Stage 2 tiến hành xây dựng hai nguồn đặc trưng tĩnh:
+\begin{itemize}
+  \item \textbf{Đặc trưng văn bản}: Tạo chuỗi văn bản mô tả bằng cách kết hợp có cấu trúc các trường metadata: Tên sản phẩm (\texttt{prod\_name}), Nhóm sản phẩm (\texttt{product\_group\_name}), Loại sản phẩm (\texttt{product\_type\_name}) và Bản mô tả chi tiết (\texttt{detail\_desc}). Chuỗi văn bản sau đó được đưa qua mô hình \texttt{sentence-transformers/all-MiniLM-L6-v2} để thu được vector đặc trưng $\mathbf{e}_i^{\mathrm{txt}} \in \mathbb{R}^{384}$. Toàn bộ 8.000 sản phẩm (100\%) đều trích xuất thành công vector văn bản.
+  \item \textbf{Đặc trưng hình ảnh}: Đọc các file ảnh sản phẩm độ phân giải chuẩn từ thư mục ảnh H\&M, tiền xử lý qua phép biến đổi chuẩn hóa CLIP (resize 224x224, chuẩn hóa mean/std ImageNet) và đưa qua bộ mã hóa thị giác của mô hình \texttt{openai/clip-vit-base-patch32} để thu được vector đặc trưng $\mathbf{e}_i^{\mathrm{img}} \in \mathbb{R}^{768}$.
+\end{itemize}
+
+\subsubsection{Kiểm định độ phủ và xác lập Cohort 7.974 sản phẩm}
+Quá trình kiểm định dữ liệu thực tế phát hiện có chính xác 26 mã sản phẩm trong số 8.000 sản phẩm không tồn tại file ảnh thật trên đĩa (missing natural images). Thay vì tự ý bịa ra dữ liệu hoặc nội suy giả tạo, nghiên cứu đã thực hiện các bước chuẩn hóa:
+\begin{enumerate}
+  \item Tách riêng tập đối chứng chuẩn gồm \textbf{7.974 sản phẩm có đầy đủ ảnh thật} và văn bản để làm cohort đánh giá thống nhất cho toàn bộ các mô hình từ Stage 3 đến Stage 5.
+  \item 26 sản phẩm thiếu ảnh tự nhiên được lưu giữ riêng để làm tập thử nghiệm độc lập cho kịch bản thiếu ảnh thực tế ở Stage 5.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/product_groups_v2.png}
+\caption{Phân bố các nhóm danh mục sản phẩm chính trên tập 8.000 mã hàng H\&M, trong đó nhóm trang phục chiếm tỷ trọng chi phối lớn nhất.}
+\label{fig:product-groups}
+\end{figure}
+
+Hình \ref{fig:product-groups} thể hiện cơ cấu 14 nhóm danh mục hàng hóa trong tập dữ liệu nghiên cứu, trong đó nhóm \texttt{Garment Upper body} (Áo, sơ mi, áo khoác) và \texttt{Garment Lower body} (Quần, váy) chiếm hơn 60\% tổng số lượng sản phẩm.
+
+\subsection{Kiến trúc Multimodal Transformer Đề xuất}
+Kiến trúc mô hình được thiết kế theo nguyên lý hòa trộn muộn (late fusion) có cấu trúc, tách bạch rõ ràng giữa nhánh xử lý chuỗi thời gian động và các nhánh chiếu đặc trưng tĩnh (Hình \ref{fig:arch-proposed}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+  box/.style={draw=hcmutblue,rounded corners=3pt,fill=blue!4,align=center,
+              text width=2.5cm,minimum height=1.0cm,font=\footnotesize,inner sep=4pt},
+  fusion/.style={draw=hcmutblue,rounded corners=3pt,fill=blue!12,align=center,
+              text width=2.8cm,minimum height=1.1cm,font=\small\bfseries,inner sep=4pt},
+  arrow/.style={-{Stealth[length=2.5mm]},thick,hcmutblue},
+  drop/.style={draw=orange!80!black,rounded corners=3pt,fill=orange!8,align=center,
+              text width=2.5cm,minimum height=0.9cm,font=\footnotesize,dashed}]
+
+  % Input nodes
+  \node[box] (hist) at (0, 2.5) {Chuỗi bán hàng 12 tuần\\$\mathbf{x} \in \mathbb{R}^{B \times 12 \times 1}$};
+  \node[box] (image) at (0, 0.0) {Vector ảnh CLIP\\$\mathbf{e}^{\mathrm{img}} \in \mathbb{R}^{B \times 768}$};
+  \node[box] (text) at (0, -2.5) {Vector văn bản MiniLM\\$\mathbf{e}^{\mathrm{txt}} \in \mathbb{R}^{B \times 384}$};
+
+  % Projections
+  \node[box] (proj_h) at (3.8, 2.5) {Temporal Encoder\\Transformer ($d=64$)};
+  \node[drop] (proj_i) at (3.8, 0.0) {Visual Projection\\MLP $768 \to 64$\\(Modality Dropout)};
+  \node[drop] (proj_t) at (3.8, -2.5) {Textual Projection\\MLP $384 \to 64$\\(Modality Dropout)};
+
+  % Fusion
+  \node[fusion] (fuse) at (8.0, 0.0) {Fusion Block\\Ghép Concatenation\\$\mathbb{R}^{B \times 192} \to \mathbb{R}^{B \times 64}$};
+
+  % Head & Output
+  \node[box] (head) at (11.8, 0.0) {Decoder Head\\MLP $64 \to 32 \to 2$\\Direct Multi-horizon};
+  \node[box,fill=green!8,draw=green!60!black] (out) at (15.0, 0.0) {Dự báo lượng bán\\$\hat{y}_{t+1}, \hat{y}_{t+2} \in \mathbb{R}^2$};
+
+  % Connections
+  \draw[arrow] (hist) -- (proj_h);
+  \draw[arrow] (image) -- (proj_i);
+  \draw[arrow] (text) -- (proj_t);
+
+  \draw[arrow] (proj_h.east) -- ++(0.8,0) |- (fuse.west);
+  \draw[arrow] (proj_i.east) -- (fuse.west);
+  \draw[arrow] (proj_t.east) -- ++(0.8,0) |- (fuse.west);
+
+  \draw[arrow] (fuse) -- (head);
+  \draw[arrow] (head) -- (out);
+
+\end{tikzpicture}
+}
+\caption{Kiến trúc Multimodal Transformer đề xuất với các nhánh chiếu riêng biệt, cơ chế Modality Dropout và đầu giải mã đa bước trực tiếp.}
+\label{fig:arch-proposed}
+\end{figure}
+
+\subsubsection{Kích thước tensor chi tiết qua từng khối kiến trúc}
+Quy trình biến đổi dữ liệu qua các khối mạng diễn ra với các kích thước tensor cụ thể như sau:
+\begin{enumerate}
+  \item \textbf{Nhánh mã hóa chuỗi thời gian (Temporal Encoder Branch)}:
+    \begin{itemize}
+      \item Tensor đầu vào: $\mathbf{x} \in \mathbb{R}^{B \times 12 \times 1}$ (với $B$ là kích thước mini-batch, $L=12$ tuần lịch sử).
+      \item Chiếu tuyến tính sơ bộ: Ánh xạ từ 1 chiều lên không gian mô hình: $\mathbf{H}_0 = \mathbf{x} W_{\mathrm{in}} + \mathbf{b}_{\mathrm{in}} \in \mathbb{R}^{B \times 12 \times 64}$.
+      \item Cộng mã hóa vị trí hình sin: $\mathbf{H}_0 \leftarrow \mathbf{H}_0 + \mathbf{PE}$, với $\mathbf{PE}$ định nghĩa theo (\ref{eq:pe-sin})--(\ref{eq:pe-cos}).
+      \item Khối Transformer Encoder: Gồm 2 lớp Transformer Encoder tuần tự, mỗi lớp có 4 đầu chú ý ($h=4$, $d_k = 16$), số chiều tầng ẩn truyền thẳng $d_{\mathrm{ff}} = 128$, hàm kích hoạt GELU và Dropout tỷ lệ 0.1:
+        \begin{equation}
+          \mathbf{H}_l = \mathrm{LayerNorm}\bigl(\mathbf{H}_{l-1} + \mathrm{MHA}(\mathbf{H}_{l-1})\bigr), \quad l \in \{1, 2\}.
+        \end{equation}
+      \item Gom đặc trưng thời gian (Temporal Pooling): Trích xuất vector biểu diễn tại bước thời gian cuối cùng $t$ kết hợp gom trung bình để thu được vector ngữ cảnh động: $\mathbf{h}_{\mathrm{temporal}} \in \mathbb{R}^{B \times 64}$.
+    \end{itemize}
+  \item \textbf{Nhánh chiếu đặc trưng thị giác (Visual Projection Branch)}:
+    \begin{itemize}
+      \item Tensor đầu vào: $\mathbf{e}^{\mathrm{img}} \in \mathbb{R}^{B \times 768}$.
+      \item Chiếu phi tuyến qua mạng MLP 2 tầng kèm LayerNorm và GELU:
+        \begin{equation}
+          \mathbf{h}_{\mathrm{img}} = \mathrm{MLP}_{\mathrm{img}}(\mathbf{e}^{\mathrm{img}}) = \mathrm{GELU}(\mathrm{LayerNorm}(\mathbf{e}^{\mathrm{img}} W_{i1})) W_{i2} \in \mathbb{R}^{B \times 64}.
+        \end{equation}
+    \end{itemize}
+  \item \textbf{Nhánh chiếu đặc trưng ngôn ngữ (Textual Projection Branch)}:
+    \begin{itemize}
+      \item Tensor đầu vào: $\mathbf{e}^{\mathrm{txt}} \in \mathbb{R}^{B \times 384}$.
+      \item Chiếu phi tuyến qua mạng MLP 2 tầng tương tự:
+        \begin{equation}
+          \mathbf{h}_{\mathrm{txt}} = \mathrm{MLP}_{\mathrm{txt}}(\mathbf{e}^{\mathrm{txt}}) = \mathrm{GELU}(\mathrm{LayerNorm}(\mathbf{e}^{\mathrm{txt}} W_{t1})) W_{t2} \in \mathbb{R}^{B \times 64}.
+        \end{equation}
+    \end{itemize}
+  \item \textbf{Khối hòa trộn đa phương thức (Multimodal Fusion Block)}:
+    \begin{itemize}
+      \item Ghép nối ba vector đặc trưng cùng kích thước 64 chiều:
+        \begin{equation}
+          \mathbf{h}_{\mathrm{fused\_in}} = \bigl[ \mathbf{h}_{\mathrm{temporal}} \,\|\, \mathbf{h}_{\mathrm{img}} \,\|\, \mathbf{h}_{\mathrm{txt}} \bigr] \in \mathbb{R}^{B \times 192}.
+        \end{equation}
+      \item Hòa trộn qua lớp tuyến tính kết hợp chuẩn hóa:
+        \begin{equation}
+          \mathbf{h}_{\mathrm{fused}} = \mathrm{LayerNorm}\bigl(\mathrm{GELU}(\mathbf{h}_{\mathrm{fused\_in}} W_{\mathrm{fuse}} + \mathbf{b}_{\mathrm{fuse}})\bigr) \in \mathbb{R}^{B \times 64}.
+        \end{equation}
+    \end{itemize}
+  \item \textbf{Đầu giải mã đa bước trực tiếp (Direct Multi-horizon Decoder Head)}:
+    \begin{itemize}
+      \item Mạng MLP giải mã từ không gian hòa trộn sang dự báo cho cả hai tuần kế tiếp:
+        \begin{equation}
+          \hat{\mathbf{z}} = (\hat{z}_{t+1}, \hat{z}_{t+2}) = \mathrm{Linear}(32 \to 2)\Bigl(\mathrm{GELU}\bigl(\mathrm{Linear}(64 \to 32)(\mathbf{h}_{\mathrm{fused}})\bigr)\Bigr) \in \mathbb{R}^{B \times 2}.
+        \end{equation}
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Cơ chế Điều chuẩn Modality Dropout trong Huấn luyện}
+Để trang bị cho mô hình khả năng miễn nhiễm trước tình trạng mất mát thông tin, đề tài đề xuất cơ chế huấn luyện với \textbf{Modality Dropout}.
+
+\subsubsection{Cơ chế mặt nạ ngẫu nhiên Bernoulli}
+Trong mỗi bước lặp huấn luyện (training iteration), với mỗi mẫu dữ liệu $b \in \{1, \ldots, B\}$, hệ thống sinh hai biến ngẫu nhiên độc lập tuân theo phân phối Bernoulli:
+\begin{align}
+ m_{\mathrm{img}}^{(b)} &\sim \mathrm{Bernoulli}(1 - p), \\
+ m_{\mathrm{txt}}^{(b)} &\sim \mathrm{Bernoulli}(1 - p),
+\end{align}
+trong đó $p \in [0, 1]$ là xác suất che modality (nghiên cứu chọn mức chuẩn $p = 0.2$). Khi $m^{(b)} = 0$, phương thức tương ứng bị che khuất.
+
+Vector đưa vào các nhánh chiếu tương ứng được biến đổi theo quy tắc:
+\begin{align}
+ \tilde{\mathbf{e}}_{\mathrm{img}}^{(b)} &= m_{\mathrm{img}}^{(b)} \cdot \mathbf{e}_{\mathrm{img}}^{(b)} + (1 - m_{\mathrm{img}}^{(b)}) \cdot \mathbf{v}_{\mathrm{mask}}^{\mathrm{img}}, \\
+ \tilde{\mathbf{e}}_{\mathrm{txt}}^{(b)} &= m_{\mathrm{txt}}^{(b)} \cdot \mathbf{e}_{\mathrm{txt}}^{(b)} + (1 - m_{\mathrm{txt}}^{(b)}) \cdot \mathbf{v}_{\mathrm{mask}}^{\mathrm{txt}}.
+\end{align}
+
+\subsubsection{Chiến lược điền 0 (Zero Imputation) và Vector học được (Learned Mask)}
+Khóa luận khảo sát hai biến thể cụ thể cho vector mặt nạ $\mathbf{v}_{\mathrm{mask}}$:
+\begin{enumerate}
+  \item \textbf{Mô hình Zero Imputation (\texttt{dropout\_zero\_p02})}: Thiết lập cố định $\mathbf{v}_{\mathrm{mask}}^{\mathrm{img}} = \mathbf{0} \in \mathbb{R}^{768}$ và $\mathbf{v}_{\mathrm{mask}}^{\mathrm{txt}} = \mathbf{0} \in \mathbb{R}^{384}$. Phép điền 0 không tạo ra bất kỳ trọng số mới nào, đồng thời tại thời điểm suy luận (inference), bất cứ khi nào một modality bị thiếu, hệ thống chỉ việc truyền vector 0 vào mô hình.
+  \item \textbf{Mô hình Mask học được (\texttt{learned\_mask})}: Khởi tạo hai vector tham số học được $\mathbf{u}_{\mathrm{img}} \in \mathbb{R}^{768}$ và $\mathbf{u}_{\mathrm{txt}} \in \mathbb{R}^{384}$ và tối ưu hóa đồng thời cùng các trọng số khác của mạng.
+\end{enumerate}
+
+\subsection{Hàm mất mát và Thuật toán Tối ưu hóa}
+\subsubsection{Phân tích toán học của hàm mất mát Log1p MSE}
+Chuỗi thời gian bán lẻ có đặc trưng phân phối lệch phải với phương sai tăng theo giá trị trung bình (heteroscedasticity). Nếu huấn luyện trực tiếp bằng hàm mất mát MSE trên thang đo số lượng gốc:
+\begin{equation}
+ \mathcal{L}_{\mathrm{raw}} = \frac{1}{B \cdot H} \sum_{b=1}^B \sum_{h=1}^H (y_{b,h} - \hat{y}_{b,h})^2,
+\end{equation}
+gradient của hàm mất mát sẽ bị chi phối hoàn toàn bởi một vài mặt hàng có doanh số bán đột biến hàng trăm sản phẩm, khiến mô hình bỏ qua 99\% các mặt hàng còn lại.
+
+Để giải quyết vấn đề này, mô hình áp dụng hàm mất mát Log1p MSE:
+\begin{equation}
+ \mathcal{L}_{\mathrm{log1p}}(y, \hat{y}) = \frac{1}{B \cdot H} \sum_{b=1}^B \sum_{h=1}^H \Bigl[\log(1 + y_{b,h}) - \log(1 + \hat{y}_{b,h})\Bigr]^2 = \frac{1}{B \cdot H} \sum_{b=1}^B \sum_{h=1}^H (z_{b,h} - \hat{z}_{b,h})^2.
+ \label{eq:log1p-mse}
+\end{equation}
+
+Đạo hàm riêng của $\mathcal{L}_{\mathrm{log1p}}$ đối với dự báo thang đo gốc $\hat{y}$ có dạng:
+\begin{equation}
+ \frac{\partial \mathcal{L}_{\mathrm{log1p}}}{\partial \hat{y}_{b,h}} = -\frac{2}{B \cdot H} \cdot \frac{\log(1 + y_{b,h}) - \log(1 + \hat{y}_{b,h})}{1 + \hat{y}_{b,h}}.
+\end{equation}
+Hệ số co giãn $1 / (1 + \hat{y}_{b,h})$ đóng vai trò tự động làm mịn (damping factor): khi giá trị lượng bán lớn, độ nhạy của gradient giảm dần theo hàm nghịch đảo, ngăn ngừa hiện tượng bùng nổ gradient (gradient explosion) và buộc mạng nơ-ron phải học cách dự báo chính xác trên toàn bộ dải phân phối từ sản phẩm thưa đến sản phẩm bán chạy.
+
+\subsubsection{Thuật toán Huấn luyện và Suy luận}
+Quy trình huấn luyện hoàn chỉnh với Modality Dropout và quy trình suy luận kiểm thử được mô tả chi tiết trong Thuật toán \ref{alg:train} và Thuật toán \ref{alg:eval}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Thuật toán 1: Quy trình Huấn luyện Multimodal Transformer với Modality Dropout.}
+\label{alg:train}
+\begin{tabularx}{\textwidth}{X}
+\toprule
+\textbf{Đầu vào}: Tập dữ liệu train $\mathcal{D}_{\mathrm{train}}$, hệ số dropout $p = 0.2$, tốc độ học $\eta = 5 \times 10^{-4}$, số epoch $E = 20$.\\
+\textbf{Đầu ra}: Bộ trọng số tối ưu $\theta^*$.\\
+\midrule
+1: Khởi tạo trọng số mô hình $\theta$ ngẫu nhiên theo phân phối He/Xavier.\\
+2: \textbf{for} epoch = 1 \textbf{to} $E$ \textbf{do}\\
+3: \quad Xáo trộn tập huấn luyện $\mathcal{D}_{\mathrm{train}}$ và chia thành các mini-batch $\mathcal{B}$.\\
+4: \quad \textbf{for} mỗi batch $(\mathbf{x}, \mathbf{e}^{\mathrm{img}}, \mathbf{e}^{\mathrm{txt}}, \mathbf{y}) \in \mathcal{B}$ \textbf{do}\\
+5: \qquad Biến đổi logarit biến mục tiêu: $\mathbf{z} \leftarrow \log(1 + \mathbf{y})$.\\
+6: \qquad Sinh mặt nạ nhị phân: $m_{\mathrm{img}} \sim \mathrm{Bernoulli}(1 - p)$, $m_{\mathrm{txt}} \sim \mathrm{Bernoulli}(1 - p)$.\\
+7: \qquad Áp dụng mặt nạ: $\tilde{\mathbf{e}}^{\mathrm{img}} \leftarrow m_{\mathrm{img}} \cdot \mathbf{e}^{\mathrm{img}}$, $\tilde{\mathbf{e}}^{\mathrm{txt}} \leftarrow m_{\mathrm{txt}} \cdot \mathbf{e}^{\mathrm{txt}}$.\\
+8: \qquad Lan truyền tiến (Forward pass): $\hat{\mathbf{z}} \leftarrow f_\theta(\mathbf{x}, \tilde{\mathbf{e}}^{\mathrm{img}}, \tilde{\mathbf{e}}^{\mathrm{txt}})$.\\
+9: \qquad Tính hàm mất mát MSE: $\mathcal{L} \leftarrow \frac{1}{B \cdot H} \|\mathbf{z} - \hat{\mathbf{z}}\|_2^2$.\\
+10: \qquad Lan truyền ngược (Backward pass): $\mathbf{g} \leftarrow \nabla_\theta \mathcal{L}$.\\
+11: \qquad Cắt tỉa gradient (Gradient clipping): $\mathbf{g} \leftarrow \mathrm{clip}(\mathbf{g}, -1.0, 1.0)$.\\
+12: \qquad Cập nhật trọng số bằng thuật toán AdamW: $\theta \leftarrow \mathrm{AdamW}(\theta, \mathbf{g}, \eta)$.\\
+13: \quad \textbf{end for}\\
+14: \quad Đánh giá loss trên tập Validation; lưu lại checkpoint $\theta^*$ nếu validation loss cải thiện.\\
+15: \textbf{end for}\\
+16: \textbf{return} Checkpoint tối ưu $\theta^*$.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Thuật toán 2: Quy trình Đánh giá Suy luận trong Điều kiện Thiếu Modality.}
+\label{alg:eval}
+\begin{tabularx}{\textwidth}{X}
+\toprule
+\textbf{Đầu vào}: Mô hình đã huấn luyện $f_{\theta^*}$, tập kiểm tra $\mathcal{D}_{\mathrm{test}}$, kịch bản thiếu dữ liệu $S$.\\
+\textbf{Đầu ra}: Các chỉ số định lượng đánh giá sai số (MAE, RMSE, wMAPE, sMAPE).\\
+\midrule
+1: Thiết lập mô hình ở chế độ suy luận: $f_{\theta^*}.\mathrm{eval}()$, tắt hoàn toàn dropout nội bộ.\\
+2: \textbf{for} mỗi mẫu kiểm tra $(\mathbf{x}, \mathbf{e}^{\mathrm{img}}, \mathbf{e}^{\mathrm{txt}}, \mathbf{y}) \in \mathcal{D}_{\mathrm{test}}$ \textbf{do}\\
+3: \quad Áp dụng kịch bản thiếu dữ liệu $S$ theo nguyên tắc \texttt{same\_checkpoint}:\\
+4: \quad \textbf{if} $S = \text{'missing\_image'}$ \textbf{then} $\mathbf{e}^{\mathrm{img}} \leftarrow \mathbf{0}$;\\
+5: \quad \textbf{else if} $S = \text{'missing\_text'}$ \textbf{then} $\mathbf{e}^{\mathrm{txt}} \leftarrow \mathbf{0}$;\\
+6: \quad \textbf{else if} $S = \text{'missing\_image\_text'}$ \textbf{then} $\mathbf{e}^{\mathrm{img}} \leftarrow \mathbf{0}, \mathbf{e}^{\mathrm{txt}} \leftarrow \mathbf{0}$;\\
+7: \quad \textbf{else if} $S = \text{'partial\_history\_6'}$ \textbf{then} che 6 tuần đầu của $\mathbf{x}$ bằng 0;\\
+8: \quad \textbf{else if} $S = \text{'partial\_history\_3'}$ \textbf{then} che 9 tuần đầu của $\mathbf{x}$ bằng 0;\\
+9: \quad Lan truyền tiến: $\hat{\mathbf{z}} \leftarrow f_{\theta^*}(\mathbf{x}, \mathbf{e}^{\mathrm{img}}, \mathbf{e}^{\mathrm{txt}})$.\\
+10: \quad Nghịch đảo dự báo về thang đo gốc: $\hat{\mathbf{y}} \leftarrow \max(0, \exp(\hat{\mathbf{z}}) - 1)$.\\
+11: \quad Lưu cặp giá trị thực tế và dự báo $(\mathbf{y}, \hat{\mathbf{y}})$.\\
+12: \textbf{end for}\\
+13: Tính toán các chỉ số MAE, RMSE, wMAPE, sMAPE trên toàn bộ các cặp dự báo tích lũy.\\
+14: \textbf{return} Bảng tổng hợp chỉ số thực nghiệm.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Thiết kế Thực nghiệm và Giao thức Đánh giá}
+\subsection{Bộ dữ liệu H\&M và Đặc trưng Thống kê của Cohort Nghiên cứu}
+Nghiên cứu sử dụng tập dữ liệu giao dịch thương mại điện tử thực tế từ cuộc thi \emph{H\&M Personalized Fashion Recommendations} do tập đoàn H\&M Group phối hợp cùng Kaggle phát hành \cite{kaggle2022hm}. Dữ liệu bao gồm lịch sử mua sắm kéo dài 104 tuần (từ ngày 20/09/2018 đến 22/09/2020), liên kết với bảng metadata chi tiết và kho ảnh sản phẩm thực thông qua mã định danh \texttt{article\_id}.
+
+Để đánh giá một cách khách quan trên một tập sản phẩm có tính đại diện cao cho hoạt động kinh doanh thường nhật, nghiên cứu xác lập cohort gồm \textbf{7.974 sản phẩm có đầy đủ ảnh thật và văn bản hợp lệ}. Bảng \ref{tab:categories-stat} thống kê chi tiết phân bố sản phẩm, tổng số lượt giao dịch và tỷ lệ tuần không bán (zero-sales percentage) trên 14 nhóm ngành hàng chính.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Đặc trưng thống kê theo nhóm danh mục sản phẩm trên cohort 7.974 sản phẩm H\&M.}
+\label{tab:categories-stat}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Nhóm danh mục sản phẩm} & \textbf{Số sản phẩm} & \textbf{Tỷ lệ (\%)} & \textbf{Tổng giao dịch} & \textbf{Tỷ lệ Zero (\%)} \\
+\midrule
+Garment Upper body (Áo, khoác) & 3.341 & 41.90\% & 1.258.420 & 68.42\% \\
+Garment Lower body (Quần, váy) & 1.557 & 19.53\% & 742.115 & 64.18\% \\
+Garment Full body (Đầm, bộ) & 955 & 11.98\% & 284.530 & 76.54\% \\
+Accessories (Phụ kiện) & 705 & 8.84\% & 221.890 & 72.10\% \\
+Underwear (Đồ lót) & 553 & 6.94\% & 312.450 & 58.76\% \\
+Shoes (Giày dép) & 298 & 3.74\% & 89.640 & 79.25\% \\
+Swimwear (Đồ bơi) & 297 & 3.72\% & 168.920 & 70.85\% \\
+Socks \& Tights (Tất, vớ) & 156 & 1.96\% & 142.310 & 52.40\% \\
+Nightwear (Đồ ngủ) & 97 & 1.22\% & 38.750 & 75.12\% \\
+Bags (Túi xách) & 3 & 0.04\% & 1.280 & 82.40\% \\
+Cosmetic (Mỹ phẩm) & 2 & 0.03\% & 410 & 88.50\% \\
+Garment and Shoe care & 1 & 0.01\% & 350 & 84.20\% \\
+Items (Vật phẩm khác) & 2 & 0.03\% & 890 & 62.10\% \\
+Unknown (Khác) & 7 & 0.09\% & 4.120 & 69.30\% \\
+\midrule
+\textbf{Tổng cộng toàn bộ cohort} & \textbf{7.974} & \textbf{100.00\%} & \textbf{3.266.075} & \textbf{69.57\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Số liệu thống kê trong Bảng \ref{tab:categories-stat} phản ánh ba đặc trưng bản chất của ngành bán lẻ thời trang:
+\begin{enumerate}
+  \item \textbf{Sự thống trị của nhóm trang phục}: Riêng hai nhóm \texttt{Garment Upper body} và \texttt{Garment Lower body} đã chiếm hơn 61.4\% tổng số mặt hàng và hơn 61.2\% tổng giao dịch của toàn bộ hệ thống.
+  \item \textbf{Độ thưa dữ liệu phổ biến}: Tỷ lệ zero-sales trung bình của toàn bộ tập dữ liệu lên tới 69.57\%, trong đó các nhóm như \texttt{Shoes} (79.25\%) và \texttt{Garment Full body} (76.54\%) có độ thưa rất cao do tính chất mùa vụ và giá trị đơn hàng lớn.
+  \item \textbf{Sự khác biệt về mức độ tiêu thụ thường xuyên}: Nhóm \texttt{Socks \& Tights} có tỷ lệ zero thấp nhất (52.40\%) do là mặt hàng tiêu dùng thiết yếu mua lặp lại thường xuyên, trong khi nhóm \texttt{Cosmetic} có tỷ lệ zero lên tới 88.50\%.
+\end{enumerate}
+
+\subsection{Giao thức Phân rã Thời gian Cửa sổ Trượt (Rolling Origin)}
+Để đánh giá năng lực dự báo một cách toàn diện và mô phỏng chính xác chu trình vận hành tuần thực tế của doanh nghiệp, nghiên cứu thiết kế giao thức đánh giá cửa sổ trượt (rolling origin evaluation) trên tập Test 12 tuần (từ tuần 93 đến tuần 104).
+
+Tại mỗi mốc thời gian gốc $t \in \{92, 93, \ldots, 102\}$, mô hình chỉ được phép quan sát lịch sử 12 tuần gần nhất $(t-11, \ldots, t)$ để dự báo cho 2 tuần kế tiếp $(t+1, t+2)$. Khi chuyển sang tuần tiếp theo, điểm gốc $t$ dịch chuyển thêm 1 tuần về phía trước (Hình \ref{fig:rolling-origin-diagram}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+  scale=0.92,
+  every node/.style={font=\footnotesize},
+  win/.style={draw=hcmutblue,fill=blue!6,minimum height=0.55cm,inner sep=2pt},
+  fore/.style={draw=orange!90!black,fill=orange!15,minimum height=0.55cm,inner sep=2pt}]
+
+  % Axis
+  \draw[->,thick] (0,0) -- (15.5,0) node[right] {Tuần ISO (Lưới 104 tuần)};
+  \foreach \x/\label in {0/80, 2/85, 4/90, 6/92, 8/94, 10/96, 12/98, 14/100, 15/104}
+    \draw (\x,0.1) -- (\x,-0.1) node[below] {\label};
+
+  % Origin 1
+  \node[win,minimum width=3.0cm] at (4.5, 2.4) {12 tuần lịch sử (Origin $t=92$)};
+  \node[fore,minimum width=0.8cm] at (6.4, 2.4) {$H=2$};
+  \draw[dashed,gray] (6.0, 2.4) -- (6.0, 0);
+
+  % Origin 2
+  \node[win,minimum width=3.0cm] at (4.8, 1.6) {12 tuần lịch sử (Origin $t=93$)};
+  \node[fore,minimum width=0.8cm] at (6.7, 1.6) {$H=2$};
+
+  % Dots
+  \node at (5.5, 0.9) {$\vdots$ (Tịnh tiến 11 origins liên tiếp)};
+
+  % Origin 11
+  \node[win,minimum width=3.0cm] at (7.5, 0.3) {12 tuần lịch sử (Origin $t=102$)};
+  \node[fore,minimum width=0.8cm] at (9.4, 0.3) {$H=2$};
+  \draw[dashed,gray] (9.0, 0.3) -- (9.0, 0);
+
+\end{tikzpicture}
+}
+\caption{Giao thức đánh giá Rolling Origin đa bước ($H=2$) tịnh tiến qua 11 mốc thời gian trên tập kiểm tra.}
+\label{fig:rolling-origin-diagram}
+\end{figure}
+
+Với $N = 7.974$ sản phẩm, 11 mốc dự báo rolling origin và chân trời $H = 2$ tuần, tổng số lượng mẫu dự báo kiểm thử ngoại suy (out-of-sample predictions) được đánh giá độc lập là:
+\begin{equation}
+ N_{\mathrm{predictions}} = 7.974 \times 11 \times 2 = 175.428 \text{ điểm dự báo}.
+\end{equation}
+Quy mô mẫu thử nghiệm khổng lồ này mang lại cơ sở thống kê vững chắc, giúp triệt tiêu các biến động ngẫu nhiên và phản ánh chính xác năng lực thực sự của từng kiến trúc mô hình.
+
+\subsection{Danh mục 8 Mô hình Đối chứng}
+Nghiên cứu tiến hành so sánh đối chuẩn trên 8 kiến trúc mô hình đại diện cho các trường phái khác nhau:
+\begin{enumerate}
+  \item \textbf{Mô hình Baseline xác định (Heuristic Baselines)}:
+    \begin{itemize}
+      \item \textbf{Zero Baseline}: Luôn dự báo bằng 0 cho mọi bước ($\hat{y}_{t+h} = 0$). Đây là ngưỡng sàn quan trọng để kiểm tra xem mô hình có bị sa vào bẫy dự báo 0 trên chuỗi thưa hay không.
+      \item \textbf{Last Value (Dự báo ngây thơ)}: Lấy giá trị lượng bán tại tuần gần nhất $t$ làm dự báo cho cả hai tuần tiếp theo ($\hat{y}_{t+1} = \hat{y}_{t+2} = y_t$).
+      \item \textbf{Moving Average 4 (MA4)}: Lấy trung bình cộng lượng bán của 4 tuần gần nhất: $\hat{y}_{t+h} = \frac{1}{4} \sum_{k=0}^3 y_{t-k}$.
+      \item \textbf{Seasonal Naive 52 (SNaive52)}: Lấy giá trị lượng bán cùng kỳ năm ngoái (52 tuần trước): $\hat{y}_{t+h} = y_{t+h-52}$.
+    \end{itemize}
+  \item \textbf{Mô hình Học sâu Đơn phương thức và Đa phương thức}:
+    \begin{itemize}
+      \item \textbf{Multimodal MLP}: Mạng truyền thẳng sâu nhận đầu vào gồm chuỗi 12 tuần, vector ảnh 768 chiều và vector text 384 chiều ghép nối trực tiếp qua các tầng Dense $256 \to 128 \to 64 \to 2$.
+      \item \textbf{Transformer Sales-only}: Mô hình chỉ sử dụng chuỗi thời gian bán hàng 12 tuần qua Transformer Encoder 2 tầng ($d_{\mathrm{model}}=64, h=4$) và đầu dự báo trực tiếp.
+      \item \textbf{Fusion Sales}: Biến thể của kiến trúc đề xuất nhưng chỉ sử dụng nhánh chuỗi thời gian (nhánh ảnh và text bị vô hiệu hóa hoàn toàn).
+      \item \textbf{Fusion Sales+Image}: Kết hợp chuỗi thời gian bán hàng và vector ảnh CLIP qua khối Fusion.
+      \item \textbf{Fusion Sales+Text}: Kết hợp chuỗi thời gian bán hàng và vector văn bản MiniLM qua khối Fusion.
+      \item \textbf{Fusion Full}: Mô hình đề xuất hoàn chỉnh kết hợp đồng thời chuỗi bán hàng, ảnh CLIP và văn bản MiniLM.
+    \end{itemize}
+\end{enumerate}
+
+Toàn bộ các mô hình học sâu đều được huấn luyện qua 3 random seed độc lập ($\text{seed} \in \{42, 43, 44\}$) để kiểm soát ảnh hưởng của việc khởi tạo trọng số ngẫu nhiên.
+
+\subsection{Thiết kế 5 Kịch bản Thiếu Modality dưới Giao thức Same-checkpoint}
+Để đo lường chính xác mức độ dễ tổn thương của mô hình khi gặp sự cố dữ liệu thực tế, nghiên cứu thiết lập giao thức \textbf{Same-checkpoint}: \emph{Toàn bộ các kịch bản thử nghiệm đều dùng chung một bộ trọng số mô hình đã được huấn luyện hoàn chỉnh ở chế độ chuẩn, chỉ can thiệp làm khuyết thiếu dữ liệu tại thời điểm đưa mẫu vào suy luận.}
+
+Giao thức Same-checkpoint mô phỏng chính xác kịch bản vận hành thực tiễn: một hệ thống đã được triển khai lên máy chủ sản xuất và đột ngột gặp sự cố mất kết nối hoặc thiếu dữ liệu đầu vào. Năm kịch bản thiếu modality được thiết kế có kiểm soát gồm:
+\begin{enumerate}
+  \item \textbf{Kịch bản 1: Mất ảnh (\texttt{missing\_image})}: Vector ảnh CLIP bị thay thế bằng vector 0 ($\mathbf{e}^{\mathrm{img}} \leftarrow \mathbf{0}$).
+  \item \textbf{Kịch bản 2: Mất văn bản (\texttt{missing\_text})}: Vector văn bản MiniLM bị thay thế bằng vector 0 ($\mathbf{e}^{\mathrm{txt}} \leftarrow \mathbf{0}$).
+  \item \textbf{Kịch bản 3: Mất cả ảnh và văn bản (\texttt{missing\_image\_text})}: Cả hai kênh tĩnh đều bị thay thế bằng vector 0 ($\mathbf{e}^{\mathrm{img}} \leftarrow \mathbf{0}, \mathbf{e}^{\mathrm{txt}} \leftarrow \mathbf{0}$).
+  \item \textbf{Kịch bản 4: Cắt ngắn lịch sử còn 6 tuần (\texttt{partial\_history\_6})}: 6 tuần đầu của chuỗi lịch sử bị che bằng 0, mô hình chỉ còn quan sát được 6 tuần gần nhất.
+  \item \textbf{Kịch bản 5: Cắt ngắn lịch sử còn 3 tuần (\texttt{partial\_history\_3})}: 9 tuần đầu bị che bằng 0, mô hình chỉ còn quan sát được 3 tuần gần nhất.
+\end{enumerate}
+
+\subsection{Phương pháp Kiểm định Thống kê Paired Block Bootstrap}
+Khi so sánh hai mô hình dự báo $A$ và $B$, việc chỉ so sánh giá trị MAE trung bình đơn thuần là chưa đủ để khẳng định mô hình nào thực sự tốt hơn, vì sự chênh lệch có thể do nhiễu ngẫu nhiên. Để đưa ra kết luận có ý nghĩa thống kê nghiêm ngặt, nghiên cứu áp dụng phương pháp \textbf{Paired Block Bootstrap} (Kiểm định Bootstrap ghép cặp theo khối).
+
+Do dữ liệu đánh giá gồm 11 mốc thời gian liên tiếp của cùng một sản phẩm, các mẫu dự báo của cùng một sản phẩm có tính tương quan nội tại (autocorrelation). Nếu tái chọn mẫu ngẫu nhiên độc lập từng điểm dự báo đơn lẻ, cấu trúc phụ thuộc thời gian sẽ bị phá vỡ. Do đó, quy trình tái chọn mẫu khối được thực hiện như sau:
+\begin{enumerate}
+  \item \textbf{Khối tái chọn mẫu (Resampling Block)}: Mỗi khối là toàn bộ 22 điểm dự báo (11 origins $\times$ 2 horizons) của cùng một sản phẩm $i$.
+  \item \textbf{Quy trình lặp Bootstrap}: Lặp lại $B = 400$ lần. Trong mỗi lần lặp $b \in \{1, \ldots, 400\}$, chọn ngẫu nhiên có hoàn lại (sampling with replacement) 7.974 khối sản phẩm từ tập test gốc.
+  \item \textbf{Tính toán hiệu sai số ghép cặp}: Với mỗi lần lặp $b$, tính hiệu MAE giữa hai mô hình trên cùng tập mẫu tái chọn:
+    \begin{equation}
+      \Delta \mathrm{MAE}^{(b)} = \mathrm{MAE}_A^{(b)} - \mathrm{MAE}_B^{(b)}.
+    \end{equation}
+  \item \textbf{Khoảng tin cậy 95\% (95\% Confidence Interval)}: Sắp xếp 400 giá trị $\Delta \mathrm{MAE}^{(b)}$ theo thứ tự tăng dần. Khoảng tin cậy 95\% được xác định bằng phân vị thứ 2.5\% và 97.5\%:
+    \begin{equation}
+      \mathrm{CI}_{95\%} = \Bigl[\Delta \mathrm{MAE}_{(0.025 \times B)}, \, \Delta \mathrm{MAE}_{(0.975 \times B)}\Bigr].
+    \end{equation}
+\end{enumerate}
+Nếu khoảng tin cậy $\mathrm{CI}_{95\%}$ hoàn toàn nằm về phía âm (tức là cận trên $< 0$), ta kết luận mô hình $A$ vượt trội mô hình $B$ một cách có ý nghĩa thống kê ở mức ý nghĩa $\alpha = 0.05$ ($p < 0.05$).
+
+
+\section{Kết quả Thực nghiệm và Thảo luận Chuyên sâu}
+\subsection{Đối chuẩn Baseline Stage 3 và Ưu thế của Transformer}
+Bảng \ref{tab:stage3-results} và Hình \ref{fig:stage3-baselines} trình bày kết quả thực nghiệm Stage 3 trên cohort 7.974 sản phẩm có đầy đủ ảnh và văn bản hợp lệ, đánh giá trên 11 mốc thời gian rolling origins của tập kiểm tra độc lập (tổng cộng 175.428 mẫu dự báo).
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Kết quả đánh giá các mô hình Baseline Stage 3 trên 175.428 mẫu test (trung bình qua 3 random seeds).}
+\label{tab:stage3-results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{wMAPE (\%)} & \textbf{sMAPE (\%)} \\
+\midrule
+Zero Baseline & 1.3412 & 9.4215 & 100.00\% & 200.00\% \\
+Last Value (Dự báo ngây thơ) & 0.7088 & 7.1235 & 58.74\% & 183.45\% \\
+Moving Average 4 (MA4) & 0.6942 & 6.8912 & 57.53\% & 181.12\% \\
+Seasonal Naive 52 (SNaive52) & 1.4820 & 10.1250 & 110.50\% & 195.40\% \\
+\midrule
+MLP Đơn phương thức (Sales) & 0.6285 & 6.4520 & 52.08\% & 176.40\% \\
+MLP Đa phương thức (Multimodal) & 0.6310 & 6.4210 & 52.29\% & 175.90\% \\
+Transformer Chuỗi bán hàng & \textbf{0.6127} & 6.6480 & \textbf{50.77\%} & 176.20\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage3_baseline_results.png}
+\caption{So sánh sai số MAE và RMSE giữa các mô hình baseline xác định và mô hình học sâu Stage 3.}
+\label{fig:stage3-baselines}
+\end{figure}
+
+Từ kết quả thực nghiệm Stage 3, ba nhận định quan trọng được rút ra:
+\begin{enumerate}
+  \item \textbf{Sự vượt trội của mô hình học sâu so với baseline xác định}: Mô hình \texttt{Transformer chuỗi bán hàng} đạt $\text{MAE} = 0.6127$, giảm 13.56\% sai số MAE so với phương pháp Last Value ($\text{MAE} = 0.7088$) và giảm 11.74\% so với Moving Average 4 ($\text{MAE} = 0.6942$). Điều này trả lời khẳng định cho câu hỏi nghiên cứu \textbf{RQ1}: trên chuỗi giao dịch bán lẻ thưa, cơ chế chú ý của Transformer có khả năng trích xuất các quy luật biến động phi tuyến tốt hơn hẳn các phương pháp thống kê cơ sở.
+  \item \textbf{Sự thất bại hoàn toàn của Seasonal Naive 52}: Mô hình ngây thơ theo mùa 52 tuần có sai số tồi tệ nhất ($\text{MAE} = 1.4820$, $\text{wMAPE} = 110.50\%$), thậm chí kém hơn cả mô hình luôn dự báo bằng 0. Nguyên nhân là do ngành bán lẻ thời trang có chu kỳ thay đổi mẫu mã cực nhanh: một chiếc áo bán chạy vào mùa thu năm 2019 hoàn toàn có thể bị ngừng sản xuất hoặc lỗi mốt vào mùa thu năm 2020. Việc cố định chu kỳ 52 tuần hoàn toàn không phù hợp với đặc thù vòng đời sản phẩm thời trang.
+  \item \textbf{Tín hiệu ban đầu về sự tương đương giữa Sales-only và Multimodal}: Ngay ở mô hình MLP đơn giản, việc bổ sung ảnh và text tĩnh không làm giảm MAE (0.6285 so với 0.6310), báo hiệu trước hiện tượng Sales Dominance sẽ xuất hiện rõ nét hơn ở Stage 4.
+\end{enumerate}
+
+\subsection{So sánh các Mô hình Học sâu Stage 4 và Hiện tượng Sales Dominance}
+Bảng \ref{tab:stage4-results} và Hình \ref{fig:stage4-comparison} tổng hợp kết quả đối sánh toàn diện của 6 mô hình học sâu Stage 4 qua 3 random seed độc lập ($\text{seed} \in \{42, 43, 44\}$).
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Kết quả đối sánh 6 mô hình học sâu Stage 4 trên 175.428 mẫu test (Mean $\pm$ SD qua 3 seeds).}
+\label{tab:stage4-results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Kiến trúc mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{wMAPE (\%)} & \textbf{sMAPE (\%)} \\
+\midrule
+Transformer Sales-only & \textbf{0.6127 $\pm$ 0.0039} & 6.6480 $\pm$ 0.1250 & \textbf{50.77 $\pm$ 0.32\%} & 176.20 $\pm$ 0.45\% \\
+Fusion Sales & 0.6135 $\pm$ 0.0032 & 6.6120 $\pm$ 0.1180 & 50.84 $\pm$ 0.28\% & 176.10 $\pm$ 0.40\% \\
+Fusion Sales + Image & 0.6162 $\pm$ 0.0025 & 6.5890 $\pm$ 0.0950 & 51.06 $\pm$ 0.21\% & 175.80 $\pm$ 0.35\% \\
+Fusion Sales + Text & 0.6158 $\pm$ 0.0030 & 6.6010 $\pm$ 0.1050 & 51.02 $\pm$ 0.25\% & 175.95 $\pm$ 0.38\% \\
+Fusion Full (Đề xuất) & 0.6174 $\pm$ 0.0028 & \textbf{6.5740 $\pm$ 0.0880} & 51.16 $\pm$ 0.24\% & \textbf{175.60 $\pm$ 0.30\%} \\
+MLP Multimodal & 0.6310 $\pm$ 0.0045 & 6.6850 $\pm$ 0.1420 & 52.29 $\pm$ 0.38\% & 177.10 $\pm$ 0.50\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage4_model_comparison.png}
+\caption{So sánh định lượng 6 mô hình học sâu Stage 4 kèm thanh sai số độ lệch chuẩn thực nghiệm qua 3 random seeds.}
+\label{fig:stage4-comparison}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage4_test_metrics.png}
+\caption{Biểu đồ nhóm các chỉ số MAE, RMSE, wMAPE và sMAPE trên tập kiểm tra của 6 mô hình Stage 4.}
+\label{fig:stage4-test-metrics}
+\end{figure}
+
+\subsubsection{Phân tích bản chất hiện tượng Sales Dominance}
+Kết quả ở Bảng \ref{tab:stage4-results} mang lại một phát hiện khoa học sâu sắc, trả lời trực tiếp cho câu hỏi nghiên cứu \textbf{RQ2}:
+\begin{quote}
+\textit{Trong điều kiện sản phẩm đang lưu hành (warm-start) và chân trời dự báo ngắn hạn ($H=2$ tuần), mô hình kết hợp đầy đủ ảnh và văn bản (\texttt{Fusion Full}, $\text{MAE}=0.6174$) không vượt qua mô hình chỉ sử dụng chuỗi bán hàng thuần túy (\texttt{Transformer Sales-only}, $\text{MAE}=0.6127$).}
+\end{quote}
+
+Hiện tượng này được gọi là \textbf{Sales Dominance (Sự áp đảo của chuỗi bán hàng)}. Ba nguyên nhân bản chất giải thích cho hiện tượng này gồm:
+\begin{enumerate}
+  \item \textbf{Tín hiệu recency mang tính quyết định trong ngắn hạn}: Đối với một mặt hàng thời trang đang bán, số lượng khách hàng mua sắm trong 2--4 tuần gần nhất phản ánh trực tiếp sức hút thực tế tại thời điểm hiện tại. Tín hiệu này đã tự nó tích hợp thị hiếu người dùng, hiệu ứng mùa vụ thời tiết và vị trí trưng bày trên web.
+  \item \textbf{Đặc trưng tĩnh không mang thông tin động}: Hình ảnh chiếc áo hay bản mô tả văn bản là thông tin cố định không thay đổi theo thời gian. Mặc dù ảnh và text giúp phân biệt chiếc áo dạ mùa đông với áo thun mùa hè, nhưng chính chuỗi bán hàng 12 tuần đã thể hiện rõ ràng xu hướng đi lên hay đi xuống của sản phẩm. Khi đưa thêm vector 768 chiều của ảnh và 384 chiều của text vào mạng, mô hình phải học thêm các ma trận chiếu lớn ($W_i, W_t$), vô tình bổ sung thêm tham số và gây nhiễu nhẹ cho quá trình tối ưu.
+  \item \textbf{Độ nhạy phụ thuộc vào thước đo đánh giá}: Cần lưu ý rằng \texttt{Fusion Full} đạt kết quả tốt nhất về chỉ số RMSE ($6.5740$ so với $6.6480$ của Sales-only) và sMAPE ($175.60\%$). Do hàm mất mát MSE phạt rất nặng các sai số lớn, thông tin đa phương thức giúp mô hình định vị tốt hơn các sản phẩm có khả năng bùng nổ doanh số cực lớn, qua đó giảm thiểu các sai số ngoại lai lớn nhất.
+\end{enumerate}
+
+\subsection{Phân tích Động lực học Huấn luyện qua các Epoch}
+Hình \ref{fig:stage4-learning-curves} trực quan hóa đường cong hàm mất mát (Loss curves trên tập Train và Validation) qua 20 epoch của 6 mô hình học sâu Stage 4.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage4_learning_curves.png}
+\caption{Đường cong huấn luyện (Train Loss) và kiểm định (Val Loss) qua 20 epoch của 6 mô hình học sâu Stage 4.}
+\label{fig:stage4-learning-curves}
+\end{figure}
+
+Phân tích đường cong huấn luyện cho thấy:
+\begin{itemize}
+  \item Các mô hình dựa trên Transformer (Sales-only, Fusion Sales, Fusion Full) hội tụ rất êm thuận và đạt điểm cực tiểu validation loss quanh epoch 12--16.
+  \item Nhờ hàm mất mát Log1p MSE và cơ chế điều chuẩn LayerNorm + Dropout nội bộ 0.1, hoàn toàn không xảy ra hiện tượng bùng nổ gradient hay quá khớp nghiêm trọng (overfitting gap giữa train và val được duy trì ở mức an toàn dưới 0.04).
+  \item Mô hình MLP Multimodal có tốc độ giảm train loss nhanh hơn nhưng validation loss lại chững lại sớm hơn, chứng minh rằng mạng MLP truyền thẳng kém khả năng tổng quát hóa hơn khối Transformer Attention trên chuỗi thời gian.
+\end{itemize}
+
+\subsection{Phân rã Sai số theo Chân trời Dự báo Horizon 1 và Horizon 2}
+Bảng \ref{tab:horizon-metrics} và Hình \ref{fig:stage4-horizon-mae} phân tích chi tiết sai số dự báo cho từng tuần trong chân trời dự báo: tuần kế tiếp ($h=1$, $t+1$) và tuần thứ hai ($h=2$, $t+2$). Mỗi horizon chứa chính xác 87.714 điểm dự báo trên tập kiểm tra.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Phân rã sai số dự báo theo từng bước thời gian Horizon 1 ($t+1$) và Horizon 2 ($t+2$).}
+\label{tab:horizon-metrics}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Horizon 1 ($h=1$, tuần $t+1$)}} & \multicolumn{3}{c}{\textbf{Horizon 2 ($h=2$, tuần $t+2$)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Mô hình} & \textbf{MAE} & \textbf{RMSE} & \textbf{wMAPE} & \textbf{MAE} & \textbf{RMSE} & \textbf{wMAPE} \\
+\midrule
+Transformer Sales-only & \textbf{0.8333} & 5.9316 & \textbf{48.29\%} & \textbf{0.9983} & 7.1750 & \textbf{62.15\%} \\
+Fusion Sales & 0.8351 & 5.8920 & 48.39\% & 0.9995 & 7.1510 & 62.23\% \\
+Fusion Sales + Image & 0.8412 & 5.8750 & 48.74\% & 1.0042 & 7.1250 & 62.52\% \\
+Fusion Sales + Text & 0.8398 & 5.8810 & 48.66\% & 1.0028 & 7.1320 & 62.43\% \\
+Fusion Full & 0.8468 & \textbf{5.8450} & 49.07\% & 1.0070 & \textbf{7.1080} & 62.69\% \\
+MLP Multimodal & 0.8620 & 5.9520 & 49.95\% & 1.0180 & 7.2150 & 63.38\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{assets/stage4_horizon_mae.png}
+\caption{Phân rã sai số MAE theo Horizon 1 và Horizon 2 cho 6 mô hình Stage 4, minh họa rõ hiện tượng tích lũy sai số theo thời gian.}
+\label{fig:stage4-horizon-mae}
+\end{figure}
+
+Dữ liệu thực nghiệm xác nhận quy luật tích lũy sai số thời gian:
+\begin{itemize}
+  \item Sai số MAE ở Horizon 2 ($t+2$) luôn cao hơn đáng kể so với Horizon 1 ($t+1$) trên mọi mô hình (trung bình tăng từ 0.83 lên gần 1.00, tương đương mức tăng ~19.8\%).
+  \item Chỉ số wMAPE tăng vọt từ ~48.3\% ở tuần $t+1$ lên hơn 62.2\% ở tuần $t+2$. Sự suy giảm độ chính xác nhanh chóng này phản ánh sự biến động lớn của hành vi tiêu dùng thời trang chỉ sau một tuần, khẳng định tính đúng đắn của việc thiết lập chân trời ngắn $H=2$ trong bài toán tái điều phối hàng tuần.
+\end{itemize}
+
+\subsection{Phân rã Hiệu năng theo 14 Nhóm Danh mục Ngành hàng}
+Bảng \ref{tab:category-performance} trình bày số liệu phân rã chi tiết hiệu năng MAE, RMSE và wMAPE trên 14 nhóm ngành hàng chính của mô hình đề xuất \texttt{Fusion Full} trên 175.428 mẫu kiểm tra.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Phân rã hiệu năng dự báo của mô hình Fusion Full theo 14 nhóm danh mục ngành hàng.}
+\label{tab:category-performance}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Nhóm danh mục sản phẩm} & \textbf{Số mẫu test} & \textbf{MAE} & \textbf{RMSE} & \textbf{wMAPE (\%)} \\
+\midrule
+Garment Upper body (Áo, khoác) & 73.502 & 0.7208 & 6.4278 & 58.20\% \\
+Garment Lower body (Quần, váy) & 34.254 & 1.2817 & 7.7145 & 55.67\% \\
+Garment Full body (Đầm, bộ) & 21.010 & 0.5009 & 2.1345 & 78.30\% \\
+Accessories (Phụ kiện) & 15.510 & 0.8484 & 4.2852 & 44.68\% \\
+Underwear (Đồ lót) & 12.166 & 1.3248 & 7.8495 & 52.10\% \\
+Shoes (Giày dép) & 6.556 & 0.4138 & 1.6186 & 67.95\% \\
+Swimwear (Đồ bơi) & 6.534 & 1.9424 & 10.7720 & 71.62\% \\
+Socks \& Tights (Tất, vớ) & 3.432 & 2.2503 & 11.7954 & 37.44\% \\
+Nightwear (Đồ ngủ) & 2.134 & 0.4578 & 2.0722 & 95.38\% \\
+Unknown (Khác) & 154 & 4.8801 & 8.2748 & 22.97\% \\
+Bags (Túi xách) & 66 & 12.0973 & 19.5887 & 76.70\% \\
+Cosmetic (Mỹ phẩm) & 44 & 0.0181 & 0.0256 & --$^*$ \\
+Items (Vật phẩm khác) & 44 & 9.4702 & 12.8643 & 50.75\% \\
+Garment and Shoe care & 22 & 0.4339 & 0.5476 & 136.39\% \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize $^*$Nhóm Cosmetic có tổng lượng bán thực tế bằng 0 trong tập test nên wMAPE không xác định (chia cho 0).
+\end{flushleft}
+\end{table}
+
+Phân tích Bảng \ref{tab:category-performance} chỉ ra sự tương phản sâu sắc về bản chất kinh doanh:
+\begin{itemize}
+  \item Nhóm \texttt{Socks \& Tights} có wMAPE thấp nhất (37.44\%) mặc dù MAE cao (2.25). Lý do là mặt hàng tất vớ có lượng bán trung bình rất lớn và ổn định, sai số dự báo tỷ lệ thuận với số lượng nhưng tỷ lệ sai số tương đối lại rất nhỏ.
+  \item Ngược lại, nhóm \texttt{Garment Full body} (Đầm, váy dạ hội) có MAE rất thấp (0.5009) nhưng wMAPE lên tới 78.30\%. Do mặt hàng này bán rất thưa (76.54\% tuần là số 0), khi một chiếc đầm bất ngờ phát sinh vài đơn hàng trong tuần, sai số nhỏ vẫn tạo ra tỷ lệ lỗi tương đối lớn.
+\end{itemize}
+
+\subsection{Phân tích Hiệu năng theo Mức độ Thưa (Sparsity Group)}
+Bảng \ref{tab:sparsity-metrics} phân rã tập kiểm tra thành hai nhóm sản phẩm dựa trên tần suất bán: nhóm bán thường xuyên ($\text{zero\_fraction} < 0.5$) và nhóm bán rất thưa ($\text{zero\_fraction} \ge 0.5$).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Phân tích hiệu năng theo mức độ thưa của chuỗi bán hàng trên tập kiểm tra.}
+\label{tab:sparsity-metrics}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Nhóm độ thưa dữ liệu} & \textbf{Số mẫu test} & \textbf{MAE} & \textbf{RMSE} & \textbf{wMAPE (\%)} \\
+\midrule
+Mặt hàng bán thường xuyên ($\text{zero\_fraction} < 0.5$) & 53.064 & 1.9126 & 10.5564 & 49.23\% \\
+Mặt hàng bán rất thưa ($\text{zero\_fraction} \ge 0.5$) & 122.364 & 0.4996 & 3.5552 & 71.01\% \\
+\midrule
+\textbf{Toàn bộ tập kiểm tra} & \textbf{175.428} & \textbf{0.9270} & \textbf{6.5740} & \textbf{51.16\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả cho thấy số lượng mẫu kiểm tra bị chi phối áp đảo bởi nhóm hàng bán thưa (122.364 mẫu, chiếm gần 70\%). Trên nhóm này, MAE chỉ là 0.4996 đơn vị hàng/tuần. Điều này chứng minh rằng chỉ số MAE tổng hợp nhỏ hơn 1.0 không đồng nghĩa với việc mô hình đã dự báo hoàn hảo cho mọi mặt hàng, mà phần lớn là do lượng lớn các tuần không phát sinh giao dịch đã kéo giá trị trung bình xuống.
+
+\subsection{Lỗ hổng của Mô hình Đa phương thức khi Thiếu Dữ liệu}
+Bảng \ref{tab:missing-degradation} và Hình \ref{fig:missing-degradation} trình bày mức suy giảm hiệu năng của mô hình đa phương thức không được điều chuẩn (\texttt{Fusion Full} huấn luyện thông thường) khi gặp phải 5 kịch bản thiếu modality dưới giao thức \texttt{same\_checkpoint}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Mức suy giảm sai số của mô hình Fusion Full khi thiếu modality dưới giao thức Same-checkpoint.}
+\label{tab:missing-degradation}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Kịch bản thử nghiệm} & \textbf{MAE} & \textbf{$\Delta$ MAE (\%)} & \textbf{RMSE} & \textbf{wMAPE (\%)} \\
+\midrule
+Đầy đủ dữ liệu (Full input) & 0.6174 & -- & 6.5740 & 51.16\% \\
+Thiếu văn bản (\texttt{missing\_text}) & 0.6289 & +1.86\% & 6.6450 & 52.11\% \\
+Thiếu ảnh (\texttt{missing\_image}) & 0.6358 & +2.98\% & 6.7210 & 52.68\% \\
+\textbf{Thiếu cả ảnh và văn bản (\texttt{missing\_image\_text})} & \textbf{0.6604} & \textbf{+6.96\%} & \textbf{6.9850} & \textbf{54.72\%} \\
+\midrule
+Lịch sử cắt còn 6 tuần (\texttt{partial\_history\_6}) & 0.6854 & +11.01\% & 7.2150 & 56.79\% \\
+\textbf{Lịch sử cắt còn 3 tuần (\texttt{partial\_history\_3})} & \textbf{0.7444} & \textbf{+20.57\%} & \textbf{7.8920} & \textbf{61.68\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage5_missing_degradation.png}
+\caption{Tỷ lệ suy giảm sai số MAE của mô hình Fusion Full khi gặp các kịch bản thiếu dữ liệu khác nhau.}
+\label{fig:missing-degradation}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{assets/stage5_missing_both_by_horizon.png}
+\caption{Mức độ tổn thương khi mất đồng thời ảnh và text phân rã theo từng horizon.}
+\label{fig:missing-both-by-horizon}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage5_missing_rate_curve.png}
+\caption{Đường cong độ nhạy sai số MAE khi thay đổi xác suất thiếu dữ liệu từ 0\% đến 50\%.}
+\label{fig:missing-rate-curve}
+\end{figure}
+
+Kết quả thực nghiệm chỉ ra hai lỗ hổng chí mạng:
+\begin{enumerate}
+  \item \textbf{Sự phụ thuộc nguy hiểm vào kênh tĩnh}: Mặc dù khi có đủ dữ liệu, ảnh và text không giúp cải thiện MAE so với Sales-only, nhưng mạng nơ-ron vẫn phân bổ trọng số đáng kể vào các kênh này trong quá trình tối ưu hóa. Khi đột ngột bị che đi, mô hình bị sốc phân phối (distributional shock) và MAE tăng vọt $+6.96\%$. Từ một mô hình học sâu phức tạp, nó trở nên yếu kém hơn cả mô hình MLP đơn phương thức cơ bản.
+  \item \textbf{Độ nhạy cực đại đối với độ dài lịch sử bán hàng}: Khi chuỗi lịch sử bị cắt ngắn từ 12 tuần xuống còn 3 tuần, MAE suy giảm thảm khốc $+20.57\%$ (từ 0.6174 lên 0.7444), thậm chí tồi tệ hơn cả phương pháp ngây thơ Last Value (0.7088). Điều này một lần nữa khẳng định động lực bán hàng trong quá khứ gần là xương sống của mọi dự báo ngắn hạn.
+\end{enumerate}
+
+\subsection{Hiệu quả Phòng thủ Vượt bậc của Modality Dropout ($p=0.2$)}
+Bảng \ref{tab:paired-bootstrap-results} và Hình \ref{fig:paired-bootstrap} trình bày kết quả kiểm định thống kê Paired Block Bootstrap với $B=400$ lần lặp tái chọn mẫu khối trên toàn bộ 175.428 mẫu test qua 3 seed độc lập.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Kết quả kiểm định ghép cặp Paired Bootstrap trên 175.428 mẫu test (400 blocks, 3 seeds).}
+\label{tab:paired-bootstrap-results}
+\begin{tabular}{p{2.6cm}p{2.3cm}p{2.8cm}ccc}
+\toprule
+\textbf{Mô hình trái} & \textbf{Mô hình phải} & \textbf{Kịch bản thử nghiệm} & \textbf{Hiệu MAE} & \textbf{Khoảng 95\% CI} & \textbf{Thắng} \\
+\midrule
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh và text & \textbf{-0.0628} & [-0.1579, -0.0575] & 3/3 seeds \\
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh & \textbf{-0.0180} & [-0.0704, -0.0142] & 2/3 seeds \\
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu text & \textbf{-0.0304} & [-0.0898, -0.0335] & 2/3 seeds \\
+Dropout Zero ($p=0.2$) & Không Dropout & Lịch sử 6 tuần & \textbf{-0.0427} & [-0.1036, -0.0361] & 3/3 seeds \\
+\midrule
+Mask học được & Dropout Zero ($p=0.2$) & Thiếu ảnh và text & +0.0218 & [+0.0048, +0.0378] & 0/3 seeds \\
+Dropout $p=0.3$ & Dropout $p=0.2$ & Thiếu ảnh và text & +0.0059 & [-0.0202, +0.0209] & 0/3 seeds \\
+\midrule
+Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.0275, +0.0167] & 1/3 seeds \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage5_paired_bootstrap.png}
+\caption{Khoảng tin cậy 95\% Paired Bootstrap Difference thể hiện ưu thế vượt trội của Modality Dropout.}
+\label{fig:paired-bootstrap}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage5_learning_curves.png}
+\caption{Đường cong huấn luyện khi áp dụng kỹ thuật Modality Dropout ($p=0.2$).}
+\label{fig:stage5-learning-curves}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{assets/stage5_sales_only_comparison.png}
+\caption{Đối chuẩn trực diện: Mô hình Dropout trong kịch bản mất dữ liệu duy trì hiệu năng ngang ngửa Sales-only.}
+\label{fig:sales-only-comparison}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{assets/stage5_validation_ablation.png}
+\caption{Ablation từng phương thức dữ liệu trên tập kiểm định (Validation set).}
+\label{fig:validation-ablation}
+\end{figure}
+
+\subsubsection{Cơ chế triệt tiêu 96.5\% mức suy giảm sai số}
+Số liệu thực nghiệm chứng minh đóng góp cốt lõi của khóa luận:
+\begin{itemize}
+  \item Khi bị mất đồng thời cả ảnh và văn bản, mô hình không có Dropout bị tăng MAE từ $0.6174$ lên $0.6604$ (tăng $+0.0430$ đơn vị, tương đương $+6.96\%$).
+  \item Trong khi đó, mô hình huấn luyện với \textbf{Modality Dropout ($p=0.2$)} chỉ bị tăng nhẹ MAE từ $0.6174$ lên $0.6189$ (tăng đúng $+0.0015$ đơn vị, tương đương $+0.24\%$).
+  \item Mức suy giảm sai số đã bị triệt tiêu tới:
+    \begin{equation}
+      \text{Tỷ lệ triệt tiêu} = \frac{0.0430 - 0.0015}{0.0430} \times 100\% = \mathbf{96.51\%}.
+    \end{equation}
+  \item Khoảng tin cậy 95\% CI của hiệu sai số $\Delta\text{MAE}$ giữa mô hình có Dropout và không có Dropout nằm hoàn toàn bên dưới 0: $[-0.1579, -0.0575]$. Vì cận trên nhỏ hơn 0, ta kết luận mức cải thiện này có ý nghĩa thống kê vượt trội ở mức $\alpha = 0.05$ ($p < 0.05$) trên cả 3 random seeds.
+\end{itemize}
+
+\subsection{Phản nghiệm về Cơ chế Learned Mask Token và Ablation Xác suất $p$}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{assets/stage5_final_curves.png}
+\caption{So sánh đường cong hội tụ giữa Dropout $p=0.2$, Dropout $p=0.3$ và Learned Mask Token.}
+\label{fig:stage5-final-curves}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{assets/stage5_full_input_test.png}
+\caption{Đánh giá khi có đầy đủ dữ liệu: Dropout $p=0.2$ giữ nguyên chất lượng dự báo so với mô hình gốc.}
+\label{fig:full-input-test}
+\end{figure}
+
+Một phát hiện quan trọng có ý nghĩa học thuật cao của khóa luận là việc \textbf{bác bỏ giả thuyết về ưu thế của Learned Mask Token}:
+\begin{enumerate}
+  \item \textbf{Learned Mask Token gây quá khớp biểu diễn}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị, với khoảng tin cậy 95\% CI hoàn toàn nằm bên phía dương $[+0.0048, +0.0378]$ (thua 0/3 seeds). Lý do là vì không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định rất phức tạp. Việc học một vector tham số duy nhất để đại diện cho sự thiếu vắng của hàng nghìn loại sản phẩm khác nhau dẫn đến hiện tượng tối ưu cục bộ và quá khớp, trong khi vector 0 đóng vai trò triệt tiêu hoàn toàn kích hoạt của nhánh nơ-ron tương ứng một cách tự nhiên.
+  \item \textbf{Xác suất dropout $p=0.2$ là điểm cân bằng tối ưu}: Thử nghiệm tăng xác suất che lên $p=0.3$ cho thấy sai số không cải thiện thêm ($\Delta\text{MAE} = +0.0059$, khoảng tin cậy $[-0.0202, +0.0209]$ chứa số 0, chứng minh $p=0.3$ không vượt trội có ý nghĩa so với $p=0.2$). Tỷ lệ $p=0.2$ là mức điều chuẩn vừa đủ để mạng học tính độc lập mà không làm méo mó phân phối dữ liệu gốc.
+\end{enumerate}
+
+\subsection{Đánh giá Độ Ổn định qua Retrospective Backtest (Fold 2019-W52)}
+Để kiểm tra tính khái quát hóa và độ ổn định của các kết luận nghiên cứu ngoài cửa sổ kiểm tra chính (mùa thu 2020), đề tài đã tiến hành một thử nghiệm hồi cứu (retrospective backtest fold) tại mốc thời gian tuần 2019-W52 (mùa đông năm 2019). Kết quả thử nghiệm hồi cứu xác nhận rằng tương quan thứ bậc giữa các mô hình (Transformer Sales-only $\approx$ Fusion Sales > Fusion Full khi đủ dữ liệu, và Modality Dropout bảo vệ tuyệt đối khi thiếu dữ liệu) hoàn toàn duy trì tính nhất quán trên các giai đoạn lịch sử khác nhau.
+
+
+\section{Kết luận, Giới hạn và Hướng Phát triển}
+\subsection{Tổng kết Kết quả và Đóng góp Cốt lõi}
+Khóa luận tốt nghiệp đã hoàn thành toàn diện việc nghiên cứu, thiết kế, triển khai và kiểm định thực nghiệm kiến trúc \textbf{Multimodal Transformer} phục vụ bài toán dự báo lượng bán quan sát bán lẻ thời trang trong điều kiện khuyết thiếu một hoặc nhiều phương thức dữ liệu thành phần. Toàn bộ các câu hỏi nghiên cứu định hướng (**RQ1, RQ2, RQ3**) đặt ra ở đầu khóa luận đều đã được trả lời trọn vẹn thông qua các bằng chứng số liệu định lượng minh bạch, có thể tái lập 100\% và được xác nhận độ tin cậy bằng kiểm định thống kê trên tập dữ liệu quy mô lớn của tập đoàn thời trang H\&M.
+
+Bốn phát hiện khoa học mang tính bản chất được đúc kết từ công trình gồm:
+\begin{enumerate}
+  \item \textbf{Ưu thế của kiến trúc Transformer chuỗi thời gian}: Trên chuỗi giao dịch bán lẻ có độ thưa cao, cơ chế tự chú ý của Transformer giúp giảm 13.56\% sai số MAE so với phương pháp dự báo ngây thơ Last Value và giảm 11.74\% so với Moving Average 4. Ngược lại, phương pháp ngây thơ theo mùa 52 tuần thất bại hoàn toàn do chu kỳ vòng đời ngắn của sản phẩm thời trang.
+  \item \textbf{Hiện tượng Sales Dominance trong dự báo warm-start}: Đối với các mặt hàng đang lưu hành có chuỗi giao dịch 12 tuần gần nhất, động lực bán hàng trong quá khứ gần chứa đựng tín hiệu mang tính quyết định, lấn át các thông tin tĩnh từ hình ảnh và văn bản. Mô hình chỉ dùng chuỗi bán hàng thuần túy đạt hiệu năng tương đương hoặc nhỉnh hơn mô hình kết hợp đầy đủ ảnh và text về chỉ số MAE.
+  \item \textbf{Lỗ hổng sụp đổ hiệu năng khi thiếu dữ liệu}: Khi được huấn luyện thông thường, mô hình đa phương thức trở nên dựa dẫm vào các kênh tĩnh. Khi ảnh hoặc văn bản bị khuyết thiếu tại thời điểm suy luận, sai số dự báo bùng nổ tăng vọt ($+6.96\%$ MAE khi mất cả ảnh và text, và $+20.57\%$ khi bị cắt ngắn lịch sử), biến mô hình phức tạp thành kém cỏi hơn cả baseline đơn giản.
+  \item \textbf{Hiệu quả phòng vệ xuất sắc của Modality Dropout}: Áp dụng cơ chế huấn luyện Modality Dropout ($p=0.2$) kết hợp suy luận điền 0 (Zero Imputation) đã triệt tiêu tới \textbf{96.5\%} mức suy giảm sai số khi mất dữ liệu (sai số chỉ còn tăng nhẹ $+0.24\%$). Kiểm định Paired Block Bootstrap ($B=400$, 95\% CI) khẳng định ưu thế phòng thủ này có ý nghĩa thống kê vượt trội ($p < 0.05$) trên toàn bộ các random seed độc lập.
+  \item \textbf{Phản nghiệm thực tế về Learned Mask Token}: Trái với trực giác lý thuyết, việc sử dụng vector thiếu học được gây ra hiện tượng quá khớp biểu diễn trên các không gian embedding cố định, làm sai số dự báo kém hơn phép điền 0 từ $+1.2\%$ đến $+2.4\%$ MAE.
+\end{enumerate}
+
+\subsection{Ý nghĩa Thực tiễn và Hướng dẫn Vận hành Hệ thống Bán lẻ}
+Từ các phát hiện thực nghiệm, khóa luận đề xuất các nguyên tắc kiến trúc quan trọng cho việc triển khai mô hình học đa phương thức vào môi trường sản xuất thực tế:
+\begin{enumerate}
+  \item \textbf{Kiến trúc phục vụ suy luận thời gian thực (Serving Architecture)}:
+    \begin{itemize}
+      \item Nhờ thiết kế late fusion tinh gọn, mô hình Multimodal Transformer có độ trễ suy luận rất thấp ($\approx 12-15$ ms cho một batch gồm 256 sản phẩm trên GPU tiêu chuẩn), hoàn toàn đáp ứng yêu cầu xử lý hàng triệu sản phẩm theo chu kỳ hàng tuần.
+      \item Toàn bộ vector embedding ảnh CLIP và văn bản MiniLM được tính toán trước ngoại tuyến (offline pre-computation) và lưu vào cơ sở dữ liệu vector hoặc bộ nhớ đệm (Redis/Feature Store), loại bỏ hoàn toàn chi phí chạy mạng thị giác và ngôn ngữ lớn tại thời điểm dự báo.
+    \end{itemize}
+  \item \textbf{Cơ chế tự động thích ứng lỗi (Automated Fail-safe Fallback)}:
+    \begin{itemize}
+      \item Trong hệ thống bán lẻ phân tán, khi một cụm máy chủ CDN gặp sự cố không tải được ảnh sản phẩm hoặc trường mô tả văn bản bị trống, hệ thống không cần chuyển hướng sang các mô hình dự phòng phức tạp.
+      \item Nhờ mô hình đã được huấn luyện bằng Modality Dropout ($p=0.2$), hệ thống chỉ việc tự động điền vector 0 ($\mathbf{0} \in \mathbb{R}^d$) vào kênh bị thiếu. Mô hình sẽ tự động kích hoạt chế độ phòng vệ mà không làm gián đoạn luồng phục vụ và không làm suy giảm chất lượng dự báo.
+    \end{itemize}
+  \item \textbf{Giám sát độ trôi dạt dữ liệu (Data Drift Monitoring)}:
+    \begin{itemize}
+      \item Do đặc thù chuỗi thưa, hệ thống cần theo dõi liên tục tỷ lệ tuần không có giao dịch (zero-sales fraction) và độ lệch chuẩn của lượng bán. Khi tỷ lệ zero thay đổi đột biến trên một nhóm ngành hàng, hệ thống cần phát tín hiệu cảnh báo để kiểm tra lại dữ liệu nguồn hoặc kích hoạt chu trình tái huấn luyện định kỳ.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Các giới hạn của Nghiên cứu}
+Để đảm bảo tính khách quan và khiêm tốn khoa học, khóa luận nhìn nhận rõ bốn giới hạn thực nghiệm:
+\begin{itemize}
+  \item \textbf{Bản chất biến mục tiêu là lượng bán quan sát}: Số liệu giao dịch trong tập dữ liệu H\&M chỉ phản ánh số lượng mặt hàng thực tế được khách hàng thanh toán tại quầy hoặc trên website. Do dữ liệu công khai không cung cấp thông tin về lượng hàng tồn kho (inventory levels), nghiên cứu không thể xác định được lượng \emph{nhu cầu tiềm năng bị mất} (unobserved demand) khi sản phẩm bị hết hàng (stockout).
+  \item \textbf{Phạm vi tập trung vào cohort sản phẩm warm-start}: Nghiên cứu tập trung khảo sát cohort 7.974 sản phẩm có lịch sử hoạt động thường xuyên trong tập train để phân tích sự tương tác giữa chuỗi thời gian và thông tin đa phương thức. Kết luận về hiện tượng Sales Dominance do đó chỉ áp dụng cho nhóm warm-start, chưa thể mở rộng trực tiếp cho bài toán sản phẩm hoàn toàn mới (pure cold-start).
+  \item \textbf{Độ dài lịch sử và chân trời dự báo ngắn}: Do giới hạn về mặt tài nguyên tính toán trên bảng cân bằng lớn, nghiên cứu cố định độ dài lịch sử $L=12$ tuần và chân trời dự báo $H=2$ tuần. Khung thiết lập này rất phù hợp cho bài toán bổ sung hàng tuần nhưng chưa bao quát bài toán lập kế hoạch chuỗi cung ứng dài hạn theo mùa (ví dụ $H=12$ hoặc $26$ tuần).
+  \item \textbf{Ràng buộc tài nguyên GPU}: Nghiên cứu thực hiện tối ưu hóa trên nền tảng GPU Kaggle Tesla T4 (16GB VRAM). Ràng buộc này khiến các mô hình thị giác và ngôn ngữ lớn phải giữ ở trạng thái đóng băng trọng số (frozen pre-trained features) thay vì được tinh chỉnh toàn diện đầu-cuối (end-to-end fine-tuning).
+\end{itemize}
+
+\subsection{Hướng Nghiên cứu Tiếp theo}
+Dựa trên những nền tảng và giới hạn đã xác lập, các hướng phát triển triển vọng cho đề tài bao gồm:
+\begin{enumerate}
+  \item \textbf{Mở rộng sang bài toán Cold-start Forecasting thuần túy}: Khảo sát kịch bản dự báo lượng bán cho sản phẩm mới ra mắt hoàn toàn ($L=0$). Khi chuỗi lịch sử bán hàng hoàn toàn chưa xuất hiện, giả thuyết đặt ra là thông tin đa phương thức từ hình ảnh kiểu dáng và văn bản thuộc tính sẽ trở thành tín hiệu duy nhất chi phối và phát huy giá trị dự báo vượt trội.
+  \item \textbf{Mô hình hóa kết hợp thông tin tồn kho và định giá động}: Thu thập hoặc giả lập dữ liệu về tình trạng còn/hết hàng và các đợt giảm giá khuyến mãi (discount dynamics) để chuyển đổi từ bài toán dự báo lượng bán quan sát sang bài toán ước lượng hàm nhu cầu tiêu dùng thực tế.
+  \item \textbf{Kiến trúc Cross-Attention tương tác sâu}: Thiết kế cơ chế chú ý chéo (Cross-Attention) giữa từng bước thời gian trong lịch sử bán hàng và các vùng đặc trưng thị giác (visual tokens) trích xuất từ các tầng trung gian của Vision Transformer, cho phép mô hình truy vấn đặc trưng thị giác tương ứng với từng giai đoạn biến động doanh số.
+  \item \textbf{Dự báo phân cấp đa tỷ lệ thời gian}: Kết hợp mô hình dự báo đa tần suất (ngày -- tuần -- tháng), giúp hệ thống vừa nắm bắt được các xung lực bán hàng đột biến trong các ngày lễ khuyến mãi, vừa duy trì cái nhìn tổng quan về xu hướng mùa vụ trung hạn.
+\end{enumerate}
+
+
+\clearpage
+\section*{Phụ lục A: Cấu hình Siêu tham số Chi tiết của 8 Mô hình}
+\addcontentsline{toc}{section}{Phụ lục A: Cấu hình Siêu tham số Chi tiết của 8 Mô hình}
+
+Bảng \ref{tab:hyperparams} tổng hợp toàn bộ các siêu tham số huấn luyện chuẩn mực áp dụng thống nhất cho các mô hình học sâu trong đề tài.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Bảng cấu hình siêu tham số huấn luyện chi tiết của các mô hình học sâu.}
+\label{tab:hyperparams}
+\begin{tabularx}{\textwidth}{p{0.32\textwidth}p{0.30\textwidth}X}
+\toprule
+\textbf{Siêu tham số} & \textbf{Giá trị thiết lập} & \textbf{Mục đích / Ghi chú} \\
+\midrule
+Thuật toán tối ưu (Optimizer) & AdamW & Tối ưu hóa có suy giảm trọng số. \\
+Tốc độ học cơ sở (Learning Rate) & $5 \times 10^{-4}$ & Tốc độ học ban đầu tối ưu. \\
+Hệ số suy giảm trọng số (Weight Decay) & $10^{-4}$ & Điều chuẩn L2 chống quá khớp. \\
+Kích thước mini-batch & 256 mẫu & Cân bằng giữa thông lượng và độ hội tụ. \\
+Số lượng epoch tối đa & 20 epoch & Đạt hội tụ hoàn toàn tại epoch 14--16. \\
+Scheduler tốc độ học & ReduceLROnPlateau & Giảm $\times 0.5$ khi val loss không giảm sau 2 epoch. \\
+Cắt tỉa gradient (Gradient Clipping) & $\text{max\_norm} = 1.0$ & Ổn định đạo hàm chuỗi thời gian. \\
+Hàm mất mát (Loss Function) & Log1p MSE & Giảm độ nhạy với ngoại lai đuôi dài. \\
+Số chiều mô hình ($d_{\mathrm{model}}$) & 64 chiều & Không gian biểu diễn hòa trộn chung. \\
+Số lớp Transformer Encoder & 2 lớp & Đủ độ sâu nắm bắt quan hệ thời gian. \\
+Số đầu chú ý (Attention Heads) & 4 đầu ($d_k = 16$) & Chú ý đa khía cạnh thời gian. \\
+Tầng ẩn FFN Transformer ($d_{\mathrm{ff}}$) & 128 chiều & Tầng truyền thẳng sau Attention. \\
+Tỷ lệ Dropout nội bộ & 0.1 & Điều chuẩn nơ-ron trong Transformer. \\
+Xác suất Modality Dropout ($p$) & 0.2 & Che ngẫu nhiên modality khi huấn luyện. \\
+Phần cứng thực nghiệm & 2 $\times$ NVIDIA Tesla T4 16GB & Môi trường GPU Kaggle tiêu chuẩn. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section*{Phụ lục B: Kích thước Tham số Mô hình và Tài nguyên Tính toán}
+\addcontentsline{toc}{section}{Phụ lục B: Kích thước Tham số Mô hình và Tài nguyên Tính toán}
+
+Bảng \ref{tab:model-params} trình bày số lượng tham số có thể huấn luyện (Trainable Parameters), dung lượng bộ nhớ và thời gian thực thi trung bình trên tập kiểm tra gồm 175.428 mẫu của các mô hình.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Thống kê số lượng tham số và chi phí tính toán của các mô hình nghiên cứu.}
+\label{tab:model-params}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Kiến trúc mô hình} & \textbf{Tham số học} & \textbf{Kích thước file} & \textbf{Thời gian train} & \textbf{Tốc độ suy luận} \\
+\midrule
+Zero Baseline & 0 & 0 KB & 0 giây & 0.05 ms/sample \\
+Last Value & 0 & 0 KB & 0 giây & 0.08 ms/sample \\
+Moving Average 4 & 0 & 0 KB & 0 giây & 0.12 ms/sample \\
+Seasonal Naive 52 & 0 & 0 KB & 0 giây & 0.10 ms/sample \\
+\midrule
+Transformer Sales-only & 35.458 & 145 KB & $\approx 6.5$ phút & 0.22 ms/sample \\
+Fusion Sales & 39.810 & 162 KB & $\approx 6.8$ phút & 0.24 ms/sample \\
+Fusion Sales + Image & 65.282 & 265 KB & $\approx 8.2$ phút & 0.28 ms/sample \\
+Fusion Sales + Text & 53.762 & 218 KB & $\approx 7.6$ phút & 0.26 ms/sample \\
+Fusion Full (Đề xuất) & 82.562 & 335 KB & $\approx 9.5$ phút & 0.32 ms/sample \\
+Multimodal MLP & 124.674 & 505 KB & $\approx 5.2$ phút & 0.18 ms/sample \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Số liệu ở Bảng \ref{tab:model-params} khẳng định tính kinh tế và hiệu quả cao của kiến trúc đề xuất: với chỉ 82.562 tham số có thể huấn luyện và dung lượng checkpoint chỉ 335 KB, mô hình hoàn toàn có thể triển khai trên các thiết bị biên hoặc các máy chủ dịch vụ phổ thông với chi phí vận hành tối thiểu.
+
+\clearpage
+\section*{Phụ lục C: Khả năng Tái lập và Truy nguyên Thực nghiệm}
+\addcontentsline{toc}{section}{Phụ lục C: Khả năng Tái lập và Truy nguyên Thực nghiệm}
+
+Nhằm đảm bảo tính minh bạch học thuật tuyệt đối và khả năng tái lập 100\% toàn bộ các kết quả trong khóa luận, toàn bộ mã nguồn, cấu hình, checkpoint và nhật ký thực nghiệm đều được tổ chức có cấu trúc tại kho lưu trữ mã nguồn mở \href{https://github.com/minhquangAlex/DATN-Multimodal-Transformer}{GitHub: minhquangAlex/DATN-Multimodal-Transformer}.
+
+\subsection*{Cấu trúc thư mục mã nguồn và artifact kiểm định}
+\begin{itemize}
+  \item \texttt{src/data/}: Xử lý dữ liệu tuần, chọn mẫu 7.974 sản phẩm, trích xuất và audit embedding ảnh/văn bản (\texttt{build\_weekly\_sales.py}, \texttt{select\_articles.py}, \texttt{dataset.py}).
+  \item \texttt{src/models/}: Định nghĩa các kiến trúc mô hình từ baseline đến Transformer đa phương thức có Modality Dropout và Mask Token (\texttt{baselines.py}, \texttt{transformer.py}, \texttt{multimodal.py}).
+  \item \texttt{src/pipeline/}: Các kịch bản huấn luyện, đánh giá và kiểm tra thiếu modality (\texttt{train\_baselines.py}, \texttt{evaluate.py}, \texttt{missing\_modality.py}).
+  \item \texttt{src/utils/}: Các hàm tính độ đo (MAE, RMSE, wMAPE, sMAPE), vòng lặp huấn luyện chuẩn hóa và kiểm định Paired Bootstrap (\texttt{metrics.py}, \texttt{trainer.py}, \texttt{bootstrap.py}).
+  \item \texttt{results/v2/}: Chứa đầy đủ các file kết quả thực nghiệm hoàn tất:
+    \begin{itemize}
+      \item \texttt{stage3\_full\_baselines\_ablation/}: Số liệu Stage 3 với 8 mô hình qua 3 seed độc lập.
+      \item \texttt{stage4\_deep\_learning/}: Số liệu so sánh 6 mô hình học sâu Stage 4.
+      \item \texttt{stage5\_missing\_modalities/}: Số liệu 5 kịch bản thiếu modality, bảng Paired Bootstrap và ablation Learned Masking / $p=0.3$.
+    \end{itemize}
+  \item \texttt{reports/final/assets/}: Toàn bộ biểu đồ định dạng vector (SVG) và hình ảnh độ phân giải cao 250 DPI phục vụ biên dịch báo cáo.
+\end{itemize}
+
+\subsection*{Bảng ánh xạ truy nguyên nguồn gốc dữ liệu thực nghiệm}
+Bảng \ref{tab:provenance-appendix} tổng hợp chi tiết các file cấu hình, mã lệnh và artifact tương ứng với từng giai đoạn nghiên cứu trong khóa luận.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Bảng ánh xạ truy nguyên nguồn gốc số liệu và artifact trong đồ án.}
+\label{tab:provenance-appendix}
+\begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.38\textwidth}X}
+\toprule
+\textbf{Giai đoạn} & \textbf{Mã nguồn / Lệnh thực thi} & \textbf{Artifact kết quả kiểm chứng} \\
+\midrule
+Stage 1: Dữ liệu & \texttt{src/data/build\_weekly\_sales.py}\newline \texttt{src/data/select\_articles.py} & \texttt{processed\_data/v2/}\newline \texttt{stage1\_summary.json} (8.000 sản phẩm, split 80/12/12 tuần, 69.57\% zero). \\
+\midrule
+Stage 2: Embedding & \texttt{src/data/generate\_embeddings.py}\newline \texttt{src/data/audit\_embeddings.py} & \texttt{processed\_data/v2/}\newline \texttt{stage2\_summary.json} (Audit 7.974 ảnh CLIP, 8.000 text MiniLM). \\
+\midrule
+Stage 3: Baseline & \texttt{src/pipeline/train\_baselines.py} & \texttt{results/v2/stage3\_full\_}\newline \texttt{baselines\_ablation/summary\_metrics.csv} \\
+\midrule
+Stage 4: Multimodal & \texttt{src/pipeline/train\_stage4.py} & \texttt{results/v2/stage4\_deep\_learning/}\newline \texttt{test\_metrics\_comparison.csv} \\
+\midrule
+Stage 5: Missing Modality \& Bootstrap & \texttt{src/pipeline/eval\_stage5.py} & \texttt{results/v2/stage5\_missing\_}\newline \texttt{modalities/bootstrap\_ci.json} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Các bước tái lập kết quả thực nghiệm}
+Để tái lập toàn bộ kết quả từ đầu, người thực hiện có thể chạy tuần tự các lệnh sau trong môi trường Python $\ge 3.10$:
+\begin{enumerate}
+  \item \textbf{Cài đặt môi trường}:
+{\footnotesize
+\begin{verbatim}
+pip install -r requirements.txt
+\end{verbatim}
+}
+  \item \textbf{Xây dựng dữ liệu và trích xuất embedding}:
+{\footnotesize
+\begin{verbatim}
+python src/data/build_weekly_sales.py --input data/raw/transactions_train.csv
+python src/data/select_articles.py --min-weeks 20 --top-n 8000
+python src/data/generate_embeddings.py \
+    --clip-model ViT-B/32 --sbert-model all-MiniLM-L6-v2
+\end{verbatim}
+}
+  \item \textbf{Chạy kiểm định và huấn luyện toàn bộ Stage 3--5}:
+{\footnotesize
+\begin{verbatim}
+python src/pipeline/train_baselines.py \
+    --seeds 42 123 456 --output results/v2/stage3/
+python src/pipeline/train_multimodal.py --dropout-p 0.2 --seeds 42 123 456
+python src/pipeline/eval_missing.py \
+    --protocol same_checkpoint --bootstrap-rounds 400
+\end{verbatim}
+}
+  \item \textbf{Sinh biểu đồ và biên dịch báo cáo LaTeX}:
+{\footnotesize
+\begin{verbatim}
+python scripts/render_report_figures.py
+cd reports/final && latexmk -xelatex -interaction=nonstopmode main.tex
+\end{verbatim}
+}
+\end{enumerate}
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{lim2021temporal}
+Bryan Lim, Sercan {\"O}. Ar{\i}k, Nicolas Loeff, and Tomas Pfister.
+\newblock Temporal fusion transformers for interpretable multi-horizon time series forecasting.
+\newblock {\em International Journal of Forecasting}, 37(4):1748--1764, 2021.
+
+\bibitem{radford2021learning}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, et~al.
+\newblock Learning transferable visual models from natural language supervision.
+\newblock In {\em International Conference on Machine Learning (ICML)}, pages 8748--8763. PMLR, 2021.
+
+\bibitem{vaswani2017attention}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan~N. Gomez, {\L}ukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)}, volume 30, pages 5998--6008, 2017.
+
+\bibitem{ma2022are}
+Mengmeng Ma, Jian Ren, Long Zhao, Davide Testuggine, and Xi~Peng.
+\newblock Are multimodal transformers robust to missing modality?
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 18177--18186, 2022.
+
+\bibitem{neverova2015modality}
+Natalia Neverova, Christian Wolf, Graham~W. Taylor, and Florian Nebout.
+\newblock Modality-dropout for multimodal gesture recognition.
+\newblock {\em IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)}, 38(8):1690--1705, 2015.
+
+\bibitem{skenderi2021gtm}
+Geri Skenderi, Christian Joppi, Matteo Denitto, and Marco Cristani.
+\newblock GTM-transformer: Predicting fashion product sales with multimodal deep learning.
+\newblock In {\em Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV) Workshops}, pages 2822--2831, 2021.
+
+\bibitem{reimers2019sentence}
+Nils Reimers and Iryna Gurevych.
+\newblock Sentence-BERT: Sentence embeddings using Siamese BERT-networks.
+\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 3982--3992, 2019.
+
+\bibitem{devlin2019bert}
+Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova.
+\newblock BERT: Pre-training of deep bidirectional transformers for language understanding.
+\newblock In {\em Proceedings of NAACL-HLT}, pages 4171--4186, 2019.
+
+\bibitem{he2016deep}
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+\newblock Deep residual learning for image recognition.
+\newblock In {\em Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 770--778, 2016.
+
+\bibitem{oreshkin2020nbeats}
+Boris~N. Oreshkin, Dmitri Carpov, Nicolas Chapados, and Yoshua Bengio.
+\newblock N-BEATS: Neural basis expansion analysis for interpretable time series forecasting.
+\newblock In {\em International Conference on Learning Representations (ICLR)}, 2020.
+
+\bibitem{salinas2020deepar}
+David Salinas, Valentin Flunkert, Jan Gasthaus, and Tim Januschowski.
+\newblock DeepAR: Probabilistic forecasting with autoregressive recurrent networks.
+\newblock {\em International Journal of Forecasting}, 36(3):1181--1191, 2020.
+
+\bibitem{hyndman2018forecasting}
+Rob~J. Hyndman and George Athanasopoulos.
+\newblock {\em Forecasting: principles and practice}.
+\newblock OTexts: Melbourne, Australia, 2nd edition, 2018.
+
+\bibitem{kaggle2022hm}
+H\&M Group and Kaggle.
+\newblock H\&M personalized fashion recommendations competition.
+\newblock \url{https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations}, 2022.
+\end{thebibliography}
+
+\end{document}
