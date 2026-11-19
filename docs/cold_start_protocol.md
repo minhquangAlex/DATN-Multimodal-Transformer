@@ -61,6 +61,21 @@ Notebook `DATN_Notebook` **version 51** (CPU, Python 3.12.13) chạy mục "Coho
 
 So với lần chạy cục bộ (Python 3.13): danh sách 62.873 sản phẩm ra mắt và `cold_start_summary.json` **giống hệt**; số mẫu bằng nhau ở mọi dòng; mọi chỉ số chênh nhiều nhất khoảng 3·10⁻⁵ (MAE) và 2·10⁻⁴ (wMAPE %), do khác phiên bản thư viện. Bảng tuần có nội dung giống hệt; hash SHA-256 của `weekly_sales_all.csv` và `week_calendar.csv` khác chỉ vì kiểu xuống dòng (CRLF cục bộ) và sai số số thực 10⁻¹⁶ ở `week_sin/cos`; `articles.csv` trùng hash. `run_config.json` ghi `status: complete`, `test_evaluated: false`, chỉ có split `val` trong bảng kết quả.
 
+## Độ phủ ảnh và văn bản (Kaggle version 52, CPU)
+
+`src/features/audit_cold_start_inputs.py` kiểm tra sự tồn tại của file ảnh cho mọi sản phẩm ra mắt và giải mã ảnh của mẫu sẽ trích embedding (`in_embedding_sample`); chưa trích embedding nào. Thư mục ảnh có 105.100 file. Output tải về `results/kaggle-downloads/v52-audit/results/cold_start_v1_audit/`; log không có lỗi, bước kiểm tra mất khoảng 15 phút trên CPU.
+
+| Tập | Sản phẩm ra mắt | Có file ảnh | Mẫu embedding | Giải mã được | Văn bản khác nhau (hiện tại) | Văn bản khác nhau (thêm màu, department, section, garment group) |
+|:--|--:|--:|--:|--:|--:|--:|
+| train | 47.398 | 99,91% | 8.001 | 99,95% | 6.682 | 7.834 |
+| validation | 6.788 | 99,87% | 6.788 | 99,87% | 4.135 | 6.519 |
+| test | 8.687 | 99,92% | 7.999 | 99,91% | 4.939 | 7.705 |
+| tất cả | 62.873 | 99,91% | 22.788 | 99,91% | 14.323 | 21.704 |
+
+- Thiếu ảnh chỉ 58 sản phẩm trên 62.873 (7 ở test, 9 ở validation, 4 trong mẫu train), không file nào hỏng (không có trạng thái `unreadable`). Không nhóm hàng nào có tỷ lệ có ảnh dưới 99,7% (nhóm ≥ 50 sản phẩm). Số này quá nhỏ để dùng làm thí nghiệm thiếu ảnh tự nhiên; thiếu modality vẫn phải mô phỏng.
+- Mọi sản phẩm đều có văn bản. Tuy nhiên với công thức văn bản hiện tại (tên, loại, nhóm, mô tả), mẫu 22.788 sản phẩm chỉ có 14.323 văn bản khác nhau (62,9%), tức nhiều sản phẩm chia sẻ cùng một vector text. Thêm màu, department, section và garment group nâng lên 21.704 (95,2%). Nên dùng bản văn bản bổ sung khi trích embedding cho cohort này.
+- Chưa kiểm tra trùng ảnh (ở Stage 2: 7.972 vector ảnh khác nhau trên 7.974 ảnh đọc được).
+
 ## Hạn chế
 
 - Chưa có embedding ảnh/văn bản; chưa có mô hình Transformer cho cohort này.
