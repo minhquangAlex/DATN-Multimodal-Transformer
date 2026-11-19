@@ -59,127 +59,114 @@ Quá trình kiểm định dữ liệu thực tế phát hiện có chính xác 
 Hình \ref{fig:product-groups} thể hiện cơ cấu 14 nhóm danh mục hàng hóa trong tập dữ liệu nghiên cứu, trong đó nhóm \texttt{Garment Upper body} (Áo, sơ mi, áo khoác) và \texttt{Garment Lower body} (Quần, váy) chiếm hơn 60\% tổng số lượng sản phẩm.
 
 \subsection{Kiến trúc Multimodal Transformer Đề xuất}
-Kiến trúc mô hình được thiết kế theo nguyên lý hòa trộn muộn (late fusion) có cấu trúc, tách bạch rõ ràng giữa nhánh xử lý chuỗi thời gian động và các nhánh chiếu đặc trưng tĩnh (Hình \ref{fig:arch-proposed}).
+Kiến trúc mô hình được thiết kế theo nguyên lý hòa trộn ở mức token (token-level fusion): chuỗi bán hàng, vector ảnh và vector văn bản đều được chiếu về cùng không gian $d_{\mathrm{model}}=64$ thành các token, cộng với type embedding để phân biệt loại token, rồi đưa chung vào một Transformer Encoder, trong đó mọi token có thể chú ý tới nhau. Một token CLS học được đóng vai trò đầu ra, từ đó đầu giải mã dự báo trực tiếp cả hai tuần kế tiếp (Hình \ref{fig:arch-proposed}). Mô tả dưới đây bám theo cài đặt trong \texttt{src/models/multimodal\_transformer.py}.
 
 \begin{figure}[!htbp]
 \centering
 \resizebox{\textwidth}{!}{
 \begin{tikzpicture}[
   box/.style={draw=hcmutblue,rounded corners=3pt,fill=blue!4,align=center,
-              text width=2.5cm,minimum height=1.0cm,font=\footnotesize,inner sep=4pt},
+              text width=2.9cm,minimum height=1.0cm,font=\footnotesize,inner sep=4pt},
   fusion/.style={draw=hcmutblue,rounded corners=3pt,fill=blue!12,align=center,
-              text width=2.8cm,minimum height=1.1cm,font=\small\bfseries,inner sep=4pt},
+              text width=3.2cm,minimum height=1.1cm,font=\footnotesize\bfseries,inner sep=4pt},
   arrow/.style={-{Stealth[length=2.5mm]},thick,hcmutblue},
   drop/.style={draw=orange!80!black,rounded corners=3pt,fill=orange!8,align=center,
-              text width=2.5cm,minimum height=0.9cm,font=\footnotesize,dashed}]
+              text width=2.9cm,minimum height=0.9cm,font=\footnotesize,dashed}]
 
   % Input nodes
-  \node[box] (hist) at (0, 2.5) {Chuỗi bán hàng 12 tuần\\$\mathbf{x} \in \mathbb{R}^{B \times 12 \times 1}$};
+  \node[box] (hist) at (0, 2.5) {Chuỗi bán hàng 12 tuần (log1p)\\$\mathbf{x} \in \mathbb{R}^{B \times 12 \times 1}$};
   \node[box] (image) at (0, 0.0) {Vector ảnh CLIP\\$\mathbf{e}^{\mathrm{img}} \in \mathbb{R}^{B \times 768}$};
   \node[box] (text) at (0, -2.5) {Vector văn bản MiniLM\\$\mathbf{e}^{\mathrm{txt}} \in \mathbb{R}^{B \times 384}$};
 
-  % Projections
-  \node[box] (proj_h) at (3.8, 2.5) {Temporal Encoder\\Transformer ($d=64$)};
-  \node[drop] (proj_i) at (3.8, 0.0) {Visual Projection\\MLP $768 \to 64$\\(Modality Dropout)};
-  \node[drop] (proj_t) at (3.8, -2.5) {Textual Projection\\MLP $384 \to 64$\\(Modality Dropout)};
+  % Token projections (modality dropout acts on these channels)
+  \node[drop] (proj_h) at (4.4, 2.5) {Linear $1 \to 64$\\+ PE + type embedding\\(Modality Dropout)};
+  \node[drop] (proj_i) at (4.4, 0.0) {Linear $768 \to 64$\\+ type embedding\\(Modality Dropout)};
+  \node[drop] (proj_t) at (4.4, -2.5) {Linear $384 \to 64$\\+ type embedding\\(Modality Dropout)};
+  \node[box] (cls) at (4.4, 5.0) {Token CLS\\(tham số học được)};
 
-  % Fusion
-  \node[fusion] (fuse) at (8.0, 0.0) {Fusion Block\\Ghép Concatenation\\$\mathbb{R}^{B \times 192} \to \mathbb{R}^{B \times 64}$};
+  % Token sequence and encoder
+  \node[fusion] (seq) at (9.0, 1.25) {Chuỗi 15 token\\$\in \mathbb{R}^{B \times 15 \times 64}$\\ {[CLS, 12 sales, ảnh, text]}};
+  \node[fusion] (enc) at (13.4, 1.25) {Transformer Encoder\\2 lớp, 4 đầu chú ý\\$d_{\mathrm{ff}}=128$};
 
   % Head & Output
-  \node[box] (head) at (11.8, 0.0) {Decoder Head\\MLP $64 \to 32 \to 2$\\Direct Multi-horizon};
-  \node[box,fill=green!8,draw=green!60!black] (out) at (15.0, 0.0) {Dự báo lượng bán\\$\hat{y}_{t+1}, \hat{y}_{t+2} \in \mathbb{R}^2$};
+  \node[box] (head) at (17.7, 1.25) {Đầu ra tại token CLS\\MLP $64 \to 32 \to 2$};
+  \node[box,fill=green!8,draw=green!60!black] (out) at (21.6, 1.25) {Dự báo (thang log1p)\\$\hat{\mathbf{z}} \in \mathbb{R}^{B \times 2}$};
 
   % Connections
   \draw[arrow] (hist) -- (proj_h);
   \draw[arrow] (image) -- (proj_i);
   \draw[arrow] (text) -- (proj_t);
 
-  \draw[arrow] (proj_h.east) -- ++(0.8,0) |- (fuse.west);
-  \draw[arrow] (proj_i.east) -- (fuse.west);
-  \draw[arrow] (proj_t.east) -- ++(0.8,0) |- (fuse.west);
+  \draw[arrow] (proj_h.east) -- ++(0.8,0) |- (seq.west);
+  \draw[arrow] (proj_i.east) -- (seq.west);
+  \draw[arrow] (proj_t.east) -- ++(0.8,0) |- (seq.west);
+  \draw[arrow] (cls.east) -| (seq.north);
 
-  \draw[arrow] (fuse) -- (head);
+  \draw[arrow] (seq) -- (enc);
+  \draw[arrow] (enc) -- (head);
   \draw[arrow] (head) -- (out);
 
 \end{tikzpicture}
 }
-\caption{Kiến trúc Multimodal Transformer đề xuất với các nhánh chiếu riêng biệt, cơ chế Modality Dropout và đầu giải mã đa bước trực tiếp.}
+\caption{Kiến trúc Multimodal Transformer: các kênh sales, ảnh và văn bản được chiếu thành token, ghép với token CLS và đưa vào một Transformer Encoder chung; Modality Dropout tác động lên ba kênh đầu vào (nét đứt).}
 \label{fig:arch-proposed}
 \end{figure}
 
 \subsubsection{Kích thước tensor chi tiết qua từng khối kiến trúc}
-Quy trình biến đổi dữ liệu qua các khối mạng diễn ra với các kích thước tensor cụ thể như sau:
+Quy trình biến đổi dữ liệu qua các khối mạng diễn ra với các kích thước tensor cụ thể như sau (với $B$ là kích thước mini-batch):
 \begin{enumerate}
-  \item \textbf{Nhánh mã hóa chuỗi thời gian (Temporal Encoder Branch)}:
-    \begin{itemize}
-      \item Tensor đầu vào: $\mathbf{x} \in \mathbb{R}^{B \times 12 \times 1}$ (với $B$ là kích thước mini-batch, $L=12$ tuần lịch sử).
-      \item Chiếu tuyến tính sơ bộ: Ánh xạ từ 1 chiều lên không gian mô hình: $\mathbf{H}_0 = \mathbf{x} W_{\mathrm{in}} + \mathbf{b}_{\mathrm{in}} \in \mathbb{R}^{B \times 12 \times 64}$.
-      \item Cộng mã hóa vị trí hình sin: $\mathbf{H}_0 \leftarrow \mathbf{H}_0 + \mathbf{PE}$, với $\mathbf{PE}$ định nghĩa theo (\ref{eq:pe-sin})--(\ref{eq:pe-cos}).
-      \item Khối Transformer Encoder: Gồm 2 lớp Transformer Encoder tuần tự, mỗi lớp có 4 đầu chú ý ($h=4$, $d_k = 16$), số chiều tầng ẩn truyền thẳng $d_{\mathrm{ff}} = 128$, hàm kích hoạt GELU và Dropout tỷ lệ 0.1:
-        \begin{equation}
-          \mathbf{H}_l = \mathrm{LayerNorm}\bigl(\mathbf{H}_{l-1} + \mathrm{MHA}(\mathbf{H}_{l-1})\bigr), \quad l \in \{1, 2\}.
-        \end{equation}
-      \item Gom đặc trưng thời gian (Temporal Pooling): Trích xuất vector biểu diễn tại bước thời gian cuối cùng $t$ kết hợp gom trung bình để thu được vector ngữ cảnh động: $\mathbf{h}_{\mathrm{temporal}} \in \mathbb{R}^{B \times 64}$.
-    \end{itemize}
-  \item \textbf{Nhánh chiếu đặc trưng thị giác (Visual Projection Branch)}:
-    \begin{itemize}
-      \item Tensor đầu vào: $\mathbf{e}^{\mathrm{img}} \in \mathbb{R}^{B \times 768}$.
-      \item Chiếu phi tuyến qua mạng MLP 2 tầng kèm LayerNorm và GELU:
-        \begin{equation}
-          \mathbf{h}_{\mathrm{img}} = \mathrm{MLP}_{\mathrm{img}}(\mathbf{e}^{\mathrm{img}}) = \mathrm{GELU}(\mathrm{LayerNorm}(\mathbf{e}^{\mathrm{img}} W_{i1})) W_{i2} \in \mathbb{R}^{B \times 64}.
-        \end{equation}
-    \end{itemize}
-  \item \textbf{Nhánh chiếu đặc trưng ngôn ngữ (Textual Projection Branch)}:
-    \begin{itemize}
-      \item Tensor đầu vào: $\mathbf{e}^{\mathrm{txt}} \in \mathbb{R}^{B \times 384}$.
-      \item Chiếu phi tuyến qua mạng MLP 2 tầng tương tự:
-        \begin{equation}
-          \mathbf{h}_{\mathrm{txt}} = \mathrm{MLP}_{\mathrm{txt}}(\mathbf{e}^{\mathrm{txt}}) = \mathrm{GELU}(\mathrm{LayerNorm}(\mathbf{e}^{\mathrm{txt}} W_{t1})) W_{t2} \in \mathbb{R}^{B \times 64}.
-        \end{equation}
-    \end{itemize}
-  \item \textbf{Khối hòa trộn đa phương thức (Multimodal Fusion Block)}:
-    \begin{itemize}
-      \item Ghép nối ba vector đặc trưng cùng kích thước 64 chiều:
-        \begin{equation}
-          \mathbf{h}_{\mathrm{fused\_in}} = \bigl[ \mathbf{h}_{\mathrm{temporal}} \,\|\, \mathbf{h}_{\mathrm{img}} \,\|\, \mathbf{h}_{\mathrm{txt}} \bigr] \in \mathbb{R}^{B \times 192}.
-        \end{equation}
-      \item Hòa trộn qua lớp tuyến tính kết hợp chuẩn hóa:
-        \begin{equation}
-          \mathbf{h}_{\mathrm{fused}} = \mathrm{LayerNorm}\bigl(\mathrm{GELU}(\mathbf{h}_{\mathrm{fused\_in}} W_{\mathrm{fuse}} + \mathbf{b}_{\mathrm{fuse}})\bigr) \in \mathbb{R}^{B \times 64}.
-        \end{equation}
-    \end{itemize}
-  \item \textbf{Đầu giải mã đa bước trực tiếp (Direct Multi-horizon Decoder Head)}:
-    \begin{itemize}
-      \item Mạng MLP giải mã từ không gian hòa trộn sang dự báo cho cả hai tuần kế tiếp:
-        \begin{equation}
-          \hat{\mathbf{z}} = (\hat{z}_{t+1}, \hat{z}_{t+2}) = \mathrm{Linear}(32 \to 2)\Bigl(\mathrm{GELU}\bigl(\mathrm{Linear}(64 \to 32)(\mathbf{h}_{\mathrm{fused}})\bigr)\Bigr) \in \mathbb{R}^{B \times 2}.
-        \end{equation}
-    \end{itemize}
+  \item \textbf{Đầu vào}: chuỗi bán hàng đã biến đổi $\mathbf{x} = \log(1+\text{sales}) \in \mathbb{R}^{B \times 12 \times 1}$ ($L=12$ tuần lịch sử); vector ảnh $\mathbf{e}^{\mathrm{img}} \in \mathbb{R}^{B \times 768}$; vector văn bản $\mathbf{e}^{\mathrm{txt}} \in \mathbb{R}^{B \times 384}$; cùng các cờ khả dụng của ảnh, văn bản và mặt nạ lịch sử.
+  \item \textbf{Chiếu thành token}: mỗi kênh đi qua một lớp tuyến tính riêng và được cộng một type embedding $\mathbf{t}_k \in \mathbb{R}^{64}$ ($k=0,1,2,3$ lần lượt cho CLS, sales, ảnh, văn bản):
+    \begin{align}
+      \mathbf{H}_{\mathrm{sales}} &= \mathbf{x} W_{s} + \mathbf{b}_{s} + \mathbf{PE} + \mathbf{t}_1 \in \mathbb{R}^{B \times 12 \times 64}, \\
+      \mathbf{h}_{\mathrm{img}} &= \mathbf{e}^{\mathrm{img}} W_{i} + \mathbf{b}_{i} + \mathbf{t}_2 \in \mathbb{R}^{B \times 1 \times 64}, \\
+      \mathbf{h}_{\mathrm{txt}} &= \mathbf{e}^{\mathrm{txt}} W_{t} + \mathbf{b}_{t} + \mathbf{t}_3 \in \mathbb{R}^{B \times 1 \times 64},
+    \end{align}
+    trong đó $\mathbf{PE}$ là mã hóa vị trí hình sin theo (\ref{eq:pe-sin})--(\ref{eq:pe-cos}) chỉ áp dụng cho các token sales, và $W_s \in \mathbb{R}^{1 \times 64}$, $W_i \in \mathbb{R}^{768 \times 64}$, $W_t \in \mathbb{R}^{384 \times 64}$. Token CLS là một vector tham số học được cộng $\mathbf{t}_0$: $\mathbf{c} \in \mathbb{R}^{B \times 1 \times 64}$.
+  \item \textbf{Chuỗi token}: các token được nối thành
+    \begin{equation}
+      \mathbf{Z}_0 = [\mathbf{c} \,;\, \mathbf{H}_{\mathrm{sales}} \,;\, \mathbf{h}_{\mathrm{img}} \,;\, \mathbf{h}_{\mathrm{txt}}] \in \mathbb{R}^{B \times 15 \times 64}.
+    \end{equation}
+    Các biến thể ở Stage 4 bỏ token tương ứng: Fusion Sales còn 13 token, Fusion Sales + Image và Fusion Sales + Text còn 14 token, Fusion Full có 15 token.
+  \item \textbf{Transformer Encoder}: gồm 2 lớp tuần tự, mỗi lớp có 4 đầu chú ý ($h=4$, $d_k = 16$), tầng truyền thẳng $d_{\mathrm{ff}} = 128$ với hàm kích hoạt ReLU, Dropout 0.1 và chuẩn hóa LayerNorm đặt sau mỗi khối con (post-LN). Với $l \in \{1, 2\}$:
+    \begin{align}
+      \mathbf{Z}'_l &= \mathrm{LayerNorm}\bigl(\mathbf{Z}_{l-1} + \mathrm{MHA}(\mathbf{Z}_{l-1})\bigr), \\
+      \mathbf{Z}_l &= \mathrm{LayerNorm}\bigl(\mathbf{Z}'_l + \mathrm{FFN}(\mathbf{Z}'_l)\bigr), \qquad \mathbf{Z}_l \in \mathbb{R}^{B \times 15 \times 64}.
+    \end{align}
+    Không có mặt nạ chú ý: mọi token đều có thể chú ý tới mọi token khác, kể cả khi một kênh đã bị che (khi đó token của kênh đó mang giá trị điền 0 hoặc vector học được, xem mục sau).
+  \item \textbf{Đầu giải mã đa bước trực tiếp (Direct Multi-horizon Head)}: lấy biểu diễn tại vị trí token CLS $\mathbf{h}_{\mathrm{cls}} = \mathbf{Z}_2[:, 0, :] \in \mathbb{R}^{B \times 64}$ rồi dự báo cùng lúc cả hai tuần kế tiếp:
+    \begin{equation}
+      \hat{\mathbf{z}} = (\hat{z}_{t+1}, \hat{z}_{t+2}) = \mathrm{Linear}(32 \to 2)\Bigl(\mathrm{Dropout}\bigl(\mathrm{ReLU}(\mathrm{Linear}(64 \to 32)(\mathbf{h}_{\mathrm{cls}}))\bigr)\Bigr) \in \mathbb{R}^{B \times 2}.
+    \end{equation}
+    Dự báo trên thang lượng bán được suy ra bằng $\hat{\mathbf{y}} = \max(0, \exp(\hat{\mathbf{z}}) - 1)$.
 \end{enumerate}
 
+Số tham số học của Fusion Full là $143.394$, phân bổ như sau: lớp chiếu sales $128$, lớp chiếu ảnh $49.216$, lớp chiếu văn bản $24.640$, type embedding $256$, token CLS $64$, Transformer Encoder $66.944$ (hai lớp, mỗi lớp $33.472$) và đầu giải mã $2.146$; tổng này khớp với giá trị ghi trong \texttt{run\_config.json}. Biến thể Mask học được thêm $3 \times 64 = 192$ tham số.
+
 \subsection{Cơ chế Điều chuẩn Modality Dropout trong Huấn luyện}
-Để trang bị cho mô hình khả năng miễn nhiễm trước tình trạng mất mát thông tin, đề tài đề xuất cơ chế huấn luyện với \textbf{Modality Dropout}.
+Để trang bị cho mô hình khả năng chịu được tình trạng mất mát thông tin, đề tài áp dụng cơ chế huấn luyện với \textbf{Modality Dropout}.
 
 \subsubsection{Cơ chế mặt nạ ngẫu nhiên Bernoulli}
-Trong mỗi bước lặp huấn luyện (training iteration), với mỗi mẫu dữ liệu $b \in \{1, \ldots, B\}$, hệ thống sinh hai biến ngẫu nhiên độc lập tuân theo phân phối Bernoulli:
+Trong mỗi bước lặp huấn luyện (training iteration), với mỗi mẫu dữ liệu $b \in \{1, \ldots, B\}$, hệ thống sinh ba biến ngẫu nhiên độc lập tuân theo phân phối Bernoulli:
 \begin{align}
  m_{\mathrm{img}}^{(b)} &\sim \mathrm{Bernoulli}(1 - p), \\
- m_{\mathrm{txt}}^{(b)} &\sim \mathrm{Bernoulli}(1 - p),
+ m_{\mathrm{txt}}^{(b)} &\sim \mathrm{Bernoulli}(1 - p), \\
+ m_{\mathrm{hist}}^{(b)} &\sim \mathrm{Bernoulli}(1 - p),
 \end{align}
-trong đó $p \in [0, 1]$ là xác suất che modality (nghiên cứu chọn mức chuẩn $p = 0.2$). Khi $m^{(b)} = 0$, phương thức tương ứng bị che khuất. Trong cài đặt thực tế, cơ chế này cũng được áp dụng độc lập, với cùng xác suất $p$, cho chuỗi lịch sử bán hàng: khi bị che, 6 tuần đầu của chuỗi 12 tuần được đặt bằng 0 và đánh dấu bằng mặt nạ lịch sử.
+trong đó $p \in [0, 1]$ là xác suất che một kênh ($p = 0.2$ trong thí nghiệm chính, $p = 0.3$ trong ablation; cùng một $p$ cho cả ba kênh). Khi $m^{(b)} = 0$, kênh tương ứng bị che: với ảnh và văn bản, toàn bộ vector bị che; với lịch sử bán hàng, 6 tuần đầu của chuỗi 12 tuần bị che và được đánh dấu bằng mặt nạ lịch sử. Cài đặt cũng cho phép chỉ che một kênh (các ablation validation \texttt{image\_p02}, \texttt{text\_p02}, \texttt{history\_p02}).
 
-Vector đưa vào các nhánh chiếu tương ứng được biến đổi theo quy tắc:
+Với phép điền 0, đầu vào của các lớp chiếu được biến đổi theo quy tắc:
 \begin{align}
- \tilde{\mathbf{e}}_{\mathrm{img}}^{(b)} &= m_{\mathrm{img}}^{(b)} \cdot \mathbf{e}_{\mathrm{img}}^{(b)} + (1 - m_{\mathrm{img}}^{(b)}) \cdot \mathbf{v}_{\mathrm{mask}}^{\mathrm{img}}, \\
- \tilde{\mathbf{e}}_{\mathrm{txt}}^{(b)} &= m_{\mathrm{txt}}^{(b)} \cdot \mathbf{e}_{\mathrm{txt}}^{(b)} + (1 - m_{\mathrm{txt}}^{(b)}) \cdot \mathbf{v}_{\mathrm{mask}}^{\mathrm{txt}}.
+ \tilde{\mathbf{e}}_{\mathrm{img}}^{(b)} &= m_{\mathrm{img}}^{(b)} \cdot \mathbf{e}_{\mathrm{img}}^{(b)}, \qquad
+ \tilde{\mathbf{e}}_{\mathrm{txt}}^{(b)} = m_{\mathrm{txt}}^{(b)} \cdot \mathbf{e}_{\mathrm{txt}}^{(b)}, \\
+ \tilde{x}_{w}^{(b)} &= \begin{cases} m_{\mathrm{hist}}^{(b)} \cdot x_{w}^{(b)}, & w \le 6, \\ x_{w}^{(b)}, & w > 6. \end{cases}
 \end{align}
 
 \subsubsection{Chiến lược điền 0 (Zero Imputation) và Vector học được (Learned Mask)}
-Khóa luận khảo sát hai biến thể cụ thể cho vector mặt nạ $\mathbf{v}_{\mathrm{mask}}$:
+Khóa luận khảo sát hai biến thể cho cách biểu diễn kênh bị che:
 \begin{enumerate}
-  \item \textbf{Mô hình Zero Imputation (\texttt{dropout\_zero\_p02})}: Thiết lập cố định $\mathbf{v}_{\mathrm{mask}}^{\mathrm{img}} = \mathbf{0} \in \mathbb{R}^{768}$ và $\mathbf{v}_{\mathrm{mask}}^{\mathrm{txt}} = \mathbf{0} \in \mathbb{R}^{384}$. Phép điền 0 không tạo ra bất kỳ trọng số mới nào, đồng thời tại thời điểm suy luận (inference), bất cứ khi nào một modality bị thiếu, hệ thống chỉ việc truyền vector 0 vào mô hình.
-  \item \textbf{Mô hình Mask học được (\texttt{learned\_mask})}: Khởi tạo các vector tham số học được $\mathbf{u}_{\mathrm{img}}, \mathbf{u}_{\mathrm{txt}}, \mathbf{u}_{\mathrm{hist}} \in \mathbb{R}^{64}$ (cùng chiều với token của mô hình), thay thế token ảnh, văn bản hoặc chuỗi lịch sử tương ứng khi modality bị thiếu và được tối ưu hóa đồng thời cùng các trọng số khác của mạng.
+  \item \textbf{Mô hình Zero Imputation (\texttt{dropout\_zero})}: vector đưa vào lớp chiếu được đặt bằng $\mathbf{0}$ (với lịch sử, giá trị $\log(1+0)=0$). Khi đó token tương ứng chỉ còn là vector bias của lớp chiếu cộng type embedding, nên phép điền 0 không tạo thêm tham số. Tại thời điểm suy luận, bất cứ khi nào một kênh bị thiếu, hệ thống chỉ việc truyền vector 0 vào mô hình.
+  \item \textbf{Mô hình Mask học được (\texttt{dropout\_learned})}: khởi tạo các vector tham số học được $\mathbf{u}_{\mathrm{img}}, \mathbf{u}_{\mathrm{txt}}, \mathbf{u}_{\mathrm{hist}} \in \mathbb{R}^{64}$ (cùng chiều với token) và thay thế token sau phép chiếu khi kênh bị che: $\tilde{\mathbf{h}}_{\mathrm{img}} = m_{\mathrm{img}} \cdot \mathbf{h}_{\mathrm{img}} + (1 - m_{\mathrm{img}}) \cdot (\mathbf{u}_{\mathrm{img}} + \mathbf{t}_2)$, tương tự cho văn bản; với lịch sử, mỗi token sales ở tuần bị che được thay bằng $\mathbf{u}_{\mathrm{hist}} + \mathbf{t}_1$. Các vector này được tối ưu cùng các trọng số khác của mạng.
 \end{enumerate}
 
 \subsection{Hàm mất mát và Thuật toán Tối ưu hóa}
@@ -211,7 +198,7 @@ Quy trình huấn luyện hoàn chỉnh với Modality Dropout và quy trình su
 \label{alg:train}
 \begin{tabularx}{\textwidth}{X}
 \toprule
-\textbf{Đầu vào}: Tập dữ liệu train $\mathcal{D}_{\mathrm{train}}$, hệ số dropout $p = 0.2$, tốc độ học $\eta = 10^{-3}$, số epoch tối đa $E = 30$, patience $= 5$.\\
+\textbf{Đầu vào}: Tập dữ liệu train $\mathcal{D}_{\mathrm{train}}$, hệ số dropout $p = 0.2$ (áp dụng cho ảnh, văn bản và lịch sử), tốc độ học $\eta = 10^{-3}$, số epoch tối đa $E = 30$, patience $= 5$.\\
 \textbf{Đầu ra}: Bộ trọng số tối ưu $\theta^*$.\\
 \midrule
 1: Khởi tạo trọng số mô hình $\theta$ ngẫu nhiên theo khởi tạo mặc định của PyTorch.\\
@@ -219,9 +206,9 @@ Quy trình huấn luyện hoàn chỉnh với Modality Dropout và quy trình su
 3: \quad Xáo trộn tập huấn luyện $\mathcal{D}_{\mathrm{train}}$ và chia thành các mini-batch $\mathcal{B}$.\\
 4: \quad \textbf{for} mỗi batch $(\mathbf{x}, \mathbf{e}^{\mathrm{img}}, \mathbf{e}^{\mathrm{txt}}, \mathbf{y}) \in \mathcal{B}$ \textbf{do}\\
 5: \qquad Biến đổi logarit biến mục tiêu: $\mathbf{z} \leftarrow \log(1 + \mathbf{y})$.\\
-6: \qquad Sinh mặt nạ nhị phân: $m_{\mathrm{img}} \sim \mathrm{Bernoulli}(1 - p)$, $m_{\mathrm{txt}} \sim \mathrm{Bernoulli}(1 - p)$.\\
-7: \qquad Áp dụng mặt nạ: $\tilde{\mathbf{e}}^{\mathrm{img}} \leftarrow m_{\mathrm{img}} \cdot \mathbf{e}^{\mathrm{img}}$, $\tilde{\mathbf{e}}^{\mathrm{txt}} \leftarrow m_{\mathrm{txt}} \cdot \mathbf{e}^{\mathrm{txt}}$.\\
-8: \qquad Lan truyền tiến (Forward pass): $\hat{\mathbf{z}} \leftarrow f_\theta(\mathbf{x}, \tilde{\mathbf{e}}^{\mathrm{img}}, \tilde{\mathbf{e}}^{\mathrm{txt}})$.\\
+6: \qquad Sinh mặt nạ nhị phân: $m_{\mathrm{img}}, m_{\mathrm{txt}}, m_{\mathrm{hist}} \sim \mathrm{Bernoulli}(1 - p)$.\\
+7: \qquad Áp dụng mặt nạ: $\tilde{\mathbf{e}}^{\mathrm{img}} \leftarrow m_{\mathrm{img}} \cdot \mathbf{e}^{\mathrm{img}}$, $\tilde{\mathbf{e}}^{\mathrm{txt}} \leftarrow m_{\mathrm{txt}} \cdot \mathbf{e}^{\mathrm{txt}}$; nếu $m_{\mathrm{hist}} = 0$ thì che 6 tuần đầu của $\mathbf{x}$ (với Mask học được, thay token tương ứng bằng vector học được).\\
+8: \qquad Lan truyền tiến (Forward pass): $\hat{\mathbf{z}} \leftarrow f_\theta(\tilde{\mathbf{x}}, \tilde{\mathbf{e}}^{\mathrm{img}}, \tilde{\mathbf{e}}^{\mathrm{txt}})$.\\
 9: \qquad Tính hàm mất mát MSE: $\mathcal{L} \leftarrow \frac{1}{B \cdot H} \|\mathbf{z} - \hat{\mathbf{z}}\|_2^2$.\\
 10: \qquad Lan truyền ngược (Backward pass): $\mathbf{g} \leftarrow \nabla_\theta \mathcal{L}$.\\
 11: \qquad Cắt chuẩn gradient (Gradient clipping): $\mathbf{g} \leftarrow \mathbf{g} \cdot \min(1, 1.0 / \|\mathbf{g}\|_2)$.\\
@@ -245,11 +232,11 @@ Quy trình huấn luyện hoàn chỉnh với Modality Dropout và quy trình su
 \midrule
 1: Thiết lập mô hình ở chế độ suy luận: $f_{\theta^*}.\mathrm{eval}()$, tắt hoàn toàn dropout nội bộ.\\
 2: \textbf{for} mỗi mẫu kiểm tra $(\mathbf{x}, \mathbf{e}^{\mathrm{img}}, \mathbf{e}^{\mathrm{txt}}, \mathbf{y}) \in \mathcal{D}_{\mathrm{test}}$ \textbf{do}\\
-3: \quad Áp dụng kịch bản thiếu dữ liệu $S$ theo nguyên tắc \texttt{same\_checkpoint}:\\
+3: \quad Áp dụng kịch bản thiếu dữ liệu $S$ theo nguyên tắc \texttt{same\_checkpoint} (với mô hình Mask học được, token của kênh bị thiếu được thay bằng vector học được):\\
 4: \quad \textbf{if} $S = \text{'missing\_image'}$ \textbf{then} $\mathbf{e}^{\mathrm{img}} \leftarrow \mathbf{0}$;\\
 5: \quad \textbf{else if} $S = \text{'missing\_text'}$ \textbf{then} $\mathbf{e}^{\mathrm{txt}} \leftarrow \mathbf{0}$;\\
 6: \quad \textbf{else if} $S = \text{'missing\_image\_text'}$ \textbf{then} $\mathbf{e}^{\mathrm{img}} \leftarrow \mathbf{0}, \mathbf{e}^{\mathrm{txt}} \leftarrow \mathbf{0}$;\\
-7: \quad \textbf{else if} $S = \text{'partial\_history\_6'}$ \textbf{then} che 6 tuần đầu của $\mathbf{x}$ bằng 0;\\
+7: \quad \textbf{else if} $S = \text{'partial\_history'}$ \textbf{then} che 6 tuần đầu của $\mathbf{x}$ bằng 0;\\
 8: \quad \textbf{else if} $S = \text{'partial\_history\_3'}$ \textbf{then} che 9 tuần đầu của $\mathbf{x}$ bằng 0;\\
 9: \quad Lan truyền tiến: $\hat{\mathbf{z}} \leftarrow f_{\theta^*}(\mathbf{x}, \mathbf{e}^{\mathrm{img}}, \mathbf{e}^{\mathrm{txt}})$.\\
 10: \quad Nghịch đảo dự báo về thang đo gốc: $\hat{\mathbf{y}} \leftarrow \max(0, \exp(\hat{\mathbf{z}}) - 1)$.\\

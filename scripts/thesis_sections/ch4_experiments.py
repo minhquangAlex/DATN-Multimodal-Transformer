@@ -105,8 +105,8 @@ Nghiên cứu tiến hành so sánh đối chuẩn trên 10 kiến trúc mô hì
       \item \textbf{Multimodal MLP}: Mạng truyền thẳng sâu nhận đầu vào gồm chuỗi 12 tuần, vector ảnh 768 chiều và vector text 384 chiều ghép nối trực tiếp qua một tầng ẩn 64 chiều (ReLU) rồi tầng tuyến tính đầu ra 2 chiều.
       \item \textbf{Transformer Sales-only}: Mô hình chỉ sử dụng chuỗi thời gian bán hàng 12 tuần qua Transformer Encoder 2 tầng ($d_{\mathrm{model}}=64, h=4$) và đầu dự báo trực tiếp.
       \item \textbf{Fusion Sales}: Biến thể của kiến trúc đề xuất nhưng chỉ sử dụng nhánh chuỗi thời gian (nhánh ảnh và text bị vô hiệu hóa hoàn toàn).
-      \item \textbf{Fusion Sales+Image}: Kết hợp chuỗi thời gian bán hàng và vector ảnh CLIP qua khối Fusion.
-      \item \textbf{Fusion Sales+Text}: Kết hợp chuỗi thời gian bán hàng và vector văn bản MiniLM qua khối Fusion.
+      \item \textbf{Fusion Sales+Image}: Kết hợp chuỗi thời gian bán hàng và vector ảnh CLIP bằng cách thêm token ảnh vào chuỗi token của Transformer Encoder.
+      \item \textbf{Fusion Sales+Text}: Kết hợp chuỗi thời gian bán hàng và vector văn bản MiniLM bằng cách thêm token văn bản vào chuỗi token của Transformer Encoder.
       \item \textbf{Fusion Full}: Mô hình đề xuất hoàn chỉnh kết hợp đồng thời chuỗi bán hàng, ảnh CLIP và văn bản MiniLM.
     \end{itemize}
 \end{enumerate}

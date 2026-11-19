@@ -18,7 +18,7 @@ Từ các phát hiện thực nghiệm, khóa luận đề xuất các nguyên t
 \begin{enumerate}
   \item \textbf{Kiến trúc phục vụ suy luận thời gian thực (Serving Architecture)}:
     \begin{itemize}
-      \item Nhờ thiết kế late fusion tinh gọn, mô hình Multimodal Transformer có độ trễ suy luận rất thấp ($\approx 12-15$ ms cho một batch gồm 256 sản phẩm trên GPU tiêu chuẩn), hoàn toàn đáp ứng yêu cầu xử lý hàng triệu sản phẩm theo chu kỳ hàng tuần.
+      \item Mô hình Multimodal Transformer nhỏ gọn (khoảng 143 nghìn tham số, Phụ lục B) và các embedding được tính trước nên chi phí suy luận dự kiến thấp; tuy nhiên độ trễ suy luận chưa được đo trong khóa luận này.
       \item Toàn bộ vector embedding ảnh CLIP và văn bản MiniLM được tính toán trước ngoại tuyến (offline pre-computation) và lưu vào cơ sở dữ liệu vector hoặc bộ nhớ đệm (Redis/Feature Store), loại bỏ hoàn toàn chi phí chạy mạng thị giác và ngôn ngữ lớn tại thời điểm dự báo.
     \end{itemize}
   \item \textbf{Cơ chế tự động thích ứng lỗi (Automated Fail-safe Fallback)}:
