@@ -69,3 +69,46 @@ def test_training_runs_end_to_end_and_never_reads_test(tmp_path):
                  & (paired.age_group == 'all')]
     assert len(row) == 1 and row.seeds.iloc[0] == 2 and row.n_articles.iloc[0] > 0
     assert set(degradation.scenario) >= {'no_static'}
+
+
+def test_group_dropout_variants_and_extension_subset(tmp_path):
+    assert VARIANTS['sales_meta_img_txt_gdrop20']['group'] == 0.2
+    assert all(VARIANTS[f'sales_meta_img_txt_gdrop{q}']['dropout'] == 0.2 for q in (10, 20, 30))
+    from src.data.cold_start import ColdStartConfig
+    from src.features.extract_cold_start_embeddings import build_selected_articles
+    from src.pipeline.run_cold_start_baselines import run_cold_start_baselines
+    from test_cold_start_embeddings import _synthetic_inputs as make
+    weekly_dir, selected_path, folder = make(tmp_path)
+    cohort_dir = run_cold_start_baselines(weekly_dir, tmp_path / 'articles.csv', tmp_path / 'small',
+                                          config=ColdStartConfig(embedding_sample_per_split=15))
+    sample = build_selected_articles(cohort_dir / 'cold_start_articles.csv', tmp_path / 'articles.csv')
+    extension = build_selected_articles(cohort_dir / 'cold_start_articles.csv', tmp_path / 'articles.csv', 'train_extension')
+    assert set(extension.split) == {'train'} and not (set(sample.article_id) & set(extension.article_id))
+    cohort = pd.read_csv(cohort_dir / 'cold_start_articles.csv', dtype={'article_id': str})
+    assert set(extension.article_id) | set(sample[sample.split == 'train'].article_id) == set(cohort[cohort.split == 'train'].article_id)
+
+
+def test_frozen_evaluation_dry_run_on_validation_and_single_read_of_test(tmp_path):
+    import pytest
+    from src.pipeline.evaluate_cold_start_test import evaluate_cold_start_split
+    weekly_dir, selected_path, folder = _synthetic_inputs(tmp_path)
+    settings = {'epochs': 2, 'patience': 2, 'd_model': 16, 'nhead': 2, 'dim_feedforward': 32}
+    variants = ('sales_only', 'sales_meta', 'sales_meta_img_txt_gdrop20')
+    trained = run_train_cold_start(weekly_dir, tmp_path / 'articles.csv', selected_path, folder, tmp_path / 'tf',
+                                   variants=variants, seeds=(42, 43), device='cpu', hyperparameters=settings)
+    common = dict(weekly_dir=weekly_dir, articles_csv=tmp_path / 'articles.csv', selected_csv=selected_path,
+                  embeddings_dir=folder, checkpoints_dir=trained / 'checkpoints', variants=variants, seeds=(42, 43),
+                  final_variant='sales_meta_img_txt_gdrop20', settings=settings, device='cpu')
+    summary, paired = evaluate_cold_start_split('val', output_dir=tmp_path / 'val_eval', **common)
+    assert {'gbm_hm', 'last_value', 'sales_only'} <= set(summary.variant)
+    # a dry run on validation must reproduce the validation numbers saved at training time
+    trained_full = pd.read_csv(trained / 'transformer_results.csv')
+    check = pd.read_csv(tmp_path / 'val_eval' / 'transformer_results.csv')
+    key = lambda f: f[(f.scenario == 'full') & (f.age == 'all') & (f.variant == 'sales_meta')].sort_values('seed').MAE_log1p.round(5).tolist()
+    assert key(trained_full) == key(check)
+    assert not (tmp_path / 'val_eval' / 'test_evaluation_marker.json').exists()
+
+    evaluate_cold_start_split('test', output_dir=tmp_path / 'test_eval', **common)
+    assert (tmp_path / 'test_eval' / 'test_evaluation_marker.json').exists()
+    with pytest.raises(RuntimeError, match='already evaluated'):
+        evaluate_cold_start_split('test', output_dir=tmp_path / 'test_eval', **common)

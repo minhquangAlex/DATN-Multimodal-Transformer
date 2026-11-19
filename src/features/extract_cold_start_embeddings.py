@@ -16,10 +16,15 @@ from src.features.audit_cold_start_inputs import base_and_enriched_text
 from src.features.extract_embeddings import extract_embeddings
 
 
-def build_selected_articles(cohort_csv, articles_csv):
+def build_selected_articles(cohort_csv, articles_csv, subset='sample'):
     cohort = pd.read_csv(cohort_csv, dtype={'article_id': str})
     articles = pd.read_csv(articles_csv, dtype={'article_id': str}).drop_duplicates('article_id')
-    sample = cohort[cohort.in_embedding_sample]
+    if subset == 'sample':
+        sample = cohort[cohort.in_embedding_sample]
+    elif subset == 'train_extension':  # remaining training articles, outside the stratified sample
+        sample = cohort[(cohort.split == 'train') & ~cohort.in_embedding_sample]
+    else:
+        raise ValueError(f'Unknown subset: {subset}')
     frame = sample.merge(articles.drop(columns=['product_group_name']), on='article_id', how='left', validate='one_to_one')
     if frame.prod_name.isna().any():
         raise ValueError('Some embedding-sample articles are missing from articles.csv')
@@ -33,17 +38,17 @@ def build_selected_articles(cohort_csv, articles_csv):
 
 
 def extract_cold_start_embeddings(cohort_csv, articles_csv, images_dir, output_dir, batch_size=64,
-                                  max_missing_image_fraction=0.01):
+                                  max_missing_image_fraction=0.01, subset='sample'):
     started = time.time()
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
-    selected = build_selected_articles(cohort_csv, articles_csv)
+    selected = build_selected_articles(cohort_csv, articles_csv, subset)
     selected_path = output / 'selected_articles.csv'
     selected.to_csv(selected_path, index=False)
     report = extract_embeddings(selected_path, images_dir, output / 'embeddings', batch_size,
                                 max_missing_image_fraction=max_missing_image_fraction)
     write_json(output / 'run_config.json', {
-        'status': 'complete', 'stage': 'cold_start_embeddings', 'articles': int(len(selected)),
+        'status': 'complete', 'stage': 'cold_start_embeddings', 'subset': subset, 'articles': int(len(selected)),
         'per_split': selected.split.value_counts().to_dict(),
         'max_missing_image_fraction': max_missing_image_fraction, 'validation_report': report,
         'selected_articles_sha256': file_sha256(selected_path),
@@ -59,9 +64,10 @@ def main():
     parser.add_argument('--images-dir', required=True)
     parser.add_argument('--output-dir', required=True)
     parser.add_argument('--batch-size', type=int, default=64)
+    parser.add_argument('--subset', choices=['sample', 'train_extension'], default='sample')
     args = parser.parse_args()
     print(extract_cold_start_embeddings(args.cohort_csv, args.articles_csv, args.images_dir,
-                                        args.output_dir, args.batch_size))
+                                        args.output_dir, args.batch_size, subset=args.subset))
 
 
 if __name__ == '__main__':

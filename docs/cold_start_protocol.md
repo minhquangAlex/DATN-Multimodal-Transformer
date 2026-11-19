@@ -169,6 +169,26 @@ So sánh sau hậu nghiệm (chọn sau khi xem kết quả chính; lưu `transf
 - Một cấu hình siêu tham số, không tinh chỉnh; 5 seed. Hiệu nhỏ hơn khoảng 0,005 không diễn giải được.
 - Các so sánh sau hậu nghiệm là thăm dò.
 
+## Protocol đăng ký trước: Dropout theo nhóm, tập huấn luyện mở rộng, đọc test một lần
+
+Viết **trước khi** có kết quả của hai lần chạy dưới đây; chỉ chỉnh sau khi báo rõ.
+
+**Lần chạy A (phát triển, chỉ validation, tập huấn luyện hiện tại 7.726 sản phẩm, 5 seed).** Biến thể mới `sales_meta_img_txt_gdrop{10,20,30}`: Dropout độc lập p = 0,2 cho từng kênh tĩnh cộng việc loại **đồng thời cả ba kênh tĩnh** với xác suất q = 0,1; 0,2; 0,3. So với `sales_only`, `sales_meta_img_txt`, `sales_meta_img_txt_dropout` chạy cùng phiên. **Quy tắc chọn q:** trong các q có MAE log1p (đủ dữ liệu, trung bình 5 seed) không quá `sales_meta_img_txt` + 0,003, chọn q có MAE log1p kịch bản `no_static` thấp nhất; nếu không q nào thỏa thì chọn q = 0,1. Cùng lần chạy trích embedding cho 39.397 sản phẩm train còn lại (ngoài mẫu phân tầng) để mở rộng tập huấn luyện.
+
+**Lần chạy B (cuối).** Huấn luyện trên toàn bộ sản phẩm train (tập mở rộng, siêu tham số không đổi), 5 seed, 6 biến thể: `sales_only`, `sales_meta`, `sales_meta_dropout`, `sales_img_txt_dropout`, `sales_meta_img_txt`, và biến thể gdrop đã chọn (FINAL). Chọn checkpoint theo MAE log1p trên validation. Sau khi huấn luyện, **tập test cold-start được đọc đúng một lần** (`evaluate_cold_start_test.py`, có tệp đánh dấu chặn đọc lặp) với đúng các so sánh đã đăng ký trong `PREREGISTERED`; GBM lịch sử + metadata và last value được tính trên cùng các dòng. Kết quả test được báo cáo bất kể thế nào.
+
+**Giả thuyết và tiêu chí (áp dụng cho validation lần chạy B và cho test):**
+
+| | Giả thuyết | Tiêu chí |
+|:--|:--|:--|
+| H1 | Metadata có ích | `sales_meta` − `sales_only` < 0 (đủ dữ liệu), ≥ 4/5 seed, cả tất cả tuổi và tuổi 1 |
+| H2 | FINAL không kém `sales_meta` khi đủ dữ liệu | FINAL − `sales_meta` ≤ +0,003 |
+| H3 | Khi vắng metadata, ảnh và văn bản bù | FINAL tốt hơn `sales_only` và `sales_meta_dropout` ở kịch bản `no_meta`, ≥ 4/5 seed |
+| H4 | Khi vắng cả ba kênh tĩnh, FINAL không kém `sales_only` | FINAL − `sales_only` ≤ +0,005 ở kịch bản `no_static` |
+| H5 | Dropout theo nhóm không có chi phí | FINAL − `sales_meta_img_txt` ≤ +0,003 (đủ dữ liệu) |
+
+Không đăng ký giả thuyết rằng ảnh và văn bản thêm lợi ích ngoài metadata; chỉ báo cáo thăm dò. Hiệu nhỏ hơn khoảng 0,005 không được diễn giải khi không đạt tiêu chí số seed.
+
 ## Hạn chế
 
 - Embedding ảnh/văn bản chỉ được dùng trong GBM và Transformer ở trên; chưa có Transformer huấn luyện trên toàn bộ sản phẩm train.

@@ -27,6 +27,10 @@ VARIANTS = {
     'sales_img_txt_dropout': dict(meta=False, image=True, text=True, dropout=0.2),
     'sales_meta_img_txt': dict(meta=True, image=True, text=True, dropout=0.0),
     'sales_meta_img_txt_dropout': dict(meta=True, image=True, text=True, dropout=0.2),
+    # independent dropout plus a joint drop of every static channel with probability `group`
+    'sales_meta_img_txt_gdrop10': dict(meta=True, image=True, text=True, dropout=0.2, group=0.1),
+    'sales_meta_img_txt_gdrop20': dict(meta=True, image=True, text=True, dropout=0.2, group=0.2),
+    'sales_meta_img_txt_gdrop30': dict(meta=True, image=True, text=True, dropout=0.2, group=0.3),
 }
 SCENARIOS = {'full': (), 'no_meta': ('meta',), 'no_image_text': ('image', 'text'),
              'no_static': ('meta', 'image', 'text'), 'no_image': ('image',), 'no_text': ('text',)}
@@ -34,13 +38,25 @@ HYPERPARAMETERS = dict(d_model=64, nhead=4, num_layers=2, dim_feedforward=128, d
                        batch_size=256, epochs=40, patience=6, grad_clip=1.0)
 
 
-def build_data(weekly_dir, articles_csv, selected_csv, embeddings_dir, config=None):
+def load_embedding_sources(sources):
+    """Concatenate verified embedding bundles; article IDs must be unique across bundles."""
+    parts = [embedding_arrays(selected_csv, embeddings_dir) for selected_csv, embeddings_dir in sources]
+    ids = [key for part in parts for key in part[0]]
+    if len(set(ids)) != len(ids):
+        raise ValueError('Embedding bundles overlap')
+    matrices = {name: np.concatenate([part[1][name] for part in parts]) for name in ('image', 'text')}
+    available = {name: np.concatenate([part[2][name] for part in parts]) for name in ('image', 'text')}
+    return ids, matrices, available
+
+
+def build_data(weekly_dir, articles_csv, selected_csv, embeddings_dir, config=None, extra_sources=(),
+               splits=('train', 'val')):
     config = config or ColdStartConfig()
     base = prepare_cold_start(weekly_dir, articles_csv, config)
-    ids, matrices, available = embedding_arrays(selected_csv, embeddings_dir)
+    ids, matrices, available = load_embedding_sources([(selected_csv, embeddings_dir), *extra_sources])
     position = {key: i for i, key in enumerate(ids)}
     art = base.meta.article_id.map(position)
-    keep = (art.notna() & base.meta.split.isin(['train', 'val'])).to_numpy()
+    keep = (art.notna() & base.meta.split.isin(list(splits))).to_numpy()
     meta = base.meta[keep].reset_index(drop=True)
     features = base.features[keep]
     split = meta.split.to_numpy()
@@ -51,7 +67,8 @@ def build_data(weekly_dir, articles_csv, selected_csv, embeddings_dir, config=No
         'codes': base.codes[keep], 'target': base.target[keep].astype(np.float32),
         'image': matrices['image'], 'text': matrices['text'],
         'image_available': available['image'], 'text_available': available['text'],
-        'train': split == 'train', 'val': split == 'val', 'ages': meta.age.to_numpy(),
+        'train': split == 'train', 'val': split == 'val', 'test': split == 'test', 'ages': meta.age.to_numpy(),
+        'base': base, 'keep': keep,
         'cardinalities': [int(base.codes[:, i].max()) + 1 for i in range(base.codes.shape[1])]}
 
 
@@ -69,7 +86,7 @@ class Tensors:
         self.image_available = as_tensor(data['image_available'])
         self.text_available = as_tensor(data['text_available'])
 
-    def batch(self, index, absent=(), drop=None, generator=None):
+    def batch(self, index, absent=(), drop=None, group=0.0, generator=None):
         article = self.article[index]
         size = len(index)
         present = {'meta': torch.ones(size, dtype=torch.bool, device=self.device),
@@ -79,6 +96,10 @@ class Tensors:
         if drop:
             for name in ('meta', 'image', 'text'):
                 present[name] = present[name] & ~(torch.rand(size, device=self.device, generator=generator) < drop)
+        if group:
+            joint = torch.rand(size, device=self.device, generator=generator) < group
+            for name in ('meta', 'image', 'text'):
+                present[name] = present[name] & ~joint
         return dict(history=self.history[index].unsqueeze(-1), observed=self.observed[index],
                     context=self.context[index], image=self.image[article], text=self.text[article],
                     meta=self.codes[index], present=present)
@@ -122,7 +143,7 @@ def train_variant(data, tensors, name, seed, output, device, h):
         total = 0.0
         for start in range(0, len(order), h['batch_size']):
             index = order[start:start + h['batch_size']]
-            prediction = model(**tensors.batch(index, drop=spec['dropout'], generator=generator))
+            prediction = model(**tensors.batch(index, drop=spec['dropout'], group=spec.get('group', 0.0), generator=generator))
             loss = torch.nn.functional.mse_loss(prediction, torch.log1p(tensors.target[index]))
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
@@ -163,14 +184,15 @@ def train_variant(data, tensors, name, seed, output, device, h):
 
 
 def run_train_cold_start(weekly_dir, articles_csv, selected_csv, embeddings_dir, output_dir,
-                         variants=tuple(VARIANTS), seeds=(42, 43, 44, 45, 46), device=None, hyperparameters=None):
+                         variants=tuple(VARIANTS), seeds=(42, 43, 44, 45, 46), device=None, hyperparameters=None,
+                         extra_sources=()):
     started = time.time()
     settings = {**HYPERPARAMETERS, **(hyperparameters or {})}
     device = torch.device(device or ('cuda' if torch.cuda.is_available() else 'cpu'))
     output = Path(output_dir)
     for folder in ('histories', 'checkpoints', 'predictions'):
         (output / folder).mkdir(parents=True, exist_ok=True)
-    data = build_data(weekly_dir, articles_csv, selected_csv, embeddings_dir)
+    data = build_data(weekly_dir, articles_csv, selected_csv, embeddings_dir, extra_sources=extra_sources)
     tensors = Tensors(data, device)
     val = data['val']
     np.savez_compressed(output / 'val_index.npz', target=data['target'][val], age=data['ages'][val],

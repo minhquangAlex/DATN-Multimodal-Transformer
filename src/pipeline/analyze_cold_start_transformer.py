@@ -43,10 +43,11 @@ def _sample_loss(predictions_dir, variant, scenario, seeds, target):
     return np.mean(losses, axis=0), np.array(losses)
 
 
-def analyze_cold_start_transformer(results_dir, baseline_dir=None, comparisons=COMPARISONS, name='transformer_paired_differences'):
+def analyze_cold_start_transformer(results_dir, baseline_dir=None, comparisons=COMPARISONS, name='transformer_paired_differences',
+                                 index_file='val_index.npz'):
     results_dir = Path(results_dir)
     results = pd.read_csv(results_dir / 'transformer_results.csv')
-    index = np.load(results_dir / 'val_index.npz')
+    index = np.load(results_dir / index_file)
     target, ages, article = index['target'], index['age'], index['article']
     overall = results[results.age == 'all']
 
