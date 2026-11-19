@@ -167,7 +167,7 @@ Trong mỗi bước lặp huấn luyện (training iteration), với mỗi mẫu
  m_{\mathrm{img}}^{(b)} &\sim \mathrm{Bernoulli}(1 - p), \\
  m_{\mathrm{txt}}^{(b)} &\sim \mathrm{Bernoulli}(1 - p),
 \end{align}
-trong đó $p \in [0, 1]$ là xác suất che modality (nghiên cứu chọn mức chuẩn $p = 0.2$). Khi $m^{(b)} = 0$, phương thức tương ứng bị che khuất.
+trong đó $p \in [0, 1]$ là xác suất che modality (nghiên cứu chọn mức chuẩn $p = 0.2$). Khi $m^{(b)} = 0$, phương thức tương ứng bị che khuất. Trong cài đặt thực tế, cơ chế này cũng được áp dụng độc lập, với cùng xác suất $p$, cho chuỗi lịch sử bán hàng: khi bị che, 6 tuần đầu của chuỗi 12 tuần được đặt bằng 0 và đánh dấu bằng mặt nạ lịch sử.
 
 Vector đưa vào các nhánh chiếu tương ứng được biến đổi theo quy tắc:
 \begin{align}
@@ -179,7 +179,7 @@ Vector đưa vào các nhánh chiếu tương ứng được biến đổi theo 
 Khóa luận khảo sát hai biến thể cụ thể cho vector mặt nạ $\mathbf{v}_{\mathrm{mask}}$:
 \begin{enumerate}
   \item \textbf{Mô hình Zero Imputation (\texttt{dropout\_zero\_p02})}: Thiết lập cố định $\mathbf{v}_{\mathrm{mask}}^{\mathrm{img}} = \mathbf{0} \in \mathbb{R}^{768}$ và $\mathbf{v}_{\mathrm{mask}}^{\mathrm{txt}} = \mathbf{0} \in \mathbb{R}^{384}$. Phép điền 0 không tạo ra bất kỳ trọng số mới nào, đồng thời tại thời điểm suy luận (inference), bất cứ khi nào một modality bị thiếu, hệ thống chỉ việc truyền vector 0 vào mô hình.
-  \item \textbf{Mô hình Mask học được (\texttt{learned\_mask})}: Khởi tạo hai vector tham số học được $\mathbf{u}_{\mathrm{img}} \in \mathbb{R}^{768}$ và $\mathbf{u}_{\mathrm{txt}} \in \mathbb{R}^{384}$ và tối ưu hóa đồng thời cùng các trọng số khác của mạng.
+  \item \textbf{Mô hình Mask học được (\texttt{learned\_mask})}: Khởi tạo các vector tham số học được $\mathbf{u}_{\mathrm{img}}, \mathbf{u}_{\mathrm{txt}}, \mathbf{u}_{\mathrm{hist}} \in \mathbb{R}^{64}$ (cùng chiều với token của mô hình), thay thế token ảnh, văn bản hoặc chuỗi lịch sử tương ứng khi modality bị thiếu và được tối ưu hóa đồng thời cùng các trọng số khác của mạng.
 \end{enumerate}
 
 \subsection{Hàm mất mát và Thuật toán Tối ưu hóa}
@@ -211,10 +211,10 @@ Quy trình huấn luyện hoàn chỉnh với Modality Dropout và quy trình su
 \label{alg:train}
 \begin{tabularx}{\textwidth}{X}
 \toprule
-\textbf{Đầu vào}: Tập dữ liệu train $\mathcal{D}_{\mathrm{train}}$, hệ số dropout $p = 0.2$, tốc độ học $\eta = 5 \times 10^{-4}$, số epoch $E = 20$.\\
+\textbf{Đầu vào}: Tập dữ liệu train $\mathcal{D}_{\mathrm{train}}$, hệ số dropout $p = 0.2$, tốc độ học $\eta = 10^{-3}$, số epoch tối đa $E = 30$, patience $= 5$.\\
 \textbf{Đầu ra}: Bộ trọng số tối ưu $\theta^*$.\\
 \midrule
-1: Khởi tạo trọng số mô hình $\theta$ ngẫu nhiên theo phân phối He/Xavier.\\
+1: Khởi tạo trọng số mô hình $\theta$ ngẫu nhiên theo khởi tạo mặc định của PyTorch.\\
 2: \textbf{for} epoch = 1 \textbf{to} $E$ \textbf{do}\\
 3: \quad Xáo trộn tập huấn luyện $\mathcal{D}_{\mathrm{train}}$ và chia thành các mini-batch $\mathcal{B}$.\\
 4: \quad \textbf{for} mỗi batch $(\mathbf{x}, \mathbf{e}^{\mathrm{img}}, \mathbf{e}^{\mathrm{txt}}, \mathbf{y}) \in \mathcal{B}$ \textbf{do}\\
@@ -224,10 +224,10 @@ Quy trình huấn luyện hoàn chỉnh với Modality Dropout và quy trình su
 8: \qquad Lan truyền tiến (Forward pass): $\hat{\mathbf{z}} \leftarrow f_\theta(\mathbf{x}, \tilde{\mathbf{e}}^{\mathrm{img}}, \tilde{\mathbf{e}}^{\mathrm{txt}})$.\\
 9: \qquad Tính hàm mất mát MSE: $\mathcal{L} \leftarrow \frac{1}{B \cdot H} \|\mathbf{z} - \hat{\mathbf{z}}\|_2^2$.\\
 10: \qquad Lan truyền ngược (Backward pass): $\mathbf{g} \leftarrow \nabla_\theta \mathcal{L}$.\\
-11: \qquad Cắt tỉa gradient (Gradient clipping): $\mathbf{g} \leftarrow \mathrm{clip}(\mathbf{g}, -1.0, 1.0)$.\\
-12: \qquad Cập nhật trọng số bằng thuật toán AdamW: $\theta \leftarrow \mathrm{AdamW}(\theta, \mathbf{g}, \eta)$.\\
+11: \qquad Cắt chuẩn gradient (Gradient clipping): $\mathbf{g} \leftarrow \mathbf{g} \cdot \min(1, 1.0 / \|\mathbf{g}\|_2)$.\\
+12: \qquad Cập nhật trọng số bằng thuật toán Adam: $\theta \leftarrow \mathrm{Adam}(\theta, \mathbf{g}, \eta)$.\\
 13: \quad \textbf{end for}\\
-14: \quad Đánh giá loss trên tập Validation; lưu lại checkpoint $\theta^*$ nếu validation loss cải thiện.\\
+14: \quad Đánh giá MAE (theo đơn vị lượng bán gốc) trên tập Validation; lưu checkpoint $\theta^*$ nếu validation MAE cải thiện, dừng sớm nếu không cải thiện sau 5 epoch liên tiếp.\\
 15: \textbf{end for}\\
 16: \textbf{return} Checkpoint tối ưu $\theta^*$.\\
 \bottomrule

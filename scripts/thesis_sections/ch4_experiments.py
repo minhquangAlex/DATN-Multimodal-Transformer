@@ -2,7 +2,7 @@
 
 CH4_EXPERIMENTS = r"""\section{Thiết kế Thực nghiệm và Giao thức Đánh giá}
 \subsection{Bộ dữ liệu H\&M và Đặc trưng Thống kê của Cohort Nghiên cứu}
-Nghiên cứu sử dụng tập dữ liệu giao dịch thương mại điện tử thực tế từ cuộc thi \emph{H\&M Personalized Fashion Recommendations} do tập đoàn H\&M Group phối hợp cùng Kaggle phát hành \cite{kaggle2022hm}. Dữ liệu bao gồm lịch sử mua sắm kéo dài 104 tuần (từ ngày 20/09/2018 đến 22/09/2020), liên kết với bảng metadata chi tiết và kho ảnh sản phẩm thực thông qua mã định danh \texttt{article\_id}.
+Nghiên cứu sử dụng tập dữ liệu giao dịch thương mại điện tử thực tế từ cuộc thi \emph{H\&M Personalized Fashion Recommendations} do tập đoàn H\&M Group phối hợp cùng Kaggle phát hành \cite{kaggle2022hm}. Dữ liệu bao gồm lịch sử mua sắm kéo dài 104 tuần (từ tuần ISO 2018-W39 đến 2020-W38, sau khi loại các tuần đầu và cuối chưa đầy đủ), liên kết với bảng metadata chi tiết và kho ảnh sản phẩm thực thông qua mã định danh \texttt{article\_id}.
 
 Để đánh giá một cách khách quan trên một tập sản phẩm có tính đại diện cao cho hoạt động kinh doanh thường nhật, nghiên cứu xác lập cohort gồm \textbf{7.974 sản phẩm có đầy đủ ảnh thật và văn bản hợp lệ}. Bảng \ref{tab:categories-stat} thống kê chi tiết phân bố sản phẩm, tổng số lượt giao dịch và tỷ lệ tuần không bán (zero-sales percentage) trên 14 nhóm ngành hàng chính.
 
@@ -15,31 +15,31 @@ Nghiên cứu sử dụng tập dữ liệu giao dịch thương mại điện t
 \toprule
 \textbf{Nhóm danh mục sản phẩm} & \textbf{Số sản phẩm} & \textbf{Tỷ lệ (\%)} & \textbf{Tổng giao dịch} & \textbf{Tỷ lệ Zero (\%)} \\
 \midrule
-Garment Upper body (Áo, khoác) & 3.341 & 41.90\% & 1.258.420 & 68.42\% \\
-Garment Lower body (Quần, váy) & 1.557 & 19.53\% & 742.115 & 64.18\% \\
-Garment Full body (Đầm, bộ) & 955 & 11.98\% & 284.530 & 76.54\% \\
-Accessories (Phụ kiện) & 705 & 8.84\% & 221.890 & 72.10\% \\
-Underwear (Đồ lót) & 553 & 6.94\% & 312.450 & 58.76\% \\
-Shoes (Giày dép) & 298 & 3.74\% & 89.640 & 79.25\% \\
-Swimwear (Đồ bơi) & 297 & 3.72\% & 168.920 & 70.85\% \\
-Socks \& Tights (Tất, vớ) & 156 & 1.96\% & 142.310 & 52.40\% \\
-Nightwear (Đồ ngủ) & 97 & 1.22\% & 38.750 & 75.12\% \\
-Bags (Túi xách) & 3 & 0.04\% & 1.280 & 82.40\% \\
-Cosmetic (Mỹ phẩm) & 2 & 0.03\% & 410 & 88.50\% \\
-Garment and Shoe care & 1 & 0.01\% & 350 & 84.20\% \\
-Items (Vật phẩm khác) & 2 & 0.03\% & 890 & 62.10\% \\
-Unknown (Khác) & 7 & 0.09\% & 4.120 & 69.30\% \\
+Garment Upper body (Áo, khoác) & 3.341 & 41.90\% & 2.066.613 & 62.08\% \\
+Garment Lower body (Quần, váy) & 1.557 & 19.53\% & 1.246.136 & 57.26\% \\
+Garment Full body (Đầm, bộ) & 955 & 11.98\% & 511.996 & 61.70\% \\
+Accessories (Phụ kiện) & 705 & 8.84\% & 288.235 & 61.88\% \\
+Underwear (Đồ lót) & 553 & 6.94\% & 436.326 & 57.64\% \\
+Shoes (Giày dép) & 298 & 3.74\% & 108.876 & 63.23\% \\
+Swimwear (Đồ bơi) & 297 & 3.72\% & 429.812 & 49.11\% \\
+Socks \& Tights (Tất, vớ) & 156 & 1.96\% & 146.432 & 54.52\% \\
+Nightwear (Đồ ngủ) & 97 & 1.22\% & 60.900 & 66.10\% \\
+Bags (Túi xách) & 3 & 0.04\% & 2.016 & 46.79\% \\
+Cosmetic (Mỹ phẩm) & 2 & 0.03\% & 169 & 72.12\% \\
+Garment and Shoe care & 1 & 0.01\% & 105 & 69.23\% \\
+Items (Vật phẩm khác) & 2 & 0.03\% & 2.880 & 7.69\% \\
+Unknown (Khác) & 7 & 0.09\% & 11.585 & 24.18\% \\
 \midrule
-\textbf{Tổng cộng toàn bộ cohort} & \textbf{7.974} & \textbf{100.00\%} & \textbf{3.266.075} & \textbf{69.57\%} \\
+\textbf{Tổng cộng toàn bộ cohort} & \textbf{7.974} & \textbf{100.00\%} & \textbf{5.312.081} & \textbf{60.18\%} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Số liệu thống kê trong Bảng \ref{tab:categories-stat} phản ánh ba đặc trưng bản chất của ngành bán lẻ thời trang:
 \begin{enumerate}
-  \item \textbf{Sự thống trị của nhóm trang phục}: Riêng hai nhóm \texttt{Garment Upper body} và \texttt{Garment Lower body} đã chiếm hơn 61.4\% tổng số mặt hàng và hơn 61.2\% tổng giao dịch của toàn bộ hệ thống.
-  \item \textbf{Độ thưa dữ liệu phổ biến}: Tỷ lệ zero-sales trung bình của toàn bộ tập dữ liệu lên tới 69.57\%, trong đó các nhóm như \texttt{Shoes} (79.25\%) và \texttt{Garment Full body} (76.54\%) có độ thưa rất cao do tính chất mùa vụ và giá trị đơn hàng lớn.
-  \item \textbf{Sự khác biệt về mức độ tiêu thụ thường xuyên}: Nhóm \texttt{Socks \& Tights} có tỷ lệ zero thấp nhất (52.40\%) do là mặt hàng tiêu dùng thiết yếu mua lặp lại thường xuyên, trong khi nhóm \texttt{Cosmetic} có tỷ lệ zero lên tới 88.50\%.
+  \item \textbf{Sự thống trị của nhóm trang phục}: Riêng hai nhóm \texttt{Garment Upper body} và \texttt{Garment Lower body} chiếm 61.43\% số mặt hàng và 62.4\% tổng lượng bán của cohort.
+  \item \textbf{Độ thưa dữ liệu phổ biến}: Tỷ lệ zero-sales của toàn bộ cohort là 60.18\% (tính trên $7.974 \times 104$ cặp sản phẩm--tuần). Trong các nhóm có từ 50 sản phẩm trở lên, \texttt{Nightwear} (66.10\%) và \texttt{Shoes} (63.23\%) có tỷ lệ zero cao nhất.
+  \item \textbf{Sự khác biệt giữa các nhóm}: Trong các nhóm có từ 50 sản phẩm trở lên, \texttt{Swimwear} có tỷ lệ zero thấp nhất (49.11\%), tiếp theo là \texttt{Socks \& Tights} (54.52\%). Các nhóm chỉ có vài sản phẩm (\texttt{Items}, \texttt{Unknown}, \texttt{Bags}, \texttt{Cosmetic}, \texttt{Garment and Shoe care}) có tỷ lệ dao động mạnh do cỡ mẫu nhỏ.
 \end{enumerate}
 
 \subsection{Giao thức Phân rã Thời gian Cửa sổ Trượt (Rolling Origin)}
@@ -90,8 +90,8 @@ Với $N = 7.974$ sản phẩm, 11 mốc dự báo rolling origin và chân tr�
 \end{equation}
 Quy mô mẫu thử nghiệm khổng lồ này mang lại cơ sở thống kê vững chắc, giúp triệt tiêu các biến động ngẫu nhiên và phản ánh chính xác năng lực thực sự của từng kiến trúc mô hình.
 
-\subsection{Danh mục 8 Mô hình Đối chứng}
-Nghiên cứu tiến hành so sánh đối chuẩn trên 8 kiến trúc mô hình đại diện cho các trường phái khác nhau:
+\subsection{Danh mục Mô hình Đối chứng}
+Nghiên cứu tiến hành so sánh đối chuẩn trên 10 kiến trúc mô hình (4 baseline xác định và 6 mô hình học sâu của Stage 4) đại diện cho các trường phái khác nhau; Stage 3 còn huấn luyện thêm hồi quy tuyến tính, MLP đơn phương thức và LSTM trên cohort 8.000 sản phẩm:
 \begin{enumerate}
   \item \textbf{Mô hình Baseline xác định (Heuristic Baselines)}:
     \begin{itemize}
@@ -102,7 +102,7 @@ Nghiên cứu tiến hành so sánh đối chuẩn trên 8 kiến trúc mô hìn
     \end{itemize}
   \item \textbf{Mô hình Học sâu Đơn phương thức và Đa phương thức}:
     \begin{itemize}
-      \item \textbf{Multimodal MLP}: Mạng truyền thẳng sâu nhận đầu vào gồm chuỗi 12 tuần, vector ảnh 768 chiều và vector text 384 chiều ghép nối trực tiếp qua các tầng Dense $256 \to 128 \to 64 \to 2$.
+      \item \textbf{Multimodal MLP}: Mạng truyền thẳng sâu nhận đầu vào gồm chuỗi 12 tuần, vector ảnh 768 chiều và vector text 384 chiều ghép nối trực tiếp qua một tầng ẩn 64 chiều (ReLU) rồi tầng tuyến tính đầu ra 2 chiều.
       \item \textbf{Transformer Sales-only}: Mô hình chỉ sử dụng chuỗi thời gian bán hàng 12 tuần qua Transformer Encoder 2 tầng ($d_{\mathrm{model}}=64, h=4$) và đầu dự báo trực tiếp.
       \item \textbf{Fusion Sales}: Biến thể của kiến trúc đề xuất nhưng chỉ sử dụng nhánh chuỗi thời gian (nhánh ảnh và text bị vô hiệu hóa hoàn toàn).
       \item \textbf{Fusion Sales+Image}: Kết hợp chuỗi thời gian bán hàng và vector ảnh CLIP qua khối Fusion.
@@ -121,7 +121,7 @@ Giao thức Same-checkpoint mô phỏng chính xác kịch bản vận hành th�
   \item \textbf{Kịch bản 1: Mất ảnh (\texttt{missing\_image})}: Vector ảnh CLIP bị thay thế bằng vector 0 ($\mathbf{e}^{\mathrm{img}} \leftarrow \mathbf{0}$).
   \item \textbf{Kịch bản 2: Mất văn bản (\texttt{missing\_text})}: Vector văn bản MiniLM bị thay thế bằng vector 0 ($\mathbf{e}^{\mathrm{txt}} \leftarrow \mathbf{0}$).
   \item \textbf{Kịch bản 3: Mất cả ảnh và văn bản (\texttt{missing\_image\_text})}: Cả hai kênh tĩnh đều bị thay thế bằng vector 0 ($\mathbf{e}^{\mathrm{img}} \leftarrow \mathbf{0}, \mathbf{e}^{\mathrm{txt}} \leftarrow \mathbf{0}$).
-  \item \textbf{Kịch bản 4: Cắt ngắn lịch sử còn 6 tuần (\texttt{partial\_history\_6})}: 6 tuần đầu của chuỗi lịch sử bị che bằng 0, mô hình chỉ còn quan sát được 6 tuần gần nhất.
+  \item \textbf{Kịch bản 4: Cắt ngắn lịch sử còn 6 tuần (\texttt{partial\_history})}: 6 tuần đầu của chuỗi lịch sử bị che bằng 0, mô hình chỉ còn quan sát được 6 tuần gần nhất.
   \item \textbf{Kịch bản 5: Cắt ngắn lịch sử còn 3 tuần (\texttt{partial\_history\_3})}: 9 tuần đầu bị che bằng 0, mô hình chỉ còn quan sát được 3 tuần gần nhất.
 \end{enumerate}
 

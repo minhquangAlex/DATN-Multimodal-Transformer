@@ -10,7 +10,7 @@ Bốn phát hiện khoa học mang tính bản chất được đúc kết từ 
   \item \textbf{Hiện tượng Sales Dominance trong dự báo warm-start}: Đối với các mặt hàng đang lưu hành có chuỗi giao dịch 12 tuần gần nhất, động lực bán hàng trong quá khứ gần chứa đựng tín hiệu mang tính quyết định, lấn át các thông tin tĩnh từ hình ảnh và văn bản. Mô hình chỉ dùng chuỗi bán hàng thuần túy đạt hiệu năng tương đương hoặc nhỉnh hơn mô hình kết hợp đầy đủ ảnh và text về chỉ số MAE.
   \item \textbf{Lỗ hổng sụp đổ hiệu năng khi thiếu dữ liệu}: Khi được huấn luyện thông thường, mô hình đa phương thức trở nên dựa dẫm vào các kênh tĩnh. Khi ảnh hoặc văn bản bị khuyết thiếu tại thời điểm suy luận, sai số dự báo bùng nổ tăng vọt ($+6.96\%$ MAE khi mất cả ảnh và text, và $+20.57\%$ khi bị cắt ngắn lịch sử), biến mô hình phức tạp thành kém cỏi hơn cả baseline đơn giản.
   \item \textbf{Hiệu quả của Modality Dropout khi thiếu dữ liệu}: Áp dụng cơ chế huấn luyện Modality Dropout ($p=0.2$) kết hợp suy luận điền 0 (Zero Imputation) đã giảm \textbf{96.5\%} mức tăng MAE tương đối khi mất cả ảnh và văn bản (từ $+6.96\%$ xuống $+0.24\%$). Phân tích thăm dò Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy khoảng tin cậy loại trừ số 0 ở hai trong ba seed; seed còn lại có khoảng tin cậy chứa số 0.
-  \item \textbf{Learned Mask Token không cải thiện so với phép điền 0}: Trái với kỳ vọng ban đầu, vector thiếu học được cho MAE cao hơn phép điền 0 khoảng $+1.0\%$ đến $+2.4\%$ ở các kịch bản đủ dữ liệu và thiếu ảnh hoặc văn bản (cắt lịch sử 6 tuần: $-0.24\%$). Đây là kết quả thăm dò; nguyên nhân chưa được kiểm chứng.
+  \item \textbf{Learned Mask Token không cải thiện so với phép điền 0}: Trái với kỳ vọng ban đầu, vector thiếu học được cho MAE cao hơn phép điền 0 khoảng $+1.0\%$ đến $+2.4\%$ ở các kịch bản đủ dữ liệu và thiếu ảnh hoặc văn bản (cắt lịch sử 6 tuần: $-0.24\%$); ngoại lệ là kịch bản còn 3 tuần lịch sử, nơi Learned Mask thấp hơn rõ ($0.9886$ so với $1.0914$). Đây là kết quả thăm dò; nguyên nhân chưa được kiểm chứng.
 \end{enumerate}
 
 \subsection{Ý nghĩa Thực tiễn và Hướng dẫn Vận hành Hệ thống Bán lẻ}
@@ -53,35 +53,35 @@ Dựa trên những nền tảng và giới hạn đã xác lập, các hướng
 """
 
 CH7_BACKMATTER = r"""\clearpage
-\section*{Phụ lục A: Cấu hình Siêu tham số Chi tiết của 8 Mô hình}
-\addcontentsline{toc}{section}{Phụ lục A: Cấu hình Siêu tham số Chi tiết của 8 Mô hình}
+\section*{Phụ lục A: Cấu hình Siêu tham số Huấn luyện}
+\addcontentsline{toc}{section}{Phụ lục A: Cấu hình Siêu tham số Huấn luyện}
 
-Bảng \ref{tab:hyperparams} tổng hợp toàn bộ các siêu tham số huấn luyện chuẩn mực áp dụng thống nhất cho các mô hình học sâu trong đề tài.
+Bảng \ref{tab:hyperparams} tổng hợp các siêu tham số áp dụng cho các mô hình học sâu Stage 4--5; các giá trị được lấy từ \texttt{run\_config.json} của các lượt chạy hoàn tất (Stage 4: run \texttt{20261023T021716Z\_fe0e889f}; Stage 5: các run trong \texttt{reference/verified/}) và từ mã nguồn.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Bảng cấu hình siêu tham số huấn luyện chi tiết của các mô hình học sâu.}
+\caption{Cấu hình siêu tham số huấn luyện của các mô hình học sâu Stage 4--5.}
 \label{tab:hyperparams}
 \begin{tabularx}{\textwidth}{p{0.32\textwidth}p{0.30\textwidth}X}
 \toprule
-\textbf{Siêu tham số} & \textbf{Giá trị thiết lập} & \textbf{Mục đích / Ghi chú} \\
+\textbf{Siêu tham số} & \textbf{Giá trị thiết lập} & \textbf{Ghi chú} \\
 \midrule
-Thuật toán tối ưu (Optimizer) & AdamW & Tối ưu hóa có suy giảm trọng số. \\
-Tốc độ học cơ sở (Learning Rate) & $5 \times 10^{-4}$ & Tốc độ học ban đầu tối ưu. \\
-Hệ số suy giảm trọng số (Weight Decay) & $10^{-4}$ & Điều chuẩn L2 chống quá khớp. \\
-Kích thước mini-batch & 256 mẫu & Cân bằng giữa thông lượng và độ hội tụ. \\
-Số lượng epoch tối đa & 20 epoch & Đạt hội tụ hoàn toàn tại epoch 14--16. \\
-Scheduler tốc độ học & ReduceLROnPlateau & Giảm $\times 0.5$ khi val loss không giảm sau 2 epoch. \\
-Cắt tỉa gradient (Gradient Clipping) & $\text{max\_norm} = 1.0$ & Ổn định đạo hàm chuỗi thời gian. \\
-Hàm mất mát (Loss Function) & Log1p MSE & Giảm độ nhạy với ngoại lai đuôi dài. \\
-Số chiều mô hình ($d_{\mathrm{model}}$) & 64 chiều & Không gian biểu diễn hòa trộn chung. \\
-Số lớp Transformer Encoder & 2 lớp & Đủ độ sâu nắm bắt quan hệ thời gian. \\
-Số đầu chú ý (Attention Heads) & 4 đầu ($d_k = 16$) & Chú ý đa khía cạnh thời gian. \\
-Tầng ẩn FFN Transformer ($d_{\mathrm{ff}}$) & 128 chiều & Tầng truyền thẳng sau Attention. \\
-Tỷ lệ Dropout nội bộ & 0.1 & Điều chuẩn nơ-ron trong Transformer. \\
-Xác suất Modality Dropout ($p$) & 0.2 & Che ngẫu nhiên modality khi huấn luyện. \\
-Phần cứng thực nghiệm & 2 $\times$ NVIDIA Tesla T4 16GB & Môi trường GPU Kaggle tiêu chuẩn. \\
+Thuật toán tối ưu (Optimizer) & Adam & \texttt{torch.optim.Adam}; không dùng weight decay. \\
+Tốc độ học (Learning Rate) & $10^{-3}$ & Cố định, không dùng scheduler. \\
+Kích thước mini-batch & 256 mẫu & \\
+Số epoch tối đa / patience & 30 / 5 & Dừng sớm theo validation MAE. \\
+Chọn checkpoint & Validation MAE & Tính theo đơn vị lượng bán gốc. \\
+Cắt tỉa gradient (Gradient Clipping) & Chuẩn $\ell_2$ tối đa 1.0 & \\
+Hàm mất mát (Loss Function) & MSE trên $\log(1+y)$ & Dự báo được đưa về thang gốc bằng $\exp(\cdot)-1$ rồi chặn dưới 0. \\
+Độ dài lịch sử $L$ / chân trời $H$ & 12 / 2 tuần & \\
+Số chiều mô hình ($d_{\mathrm{model}}$) & 64 & \\
+Số lớp Transformer Encoder / số đầu chú ý & 2 / 4 ($d_k = 16$) & \\
+Tầng ẩn FFN ($d_{\mathrm{ff}}$) & 128 & \\
+Tỷ lệ Dropout nội bộ & 0.1 & \\
+Xác suất Modality Dropout ($p$) & 0.2 (v33), 0.3 (v35) & Áp dụng độc lập, cùng xác suất $p$, cho ảnh, văn bản và lịch sử (che 6 tuần đầu của chuỗi 12 tuần). \\
+Random seed & 42, 43, 44 & \\
+Phần cứng & GPU NVIDIA Tesla T4 (Kaggle) & Python 3.12.13 trong các run Stage 4--5. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -90,83 +90,77 @@ Phần cứng thực nghiệm & 2 $\times$ NVIDIA Tesla T4 16GB & Môi trường
 \section*{Phụ lục B: Kích thước Tham số Mô hình và Tài nguyên Tính toán}
 \addcontentsline{toc}{section}{Phụ lục B: Kích thước Tham số Mô hình và Tài nguyên Tính toán}
 
-Bảng \ref{tab:model-params} trình bày số lượng tham số có thể huấn luyện (Trainable Parameters), dung lượng bộ nhớ và thời gian thực thi trung bình trên tập kiểm tra gồm 175.428 mẫu của các mô hình.
+Bảng \ref{tab:model-params} trình bày số tham số có thể huấn luyện (từ \texttt{run\_config.json}), kích thước file checkpoint (seed 42, gồm cả trạng thái optimizer) và thời gian huấn luyện cộng validation trung bình mỗi seed trên GPU T4 (từ lịch sử huấn luyện của run Stage 4).
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Thống kê số lượng tham số và chi phí tính toán của các mô hình nghiên cứu.}
+\caption{Số tham số và chi phí huấn luyện của các mô hình Stage 4.}
 \label{tab:model-params}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrr}
 \toprule
-\textbf{Kiến trúc mô hình} & \textbf{Tham số học} & \textbf{Kích thước file} & \textbf{Thời gian train} & \textbf{Tốc độ suy luận} \\
+\textbf{Kiến trúc mô hình} & \textbf{Tham số học} & \textbf{Kích thước checkpoint} & \textbf{Thời gian huấn luyện} \\
 \midrule
-Zero Baseline & 0 & 0 KB & 0 giây & 0.05 ms/sample \\
-Last Value & 0 & 0 KB & 0 giây & 0.08 ms/sample \\
-Moving Average 4 & 0 & 0 KB & 0 giây & 0.12 ms/sample \\
-Seasonal Naive 52 & 0 & 0 KB & 0 giây & 0.10 ms/sample \\
-\midrule
-Transformer Sales-only & 35.458 & 145 KB & $\approx 6.5$ phút & 0.22 ms/sample \\
-Fusion Sales & 39.810 & 162 KB & $\approx 6.8$ phút & 0.24 ms/sample \\
-Fusion Sales + Image & 65.282 & 265 KB & $\approx 8.2$ phút & 0.28 ms/sample \\
-Fusion Sales + Text & 53.762 & 218 KB & $\approx 7.6$ phút & 0.26 ms/sample \\
-Fusion Full (Đề xuất) & 82.562 & 335 KB & $\approx 9.5$ phút & 0.32 ms/sample \\
-Multimodal MLP & 124.674 & 505 KB & $\approx 5.2$ phút & 0.18 ms/sample \\
+Transformer Sales-only & 69.218 & 874 KB & $\approx 6.3$ phút \\
+Fusion Sales & 69.538 & 857 KB & $\approx 9.1$ phút \\
+Fusion Sales + Image & 118.754 & 1.437 KB & $\approx 7.9$ phút \\
+Fusion Sales + Text & 94.178 & 1.149 KB & $\approx 8.7$ phút \\
+Fusion Full (Đề xuất) & 143.394 & 1.727 KB & $\approx 9.0$ phút \\
+Multimodal MLP & 74.690 & 881 KB & $\approx 2.4$ phút \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Số liệu ở Bảng \ref{tab:model-params} khẳng định tính kinh tế và hiệu quả cao của kiến trúc đề xuất: với chỉ 82.562 tham số có thể huấn luyện và dung lượng checkpoint chỉ 335 KB, mô hình hoàn toàn có thể triển khai trên các thiết bị biên hoặc các máy chủ dịch vụ phổ thông với chi phí vận hành tối thiểu.
+Thời gian phụ thuộc số epoch thực tế trước khi dừng sớm (từ 6 đến 22 epoch tùy mô hình và seed) nên chỉ mang tính tham khảo. Các baseline xác định (Zero, Last Value, Moving Average 4, Seasonal Naive 52) không có tham số học. Tốc độ suy luận chưa được đo và khả năng triển khai trên thiết bị biên chưa được thử nghiệm trong khóa luận này.
 
 \clearpage
 \section*{Phụ lục C: Khả năng Tái lập và Truy nguyên Thực nghiệm}
 \addcontentsline{toc}{section}{Phụ lục C: Khả năng Tái lập và Truy nguyên Thực nghiệm}
 
-Nhằm tăng tính minh bạch và khả năng tái lập các kết quả trong khóa luận, toàn bộ mã nguồn, cấu hình, checkpoint và nhật ký thực nghiệm đều được tổ chức có cấu trúc tại kho lưu trữ mã nguồn mở \href{https://github.com/minhquangAlex/DATN-Multimodal-Transformer}{GitHub: minhquangAlex/DATN-Multimodal-Transformer}.
+Nhằm tăng tính minh bạch và khả năng tái lập các kết quả trong khóa luận, mã nguồn, cấu hình và nhật ký thực nghiệm được tổ chức như dưới đây trong kho \href{https://github.com/minhquangAlex/DATN-Multimodal-Transformer}{GitHub: minhquangAlex/DATN-Multimodal-Transformer}. Notebook Kaggle tổng hợp (\texttt{DATN\_Notebook}, version 50) là nguồn đầu ra của các số liệu trong báo cáo; một bản đã tải về được lưu tại \texttt{notebooks/datn-notebook.ipynb}.
 
 \subsection*{Cấu trúc thư mục mã nguồn và artifact kiểm định}
 \begin{itemize}
-  \item \texttt{src/data/}: Xử lý dữ liệu tuần, chọn mẫu 7.974 sản phẩm, trích xuất và audit embedding ảnh/văn bản (\texttt{build\_weekly\_sales.py}, \texttt{select\_articles.py}, \texttt{dataset.py}).
-  \item \texttt{src/models/}: Định nghĩa các kiến trúc mô hình từ baseline đến Transformer đa phương thức có Modality Dropout và Mask Token (\texttt{baselines.py}, \texttt{transformer.py}, \texttt{multimodal.py}).
-  \item \texttt{src/pipeline/}: Các kịch bản huấn luyện, đánh giá và kiểm tra thiếu modality (\texttt{train\_baselines.py}, \texttt{evaluate.py}, \texttt{missing\_modality.py}).
-  \item \texttt{src/utils/}: Các hàm tính độ đo (MAE, RMSE, wMAPE, sMAPE), vòng lặp huấn luyện chuẩn hóa và kiểm định Paired Bootstrap (\texttt{metrics.py}, \texttt{trainer.py}, \texttt{bootstrap.py}).
-  \item \texttt{results/v2/}: Chứa đầy đủ các file kết quả thực nghiệm hoàn tất:
-    \begin{itemize}
-      \item \texttt{stage3\_full\_baselines\_ablation/}: Số liệu Stage 3 với 8 mô hình qua 3 seed độc lập.
-      \item \texttt{stage4\_deep\_learning/}: Số liệu so sánh 6 mô hình học sâu Stage 4.
-      \item \texttt{stage5\_missing\_modalities/}: Số liệu 5 kịch bản thiếu modality, bảng Paired Bootstrap và ablation Learned Masking / $p=0.3$.
-    \end{itemize}
-  \item \texttt{reports/final/assets/}: Toàn bộ biểu đồ định dạng vector (SVG) và hình ảnh độ phân giải cao 250 DPI phục vụ biên dịch báo cáo.
+  \item \texttt{src/data/}: Xử lý dữ liệu tuần, chọn mẫu và chia thời gian (\texttt{build\_weekly\_sales.py}, \texttt{select\_articles.py}, \texttt{splits.py}, \texttt{dataset.py}).
+  \item \texttt{src/features/}: Trích xuất và kiểm định embedding ảnh/văn bản (\texttt{extract\_embeddings.py}, \texttt{verify\_embeddings.py}, \texttt{subset\_embeddings.py}).
+  \item \texttt{src/models/}: Các kiến trúc từ baseline đến Transformer đa phương thức (\texttt{baselines.py}, \texttt{rnn\_sales.py}, \texttt{sales\_transformer.py}, \texttt{multimodal\_transformer.py}).
+  \item \texttt{src/pipeline/}: Các kịch bản huấn luyện và đánh giá (\texttt{run\_stage1\_stage2.py}, \texttt{train\_baselines.py}, \texttt{train\_stage4.py}, \texttt{train\_stage5.py}, \texttt{evaluate\_stage5.py}, \texttt{evaluate\_paired\_evidence.py}).
+  \item \texttt{src/utils/}: Độ đo (MAE, RMSE, wMAPE, sMAPE), vòng lặp huấn luyện, giải quyết đường dẫn và cố định seed (\texttt{metrics.py}, \texttt{trainer.py}, \texttt{paths.py}, \texttt{reproducibility.py}).
+  \item \texttt{reference/verified/}: Các artifact kết quả đã xác minh kèm hash SHA-256 trong \texttt{manifest.json} (Stage 3--5 và phân tích ghép cặp).
+  \item \texttt{results/}: Kết quả từng run chạy cục bộ hoặc tải từ Kaggle (không đưa lên git).
+  \item \texttt{reports/final/assets/}: Hình dùng trong báo cáo (PNG; một số có bản SVG).
 \end{itemize}
 
 \subsection*{Bảng ánh xạ truy nguyên nguồn gốc dữ liệu thực nghiệm}
-Bảng \ref{tab:provenance-appendix} tổng hợp chi tiết các file cấu hình, mã lệnh và artifact tương ứng với từng giai đoạn nghiên cứu trong khóa luận.
+Bảng \ref{tab:provenance-appendix} liên kết từng giai đoạn với mã nguồn và artifact kết quả tương ứng.
 
 \begin{table}[!htbp]
 \centering
-\small
+\footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \caption{Bảng ánh xạ truy nguyên nguồn gốc số liệu và artifact trong đồ án.}
 \label{tab:provenance-appendix}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}p{0.38\textwidth}X}
+\begin{tabularx}{\textwidth}{p{0.18\textwidth}p{0.34\textwidth}X}
 \toprule
-\textbf{Giai đoạn} & \textbf{Mã nguồn / Lệnh thực thi} & \textbf{Artifact kết quả kiểm chứng} \\
+\textbf{Giai đoạn} & \textbf{Mã nguồn} & \textbf{Artifact kết quả kiểm chứng} \\
 \midrule
-Stage 1: Dữ liệu & \texttt{src/data/build\_weekly\_sales.py}\newline \texttt{src/data/select\_articles.py} & \texttt{processed\_data/v2/}\newline \texttt{stage1\_summary.json} (8.000 sản phẩm, split 80/12/12 tuần, 69.57\% zero). \\
+Stage 1: Dữ liệu & \texttt{src/\allowbreak{}pipeline/\allowbreak{}run\_\allowbreak{}stage1\_\allowbreak{}stage2.py} & \texttt{processed\_\allowbreak{}data/\allowbreak{}v2/\allowbreak{}stage1\_\allowbreak{}summary.json} (8.000 sản phẩm, 104 tuần, split 80/\allowbreak{}12/\allowbreak{}12 tuần). \\
 \midrule
-Stage 2: Embedding & \texttt{src/data/generate\_embeddings.py}\newline \texttt{src/data/audit\_embeddings.py} & \texttt{processed\_data/v2/}\newline \texttt{stage2\_summary.json} (Audit 7.974 ảnh CLIP, 8.000 text MiniLM). \\
+Stage 2: Embedding & \texttt{src/\allowbreak{}features/\allowbreak{}extract\_\allowbreak{}embeddings.py}\newline \texttt{src/\allowbreak{}features/\allowbreak{}verify\_\allowbreak{}embeddings.py} & \texttt{embeddings/\allowbreak{}v2/\allowbreak{}metadata.json},\newline \texttt{validation\_\allowbreak{}report.json} (7.974 vector ảnh đọc được, 8.000 vector text). \\
 \midrule
-Stage 3: Baseline & \texttt{src/pipeline/train\_baselines.py} & \texttt{results/v2/stage3\_full\_}\newline \texttt{baselines\_ablation/summary\_metrics.csv} \\
+Stage 3: Baseline & \texttt{src/\allowbreak{}pipeline/\allowbreak{}train\_\allowbreak{}baselines.py}\newline \texttt{src/\allowbreak{}pipeline/\allowbreak{}evaluate\_\allowbreak{}matched\_\allowbreak{}baselines.py} & \texttt{reference/\allowbreak{}verified/\allowbreak{}stage3\_\allowbreak{}8000/\allowbreak{}},\newline \texttt{stage3\_\allowbreak{}matched\_\allowbreak{}7974/\allowbreak{}} (run \texttt{20260920T085601Z\_\allowbreak{}2c55ebb8}). \\
 \midrule
-Stage 4: Multimodal & \texttt{src/pipeline/train\_stage4.py} & \texttt{results/v2/stage4\_deep\_learning/}\newline \texttt{test\_metrics\_comparison.csv} \\
+Stage 4: Multimodal & \texttt{src/\allowbreak{}pipeline/\allowbreak{}train\_\allowbreak{}stage4.py} & \texttt{reference/\allowbreak{}verified/\allowbreak{}stage4\_\allowbreak{}main\_\allowbreak{}v21/\allowbreak{}} (run \texttt{20261023T021716Z\_\allowbreak{}fe0e889f}). \\
 \midrule
-Stage 5: Missing Modality \& Bootstrap & \texttt{src/pipeline/eval\_stage5.py} & \texttt{results/v2/stage5\_missing\_}\newline \texttt{modalities/bootstrap\_ci.json} \\
+Stage 5: Missing Modality & \texttt{src/\allowbreak{}pipeline/\allowbreak{}train\_\allowbreak{}stage5.py} (hàm \texttt{run\_\allowbreak{}stage5})\newline \texttt{src/\allowbreak{}pipeline/\allowbreak{}evaluate\_\allowbreak{}stage5.py} & \texttt{reference/\allowbreak{}verified/\allowbreak{}stage5\_\allowbreak{}training\_\allowbreak{}v35/\allowbreak{}},\newline \texttt{stage5\_\allowbreak{}reanalysis\_\allowbreak{}v35/\allowbreak{}}. \\
+\midrule
+So sánh ghép cặp & \texttt{src/\allowbreak{}pipeline/\allowbreak{}evaluate\_\allowbreak{}paired\_\allowbreak{}evidence.py} & \texttt{reference/\allowbreak{}verified/\allowbreak{}paired\_\allowbreak{}evidence\_\allowbreak{}v1/\allowbreak{}} ($B=400$, CI theo từng seed). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection*{Các bước tái lập kết quả thực nghiệm}
-Để tái lập toàn bộ kết quả từ đầu, người thực hiện có thể chạy tuần tự các lệnh sau trong môi trường Python $\ge 3.10$:
+Các bước dưới đây tái tạo dữ liệu và kết quả từ đầu. Stage 4--5 được chạy trên GPU Kaggle; chi tiết tham số chạy nằm trong notebook Kaggle và \texttt{docs/stage5\_final\_protocol.md}.
 \begin{enumerate}
   \item \textbf{Cài đặt môi trường}:
 {\footnotesize
@@ -174,29 +168,36 @@ Stage 5: Missing Modality \& Bootstrap & \texttt{src/pipeline/eval\_stage5.py} &
 pip install -r requirements.txt
 \end{verbatim}
 }
-  \item \textbf{Xây dựng dữ liệu và trích xuất embedding}:
+  \item \textbf{Xây dựng dữ liệu tuần và trích xuất embedding}:
 {\footnotesize
 \begin{verbatim}
-python src/data/build_weekly_sales.py --input data/raw/transactions_train.csv
-python src/data/select_articles.py --min-weeks 20 --top-n 8000
-python src/data/generate_embeddings.py \
-    --clip-model ViT-B/32 --sbert-model all-MiniLM-L6-v2
+python -m src.pipeline.run_stage1_stage2 --raw-data-dir raw_data
 \end{verbatim}
 }
-  \item \textbf{Chạy kiểm định và huấn luyện toàn bộ Stage 3--5}:
+  \item \textbf{Huấn luyện Stage 3 và Stage 4} (seed mặc định 42, 43, 44):
 {\footnotesize
 \begin{verbatim}
-python src/pipeline/train_baselines.py \
-    --seeds 42 123 456 --output results/v2/stage3/
-python src/pipeline/train_multimodal.py --dropout-p 0.2 --seeds 42 123 456
-python src/pipeline/eval_missing.py \
-    --protocol same_checkpoint --bootstrap-rounds 400
+python -m src.pipeline.train_baselines
+python -m src.pipeline.train_stage4 --output-dir results/stage4
+\end{verbatim}
+}
+  \item \textbf{Huấn luyện Stage 5 và phân tích ghép cặp}:
+{\footnotesize
+\begin{verbatim}
+python -c "from src.pipeline.train_stage5 import run_stage5; \
+    run_stage5(processed_data_dir='processed_data/v2', \
+               embeddings_dir='embeddings/v2')"
+python -m src.pipeline.evaluate_paired_evidence \
+    --stage4-dir <thư mục Stage 4> \
+    --stage5-reanalysis-dir <thư mục reanalysis> \
+    --output-dir <thư mục đầu ra>
 \end{verbatim}
 }
   \item \textbf{Sinh biểu đồ và biên dịch báo cáo LaTeX}:
 {\footnotesize
 \begin{verbatim}
 python scripts/render_report_figures.py
+python scripts/build_expanded_40page_thesis.py
 cd reports/final && latexmk -xelatex -interaction=nonstopmode main.tex
 \end{verbatim}
 }

@@ -29,7 +29,7 @@ Transformer Chuỗi bán hàng & \textbf{0.9381} & 6.9074 & \textbf{54.97\%} & 1
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{assets/stage3_baseline_results.png}
-\caption{So sánh sai số MAE và RMSE giữa các mô hình baseline xác định và mô hình học sâu Stage 3.}
+\caption{So sánh MAE, RMSE và wMAPE của ba baseline xác định (Zero, Last Value, Moving Average 4) trên cohort 7.974 sản phẩm; Seasonal Naive 52 ($\text{MAE}=8.5885$) nằm ngoài thang của hình.}
 \label{fig:stage3-baselines}
 \end{figure}
 
@@ -180,7 +180,7 @@ Garment and Shoe care & 22 & 0.4339 & 0.5476 & 136.39\% \\
 Phân tích Bảng \ref{tab:category-performance} chỉ ra sự tương phản sâu sắc về bản chất kinh doanh:
 \begin{itemize}
   \item Nhóm \texttt{Socks \& Tights} có wMAPE thấp nhất (37.44\%) mặc dù MAE cao (2.25). Lý do là mặt hàng tất vớ có lượng bán trung bình rất lớn và ổn định, sai số dự báo tỷ lệ thuận với số lượng nhưng tỷ lệ sai số tương đối lại rất nhỏ.
-  \item Ngược lại, nhóm \texttt{Garment Full body} (Đầm, váy dạ hội) có MAE rất thấp (0.5009) nhưng wMAPE lên tới 78.30\%. Do mặt hàng này bán rất thưa (76.54\% tuần là số 0), khi một chiếc đầm bất ngờ phát sinh vài đơn hàng trong tuần, sai số nhỏ vẫn tạo ra tỷ lệ lỗi tương đối lớn.
+  \item Ngược lại, nhóm \texttt{Garment Full body} (Đầm, váy dạ hội) có MAE rất thấp (0.5009) nhưng wMAPE lên tới 78.30\%. Lượng bán trung bình của nhóm này thấp (61.70\% cặp sản phẩm--tuần có lượng bán bằng 0), nên một sai số tuyệt đối nhỏ vẫn tạo ra tỷ lệ lỗi tương đối lớn.
 \end{itemize}
 
 \subsection{Phân tích Hiệu năng theo Mức độ Thưa (Sparsity Group)}
@@ -231,7 +231,7 @@ Lịch sử cắt còn 6 tuần (\texttt{partial\_history}) & 0.9918 & +7.00\% &
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{assets/stage5_missing_degradation.png}
-\caption{Tỷ lệ suy giảm sai số MAE của mô hình Fusion Full khi gặp các kịch bản thiếu dữ liệu khác nhau.}
+\caption{Mức tăng MAE (\%) so với đầu vào đầy đủ trong các kịch bản thiếu dữ liệu, trên cùng checkpoint, cho bốn cách huấn luyện: không Dropout, Mask học được ($p=0.2$), Dropout Zero ($p=0.3$) và Dropout Zero ($p=0.2$); trung bình ba seed.}
 \label{fig:missing-degradation}
 \end{figure}
 
@@ -245,7 +245,7 @@ Lịch sử cắt còn 6 tuần (\texttt{partial\_history}) & 0.9918 & +7.00\% &
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{assets/stage5_missing_rate_curve.png}
-\caption{Đường cong độ nhạy sai số MAE khi thay đổi xác suất thiếu dữ liệu từ 0\% đến 50\%.}
+\caption{MAE test khi tỷ lệ sản phẩm bị thiếu dữ liệu tăng từ 0\% đến 100\%, theo từng kịch bản và cách huấn luyện (trung bình ba seed; thanh sai số thể hiện độ biến thiên giữa các seed).}
 \label{fig:missing-rate-curve}
 \end{figure}
 
@@ -283,29 +283,29 @@ Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.027
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{assets/stage5_paired_bootstrap.png}
-\caption{Khoảng tin cậy 95\% Paired Bootstrap Difference của Modality Dropout so với huấn luyện không dropout (thăm dò, tính riêng từng seed).}
+\includegraphics[width=0.92\textwidth]{assets/stage5_paired_per_seed.png}
+\caption{Hiệu MAE ghép cặp (mô hình trái trừ mô hình phải) và khoảng tin cậy 95\% bootstrap tính riêng cho từng seed 42, 43, 44; giá trị nhỏ hơn 0 nghĩa là mô hình bên trái có MAE thấp hơn. Phân tích thăm dò trên tập test đã được dùng lại.}
 \label{fig:paired-bootstrap}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{assets/stage5_learning_curves.png}
-\caption{Đường cong huấn luyện khi áp dụng kỹ thuật Modality Dropout ($p=0.2$).}
+\caption{Loss huấn luyện (log1p) và MAE validation theo epoch của huấn luyện không Dropout, Dropout Zero ($p=0.2$) và Dropout với Mask học được ($p=0.2$); đường là trung bình ba seed, vùng tô là độ biến thiên giữa các seed.}
 \label{fig:stage5-learning-curves}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.88\textwidth]{assets/stage5_sales_only_comparison.png}
-\caption{Đối chuẩn trực diện: Mô hình Dropout trong kịch bản mất dữ liệu duy trì hiệu năng ngang ngửa Sales-only.}
+\caption{MAE test khi đủ dữ liệu (cùng cohort 7.974 sản phẩm, trung bình ba seed) của Sales Transformer, Fusion Sales và Fusion Full; thanh sai số thể hiện độ biến thiên giữa các seed.}
 \label{fig:sales-only-comparison}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.88\textwidth]{assets/stage5_validation_ablation.png}
-\caption{Ablation từng phương thức dữ liệu trên tập kiểm định (Validation set).}
+\caption{Ablation Modality Dropout trên tập validation, một seed (42), tối đa 8 epoch; đây không phải kết quả test.}
 \label{fig:validation-ablation}
 \end{figure}
 
@@ -325,7 +325,7 @@ Số liệu thực nghiệm cho thấy đóng góp chính của khóa luận:
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{assets/stage5_final_curves.png}
-\caption{So sánh đường cong hội tụ giữa Dropout $p=0.2$, Dropout $p=0.3$ và Learned Mask Token.}
+\caption{MAE test theo tỷ lệ sản phẩm bị thiếu ảnh hoặc văn bản (trái) và theo số tuần lịch sử còn lại (phải) cho huấn luyện không Dropout và các biến thể Dropout.}
 \label{fig:stage5-final-curves}
 \end{figure}
 
@@ -338,7 +338,7 @@ Số liệu thực nghiệm cho thấy đóng góp chính của khóa luận:
 
 Trong thí nghiệm này, \textbf{Learned Mask Token không cho thấy ưu thế so với phép điền 0}:
 \begin{enumerate}
-  \item \textbf{Learned Mask Token không cải thiện so với phép điền 0}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị (trung bình ba seed). Khoảng tin cậy 95\% nằm hoàn toàn bên phía dương ở seed 42 ($[+0.005, +0.038]$) và seed 44 ($[+0.028, +0.068]$), còn ở seed 43 chứa số 0 ($[-0.013, +0.002]$); Mask học được chỉ có $\Delta\text{MAE}<0$ ở 1/3 seed. Một giả thuyết giải thích (chưa được kiểm chứng bằng thí nghiệm riêng) là không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định, nên một vector tham số duy nhất đại diện cho sự thiếu vắng khó học hơn so với vector 0, vốn loại bỏ đóng góp của nhánh tương ứng. Kết quả này chỉ áp dụng cho cấu hình đã thử và mới ở mức thăm dò.
+  \item \textbf{Learned Mask Token không cải thiện so với phép điền 0}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị (trung bình ba seed). Khoảng tin cậy 95\% nằm hoàn toàn bên phía dương ở seed 42 ($[+0.005, +0.038]$) và seed 44 ($[+0.028, +0.068]$), còn ở seed 43 chứa số 0 ($[-0.013, +0.002]$); Mask học được chỉ có $\Delta\text{MAE}<0$ ở 1/3 seed. Ngoại lệ đáng chú ý là kịch bản cắt lịch sử còn 3 tuần, nơi Learned Mask có MAE test thấp hơn rõ so với điền 0 ($0.9886$ so với $1.0914$, trung bình ba seed); kịch bản này chưa có so sánh ghép cặp bootstrap giữa hai biến thể. Một giả thuyết giải thích (chưa được kiểm chứng bằng thí nghiệm riêng) là không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định, nên một vector tham số duy nhất đại diện cho sự thiếu vắng khó học hơn so với vector 0, vốn loại bỏ đóng góp của nhánh tương ứng. Kết quả này chỉ áp dụng cho cấu hình đã thử và mới ở mức thăm dò.
   \item \textbf{Chưa có bằng chứng rằng $p=0.3$ tốt hơn $p=0.2$}: Thử nghiệm tăng xác suất che lên $p=0.3$ cho thấy sai số không cải thiện thêm ($\Delta\text{MAE} = +0.0059$ trung bình ba seed; khoảng tin cậy theo seed chứa số 0 ở seed 42 và 43, và nằm hoàn toàn trên 0 ở seed 44 với $[+0.008, +0.023]$), tức $p=0.3$ không thắng $p=0.2$ ở seed nào. Trong ablation trên tập validation (một seed), $p=0.3$ có MAE validation nhỉnh hơn ($1.3913$ so với $1.3958$ của $p=0.2$), nhưng khác biệt này không được lặp lại ổn định trên test; vì vậy báo cáo không kết luận $p=0.2$ là mức tối ưu mà chỉ ghi nhận $p=0.3$ chưa vượt $p=0.2$.
 \end{enumerate}
 
