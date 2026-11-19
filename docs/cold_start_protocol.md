@@ -76,6 +76,48 @@ So với lần chạy cục bộ (Python 3.13): danh sách 62.873 sản phẩm r
 - Mọi sản phẩm đều có văn bản. Tuy nhiên với công thức văn bản hiện tại (tên, loại, nhóm, mô tả), mẫu 22.788 sản phẩm chỉ có 14.323 văn bản khác nhau (62,9%), tức nhiều sản phẩm chia sẻ cùng một vector text. Thêm màu, department, section và garment group nâng lên 21.704 (95,2%). Nên dùng bản văn bản bổ sung khi trích embedding cho cohort này.
 - Chưa kiểm tra trùng ảnh (ở Stage 2: 7.972 vector ảnh khác nhau trên 7.974 ảnh đọc được).
 
+## Embedding và baseline dùng embedding (Kaggle version 53, GPU)
+
+`src/features/extract_cold_start_embeddings.py` trích CLIP ViT-B/32 và MiniLM cho mẫu 22.788 sản phẩm (train 8.001, validation 6.788, test 7.999) bằng bộ trích và kiểm định của Giai đoạn 2. Văn bản là văn bản Giai đoạn 2 bổ sung màu, department, section và garment group. Revision đã ghim: CLIP `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268`, MiniLM `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`; `transformers 5.0.0`, `sentence-transformers 5.4.1`, thiết bị `cuda`; kiểm định `passed`. Có 22.768 ảnh khả dụng (20 thiếu, placeholder 0 kèm cờ), 22.738 vector ảnh và 21.819 vector văn bản khác nhau (95,7%). Kiểm tra ngữ nghĩa: láng giềng gần nhất theo embedding cùng nhóm hàng ở 84,3% (ảnh) và 95,9% (văn bản), so với 19,7% khi embedding ngẫu nhiên.
+
+`src/pipeline/run_cold_start_embedding_baselines.py` so sánh trên **cùng tập huấn luyện** (sản phẩm train trong mẫu, 50.473 mẫu), đánh giá trên validation (25.876 mẫu, test không đọc). PCA 16 chiều cho mỗi loại fit chỉ trên train; đối chứng hoán vị gán embedding của sản phẩm khác trong cùng tập (3 hạt giống). MAE log1p, tất cả tuổi:
+
+| Nhóm | Phương pháp | MAE log1p | MAE |
+|:--|:--|--:|--:|
+| Chỉ thông tin tĩnh (không lịch sử) | trung vị theo loại sản phẩm | 1,242 | 19,21 |
+| | k-NN ảnh / văn bản / cả hai | 1,072 / 0,978 / **0,962** | 18,28 / 17,63 / 17,52 |
+| | GBM metadata (`m`) | 0,818 | 16,08 |
+| | GBM metadata + PCA ảnh và văn bản (`m_both`) | **0,808** | 15,86 |
+| | `m_both` với embedding hoán vị (3 lần) | 0,815 – 0,819 | – |
+| Có lịch sử | last value | 0,679 | 15,85 |
+| | GBM lịch sử (`h`) | 0,674 | 13,21 |
+| | GBM lịch sử + metadata (`hm`) | 0,628 | 12,48 |
+| | `hm` + PCA ảnh / văn bản / cả hai | 0,626 / 0,627 / 0,627 | 12,46 / 12,50 / 12,49 |
+| | `hm` + cả hai, embedding hoán vị (3 lần) | 0,627 – 0,628 | – |
+
+Hiệu MAE log1p ghép cặp (âm: phương pháp đầu tốt hơn; CI 95% bootstrap theo sản phẩm trên validation):
+
+| So sánh | Tất cả tuổi | Tuổi 1 | Tuổi 2 |
+|:--|:--|:--|:--|
+| `m_both` − `m` | −0,0103 [−0,0146; −0,0065] | −0,0089 | −0,0091 |
+| `m_both` − `m_both` hoán vị (3 lần) | −0,0071 đến −0,0104 (CI đều loại trừ 0) | −0,0057 đến −0,0101 | −0,0069 đến −0,0113 |
+| `hm_both` − `hm` | −0,0008 [−0,0017; 0,0000] | +0,0003 [−0,0015; 0,0019] | −0,0012 [−0,0026; 0,0002] |
+| `hm_both` − `hm_both` hoán vị (3 lần) | −0,0005 đến −0,0012 (hai trong ba CI chứa 0) | −0,0016 đến +0,0010 (đều chứa 0) | −0,0019 đến +0,0006 |
+
+### Nhận xét
+
+- **Khi đã có lịch sử và metadata, ảnh và văn bản không thêm thông tin phát hiện được.** Hiệu `hm_both − hm` là −0,0008 (≈ 0,1%), nằm trong dải của đối chứng hoán vị (0,6273–0,6280) và ở tuổi 1 bằng +0,0003. Phần lớn giá trị của thông tin tĩnh ở tuần đầu đã nằm trong metadata (tuổi 1: 0,965 → 0,795), không phải trong embedding.
+- **Khi chỉ có thông tin tĩnh, embedding có thêm một chút:** `m_both` tốt hơn `m` khoảng 1,3% (MAE log1p 0,808 so với 0,818), và tốt hơn cả ba lần hoán vị (0,815–0,819), nên không phải hiệu ứng của nhiễu. Đây là tín hiệu nhỏ nhưng thật.
+- **k-NN theo embedding vượt xa trung vị theo loại sản phẩm (0,962 so với 1,242) nhưng kém GBM dùng metadata (0,818).** Embedding có giá trị khi **không có** metadata; với danh mục đã có metadata thì giá trị biên nhỏ.
+- **Văn bản bổ sung chứa chính các trường metadata** (màu, department, section, garment group) nên trùng thông tin với metadata theo cách xây dựng; điều này góp phần làm tín hiệu biên của văn bản nhỏ.
+- **Mức nhiễu:** chạy với embedding ngẫu nhiên cho `m_both − m` = −0,0065 với CI loại trừ 0. CI bootstrap theo sản phẩm chỉ phản ánh độ bất định của tập validation, không phản ánh dao động khi huấn luyện lại, nên kết luận phải dựa trên so sánh với hoán vị, không dựa riêng vào CI.
+
+### Hạn chế của phép so sánh này
+
+- Mô hình là GBM với PCA 16 chiều; chưa phải Transformer, và PCA có thể bỏ sót thông tin; kết luận chưa áp dụng cho kiến trúc Transformer nhận embedding đầy đủ.
+- Một lần huấn luyện mỗi phương pháp (GBM xác định); chênh lệch dưới khoảng 0,003 là trong dải nhiễu.
+- Chỉ validation, tuổi 1–8 tuần, mục tiêu hai tuần kế tiếp.
+
 ## Hạn chế
 
 - Chưa có embedding ảnh/văn bản; chưa có mô hình Transformer cho cohort này.
