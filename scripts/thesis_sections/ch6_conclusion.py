@@ -6,11 +6,11 @@ Khóa luận tốt nghiệp đã hoàn thành toàn diện việc nghiên cứu,
 
 Bốn phát hiện khoa học mang tính bản chất được đúc kết từ công trình gồm:
 \begin{enumerate}
-  \item \textbf{Ưu thế của kiến trúc Transformer chuỗi thời gian}: Trên chuỗi giao dịch bán lẻ có độ thưa cao, cơ chế tự chú ý của Transformer giúp giảm 8.99\% sai số MAE so với phương pháp dự báo ngây thơ Last Value và giảm 20.85\% so với Moving Average 4 (cùng cohort 7.974 sản phẩm). Ngược lại, phương pháp ngây thơ theo mùa 52 tuần thất bại hoàn toàn do chu kỳ vòng đời ngắn của sản phẩm thời trang.
+  \item \textbf{Ưu thế của kiến trúc Transformer chuỗi thời gian}: Trên chuỗi giao dịch bán lẻ có độ thưa cao, cơ chế tự chú ý của Transformer giúp giảm 8.99\% sai số MAE so với phương pháp dự báo ngây thơ Last Value và giảm 20.85\% so với Moving Average 4 (cùng cohort 7.974 sản phẩm). Ngược lại, phương pháp ngây thơ theo mùa 52 tuần cho sai số rất lớn ($\text{MAE}=8.5885$); một giải thích khả dĩ là vòng đời ngắn của sản phẩm thời trang, chưa được kiểm chứng riêng.
   \item \textbf{Hiện tượng Sales Dominance trong dự báo warm-start}: Đối với các mặt hàng đang lưu hành có chuỗi giao dịch 12 tuần gần nhất, động lực bán hàng trong quá khứ gần chứa đựng tín hiệu mang tính quyết định, lấn át các thông tin tĩnh từ hình ảnh và văn bản. Mô hình chỉ dùng chuỗi bán hàng thuần túy đạt hiệu năng tương đương hoặc nhỉnh hơn mô hình kết hợp đầy đủ ảnh và text về chỉ số MAE.
   \item \textbf{Lỗ hổng sụp đổ hiệu năng khi thiếu dữ liệu}: Khi được huấn luyện thông thường, mô hình đa phương thức trở nên dựa dẫm vào các kênh tĩnh. Khi ảnh hoặc văn bản bị khuyết thiếu tại thời điểm suy luận, sai số dự báo bùng nổ tăng vọt ($+6.96\%$ MAE khi mất cả ảnh và text, và $+20.57\%$ khi bị cắt ngắn lịch sử), biến mô hình phức tạp thành kém cỏi hơn cả baseline đơn giản.
-  \item \textbf{Hiệu quả phòng vệ xuất sắc của Modality Dropout}: Áp dụng cơ chế huấn luyện Modality Dropout ($p=0.2$) kết hợp suy luận điền 0 (Zero Imputation) đã giảm \textbf{96.5\%} mức tăng MAE tương đối khi mất cả ảnh và văn bản (từ $+6.96\%$ xuống $+0.24\%$). Phân tích thăm dò Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy khoảng tin cậy loại trừ số 0 ở hai trong ba seed; seed còn lại có khoảng tin cậy chứa số 0.
-  \item \textbf{Phản nghiệm thực tế về Learned Mask Token}: Trái với trực giác lý thuyết, việc sử dụng vector thiếu học được gây ra hiện tượng quá khớp biểu diễn trên các không gian embedding cố định, làm sai số dự báo kém hơn phép điền 0 từ $+1.2\%$ đến $+2.4\%$ MAE.
+  \item \textbf{Hiệu quả của Modality Dropout khi thiếu dữ liệu}: Áp dụng cơ chế huấn luyện Modality Dropout ($p=0.2$) kết hợp suy luận điền 0 (Zero Imputation) đã giảm \textbf{96.5\%} mức tăng MAE tương đối khi mất cả ảnh và văn bản (từ $+6.96\%$ xuống $+0.24\%$). Phân tích thăm dò Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy khoảng tin cậy loại trừ số 0 ở hai trong ba seed; seed còn lại có khoảng tin cậy chứa số 0.
+  \item \textbf{Learned Mask Token không cải thiện so với phép điền 0}: Trái với kỳ vọng ban đầu, vector thiếu học được cho MAE cao hơn phép điền 0 khoảng $+1.0\%$ đến $+2.4\%$ ở các kịch bản đủ dữ liệu và thiếu ảnh hoặc văn bản (cắt lịch sử 6 tuần: $-0.24\%$). Đây là kết quả thăm dò; nguyên nhân chưa được kiểm chứng.
 \end{enumerate}
 
 \subsection{Ý nghĩa Thực tiễn và Hướng dẫn Vận hành Hệ thống Bán lẻ}
@@ -33,12 +33,13 @@ Từ các phát hiện thực nghiệm, khóa luận đề xuất các nguyên t
 \end{enumerate}
 
 \subsection{Các giới hạn của Nghiên cứu}
-Để đảm bảo tính khách quan và khiêm tốn khoa học, khóa luận nhìn nhận rõ bốn giới hạn thực nghiệm:
+Để đảm bảo tính khách quan và khiêm tốn khoa học, khóa luận nhìn nhận rõ năm giới hạn thực nghiệm:
 \begin{itemize}
   \item \textbf{Bản chất biến mục tiêu là lượng bán quan sát}: Số liệu giao dịch trong tập dữ liệu H\&M chỉ phản ánh số lượng mặt hàng thực tế được khách hàng thanh toán tại quầy hoặc trên website. Do dữ liệu công khai không cung cấp thông tin về lượng hàng tồn kho (inventory levels), nghiên cứu không thể xác định được lượng \emph{nhu cầu tiềm năng bị mất} (unobserved demand) khi sản phẩm bị hết hàng (stockout).
   \item \textbf{Phạm vi tập trung vào cohort sản phẩm warm-start}: Nghiên cứu tập trung khảo sát cohort 7.974 sản phẩm có lịch sử hoạt động thường xuyên trong tập train để phân tích sự tương tác giữa chuỗi thời gian và thông tin đa phương thức. Kết luận về hiện tượng Sales Dominance do đó chỉ áp dụng cho nhóm warm-start, chưa thể mở rộng trực tiếp cho bài toán sản phẩm hoàn toàn mới (pure cold-start).
   \item \textbf{Độ dài lịch sử và chân trời dự báo ngắn}: Do giới hạn về mặt tài nguyên tính toán trên bảng cân bằng lớn, nghiên cứu cố định độ dài lịch sử $L=12$ tuần và chân trời dự báo $H=2$ tuần. Khung thiết lập này rất phù hợp cho bài toán bổ sung hàng tuần nhưng chưa bao quát bài toán lập kế hoạch chuỗi cung ứng dài hạn theo mùa (ví dụ $H=12$ hoặc $26$ tuần).
   \item \textbf{Ràng buộc tài nguyên GPU}: Nghiên cứu thực hiện tối ưu hóa trên nền tảng GPU Kaggle Tesla T4 (16GB VRAM). Ràng buộc này khiến các mô hình thị giác và ngôn ngữ lớn phải giữ ở trạng thái đóng băng trọng số (frozen pre-trained features) thay vì được tinh chỉnh toàn diện đầu-cuối (end-to-end fine-tuning).
+  \item \textbf{Tập test đã được dùng lại và chưa có holdout độc lập}: Tập test (2020-W27 đến W38) đã được xem nhiều lần trong quá trình phát triển, nên các so sánh trong Stage 4--5 và các khoảng tin cậy bootstrap (tính riêng từng seed) chỉ mang tính thăm dò. Backtest hồi cứu theo thời gian mới dừng ở pilot một seed trên validation của một fold, chưa có kết quả test.
 \end{itemize}
 
 \subsection{Hướng Nghiên cứu Tiếp theo}
@@ -121,7 +122,7 @@ Số liệu ở Bảng \ref{tab:model-params} khẳng định tính kinh tế v�
 \section*{Phụ lục C: Khả năng Tái lập và Truy nguyên Thực nghiệm}
 \addcontentsline{toc}{section}{Phụ lục C: Khả năng Tái lập và Truy nguyên Thực nghiệm}
 
-Nhằm đảm bảo tính minh bạch học thuật tuyệt đối và khả năng tái lập 100\% toàn bộ các kết quả trong khóa luận, toàn bộ mã nguồn, cấu hình, checkpoint và nhật ký thực nghiệm đều được tổ chức có cấu trúc tại kho lưu trữ mã nguồn mở \href{https://github.com/minhquangAlex/DATN-Multimodal-Transformer}{GitHub: minhquangAlex/DATN-Multimodal-Transformer}.
+Nhằm tăng tính minh bạch và khả năng tái lập các kết quả trong khóa luận, toàn bộ mã nguồn, cấu hình, checkpoint và nhật ký thực nghiệm đều được tổ chức có cấu trúc tại kho lưu trữ mã nguồn mở \href{https://github.com/minhquangAlex/DATN-Multimodal-Transformer}{GitHub: minhquangAlex/DATN-Multimodal-Transformer}.
 
 \subsection*{Cấu trúc thư mục mã nguồn và artifact kiểm định}
 \begin{itemize}

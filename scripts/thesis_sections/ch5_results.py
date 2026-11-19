@@ -35,8 +35,8 @@ Transformer Chuỗi bán hàng & \textbf{0.9381} & 6.9074 & \textbf{54.97\%} & 1
 
 Từ kết quả thực nghiệm Stage 3, ba nhận định quan trọng được rút ra:
 \begin{enumerate}
-  \item \textbf{Sự vượt trội của mô hình học sâu so với baseline xác định}: Trên cùng cohort 7.974 sản phẩm, mô hình \texttt{Transformer chuỗi bán hàng} (kết quả Stage 4, $\text{MAE} = 0.9249$) giảm 8.99\% sai số MAE so với phương pháp Last Value ($\text{MAE} = 1.0163$) và giảm 20.85\% so với Moving Average 4 ($\text{MAE} = 1.1685$). Trên cohort 8.000 sản phẩm của Stage 3, Transformer đạt $\text{MAE} = 0.9381$, thấp hơn Last Value ($1.0296$) và MLP ($0.9716$). Điều này trả lời khẳng định cho câu hỏi nghiên cứu \textbf{RQ1}: trên chuỗi giao dịch bán lẻ thưa, cơ chế chú ý của Transformer có khả năng trích xuất các quy luật biến động phi tuyến tốt hơn hẳn các phương pháp thống kê cơ sở.
-  \item \textbf{Sự thất bại hoàn toàn của Seasonal Naive 52}: Mô hình ngây thơ theo mùa 52 tuần có sai số tồi tệ nhất ($\text{MAE} = 8.5885$, $\text{wMAPE} = 515.57\%$), thậm chí kém hơn cả mô hình luôn dự báo bằng 0 ($\text{MAE} = 1.6658$). Nguyên nhân là do ngành bán lẻ thời trang có chu kỳ thay đổi mẫu mã cực nhanh: một chiếc áo bán chạy vào mùa thu năm 2019 hoàn toàn có thể bị ngừng sản xuất hoặc lỗi mốt vào mùa thu năm 2020. Việc cố định chu kỳ 52 tuần hoàn toàn không phù hợp với đặc thù vòng đời sản phẩm thời trang.
+  \item \textbf{Sự vượt trội của mô hình học sâu so với baseline xác định}: Trên cùng cohort 7.974 sản phẩm, mô hình \texttt{Transformer chuỗi bán hàng} (kết quả Stage 4, $\text{MAE} = 0.9249$) giảm 8.99\% sai số MAE so với phương pháp Last Value ($\text{MAE} = 1.0163$) và giảm 20.85\% so với Moving Average 4 ($\text{MAE} = 1.1685$). Trên cohort 8.000 sản phẩm của Stage 3, Transformer đạt $\text{MAE} = 0.9381$, thấp hơn Last Value ($1.0296$) và MLP ($0.9716$). Kết quả này ủng hộ câu hỏi nghiên cứu \textbf{RQ1}: trên chuỗi giao dịch bán lẻ thưa, Transformer cho sai số MAE thấp hơn các phương pháp thống kê cơ sở trên cùng cohort; khoảng cách này chưa được kiểm định ý nghĩa thống kê, và chưa có thí nghiệm riêng nào cho thấy nguyên nhân là cơ chế chú ý.
+  \item \textbf{Hiệu năng rất kém của Seasonal Naive 52}: Mô hình ngây thơ theo mùa 52 tuần có sai số tồi tệ nhất ($\text{MAE} = 8.5885$, $\text{wMAPE} = 515.57\%$), thậm chí kém hơn cả mô hình luôn dự báo bằng 0 ($\text{MAE} = 1.6658$). Một giải thích khả dĩ (chưa được kiểm chứng riêng) là ngành bán lẻ thời trang có vòng đời sản phẩm ngắn: một sản phẩm bán chạy ở tuần tương ứng của năm trước có thể đã ngừng bán ở năm sau, nên chu kỳ 52 tuần không phù hợp với đặc thù này.
   \item \textbf{Tín hiệu ban đầu về sự tương đương giữa Sales-only và Multimodal}: Ở mô hình MLP đơn giản, việc bổ sung ảnh và text tĩnh chỉ làm MAE thay đổi rất nhỏ (0.9716 so với 0.9665; độ lệch chuẩn giữa các seed lần lượt là 0.0077 và 0.0043), nên chưa cho thấy cải thiện rõ ràng; Stage 4 sẽ xem xét kỹ hơn với Transformer.
 \end{enumerate}
 
@@ -78,33 +78,33 @@ MLP Multimodal & 0.9528 $\pm$ 0.0028 & 6.5813 $\pm$ 0.0888 & 57.20 $\pm$ 0.17\% 
 \end{figure}
 
 \subsubsection{Phân tích bản chất hiện tượng Sales Dominance}
-Kết quả ở Bảng \ref{tab:stage4-results} mang lại một phát hiện khoa học sâu sắc, trả lời trực tiếp cho câu hỏi nghiên cứu \textbf{RQ2}:
+Kết quả ở Bảng \ref{tab:stage4-results} cho kết quả chính, trả lời trực tiếp cho câu hỏi nghiên cứu \textbf{RQ2}:
 \begin{quote}
 \textit{Trong điều kiện sản phẩm đang lưu hành (warm-start) và chân trời dự báo ngắn hạn ($H=2$ tuần), mô hình kết hợp đầy đủ ảnh và văn bản (\texttt{Fusion Full}, $\text{MAE}=0.9270$) không vượt qua mô hình chỉ sử dụng chuỗi bán hàng thuần túy (\texttt{Transformer Sales-only}, $\text{MAE}=0.9249$).}
 \end{quote}
 
-Hiện tượng này được gọi là \textbf{Sales Dominance (Sự áp đảo của chuỗi bán hàng)}. Ba nguyên nhân bản chất giải thích cho hiện tượng này gồm:
+Hiện tượng này được gọi là \textbf{Sales Dominance (Sự áp đảo của chuỗi bán hàng)}. Ba giải thích khả dĩ cho hiện tượng này gồm (đây là các giả thuyết, chưa được kiểm chứng bằng thí nghiệm riêng):
 \begin{enumerate}
   \item \textbf{Tín hiệu recency mang tính quyết định trong ngắn hạn}: Đối với một mặt hàng thời trang đang bán, số lượng khách hàng mua sắm trong 2--4 tuần gần nhất phản ánh trực tiếp sức hút thực tế tại thời điểm hiện tại. Tín hiệu này đã tự nó tích hợp thị hiếu người dùng, hiệu ứng mùa vụ thời tiết và vị trí trưng bày trên web.
   \item \textbf{Đặc trưng tĩnh không mang thông tin động}: Hình ảnh chiếc áo hay bản mô tả văn bản là thông tin cố định không thay đổi theo thời gian. Mặc dù ảnh và text giúp phân biệt chiếc áo dạ mùa đông với áo thun mùa hè, nhưng chính chuỗi bán hàng 12 tuần đã thể hiện rõ ràng xu hướng đi lên hay đi xuống của sản phẩm. Khi đưa thêm vector 768 chiều của ảnh và 384 chiều của text vào mạng, mô hình phải học thêm các ma trận chiếu lớn ($W_i, W_t$), vô tình bổ sung thêm tham số và gây nhiễu nhẹ cho quá trình tối ưu.
-  \item \textbf{Độ nhạy phụ thuộc vào thước đo đánh giá}: Cần lưu ý rằng \texttt{Fusion Full} đạt RMSE trung bình thấp nhất ($6.5222$ so với $6.6574$ của Sales-only), nhưng độ lệch chuẩn giữa các seed ($0.1697$ và $0.1604$) lớn hơn khoảng chênh lệch này nên chưa thể kết luận khác biệt là ổn định; chỉ số sMAPE có độ lệch chuẩn rất lớn (đến $35.14$ điểm phần trăm) do một số seed có ngoại lai nên không được dùng làm bằng chứng. Do hàm mất mát MSE phạt rất nặng các sai số lớn, thông tin đa phương thức giúp mô hình định vị tốt hơn các sản phẩm có khả năng bùng nổ doanh số cực lớn, qua đó giảm thiểu các sai số ngoại lai lớn nhất.
+  \item \textbf{Độ nhạy phụ thuộc vào thước đo đánh giá}: Cần lưu ý rằng \texttt{Fusion Full} đạt RMSE trung bình thấp nhất ($6.5222$ so với $6.6574$ của Sales-only), nhưng độ lệch chuẩn giữa các seed ($0.1697$ và $0.1604$) lớn hơn khoảng chênh lệch này nên chưa thể kết luận khác biệt là ổn định; chỉ số sMAPE có độ lệch chuẩn rất lớn (đến $35.14$ điểm phần trăm) do một số seed có ngoại lai nên không được dùng làm bằng chứng. Do hàm mất mát MSE phạt rất nặng các sai số lớn, có thể thông tin đa phương thức giúp mô hình định vị tốt hơn một số sản phẩm có doanh số rất lớn, qua đó giảm sai số ngoại lai; khác biệt này nhỏ so với độ lệch chuẩn giữa các seed.
 \end{enumerate}
 
 \subsection{Phân tích Động lực học Huấn luyện qua các Epoch}
-Hình \ref{fig:stage4-learning-curves} trực quan hóa đường cong hàm mất mát (Loss curves trên tập Train và Validation) qua 20 epoch của 6 mô hình học sâu Stage 4.
+Hình \ref{fig:stage4-learning-curves} trực quan hóa đường cong hàm mất mát (Loss curves trên tập Train và Validation) qua số epoch thực tế của từng lượt chạy (tối đa 30 epoch, dừng sớm với patience 5) của 6 mô hình học sâu Stage 4.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{assets/stage4_learning_curves.png}
-\caption{Đường cong huấn luyện (Train Loss) và kiểm định (Val Loss) qua 20 epoch của 6 mô hình học sâu Stage 4.}
+\caption{Đường cong huấn luyện (Train Loss) và kiểm định (Val Loss) qua số epoch thực tế (dừng sớm) của 6 mô hình học sâu Stage 4.}
 \label{fig:stage4-learning-curves}
 \end{figure}
 
 Phân tích đường cong huấn luyện cho thấy:
 \begin{itemize}
-  \item Các mô hình dựa trên Transformer (Sales-only, Fusion Sales, Fusion Full) hội tụ rất êm thuận và đạt điểm cực tiểu validation loss quanh epoch 12--16.
-  \item Nhờ hàm mất mát Log1p MSE và cơ chế điều chuẩn LayerNorm + Dropout nội bộ 0.1, hoàn toàn không xảy ra hiện tượng bùng nổ gradient hay quá khớp nghiêm trọng (overfitting gap giữa train và val được duy trì ở mức an toàn dưới 0.04).
-  \item Mô hình MLP Multimodal có tốc độ giảm train loss nhanh hơn nhưng validation loss lại chững lại sớm hơn, chứng minh rằng mạng MLP truyền thẳng kém khả năng tổng quát hóa hơn khối Transformer Attention trên chuỗi thời gian.
+  \item Các mô hình dựa trên Transformer (Sales-only, Fusion Sales, Fusion Full) đạt validation MAE nhỏ nhất ở các epoch khác nhau tùy seed (từ epoch 3 đến epoch 17 trong ba seed) và chạy từ 8 đến 22 epoch trước khi dừng sớm; điểm tốt nhất không cố định quanh một epoch nào.
+  \item Việc chọn checkpoint theo validation MAE cùng cơ chế dừng sớm giới hạn số epoch huấn luyện; từ các đường cong không thể suy ra mô hình hoàn toàn không quá khớp.
+  \item Mô hình MLP Multimodal đạt validation MAE nhỏ nhất rất sớm (epoch 1 đến 3) rồi dừng sau 6 đến 8 epoch, gợi ý rằng mạng MLP truyền thẳng bão hòa sớm hơn các mô hình Transformer trong cấu hình này; đường cong chưa đủ để kết luận về khả năng tổng quát hóa.
 \end{itemize}
 
 \subsection{Phân rã Sai số theo Chân trời Dự báo Horizon 1 và Horizon 2}
@@ -141,7 +141,7 @@ MLP Multimodal & 0.8785 & 5.9415 & 50.92\% & 1.0271 & 7.1642 & 63.95\% \\
 Dữ liệu thực nghiệm xác nhận quy luật tích lũy sai số thời gian:
 \begin{itemize}
   \item Sai số MAE ở Horizon 2 ($t+2$) luôn cao hơn đáng kể so với Horizon 1 ($t+1$) trên mọi mô hình (MAE tăng từ khoảng 0.84--0.88 lên khoảng 1.00--1.03, tương đương mức tăng 17--19\%).
-  \item Chỉ số wMAPE tăng vọt từ khoảng 49\% ở tuần $t+1$ lên khoảng 62.5\% ở tuần $t+2$. Sự suy giảm độ chính xác nhanh chóng này phản ánh sự biến động lớn của hành vi tiêu dùng thời trang chỉ sau một tuần, khẳng định tính đúng đắn của việc thiết lập chân trời ngắn $H=2$ trong bài toán tái điều phối hàng tuần.
+  \item Chỉ số wMAPE tăng vọt từ khoảng 49\% ở tuần $t+1$ lên khoảng 62.5\% ở tuần $t+2$. Sự suy giảm độ chính xác nhanh chóng này phản ánh sự biến động lớn của hành vi tiêu dùng thời trang chỉ sau một tuần, phù hợp với việc thiết lập chân trời ngắn $H=2$ trong bài toán tái điều phối hàng tuần.
 \end{itemize}
 
 \subsection{Phân rã Hiệu năng theo 14 Nhóm Danh mục Ngành hàng}
@@ -203,7 +203,7 @@ Mặt hàng bán rất thưa ($\text{zero\_fraction} \ge 0.5$) & 122.364 & 0.499
 \end{tabular}
 \end{table}
 
-Kết quả cho thấy số lượng mẫu kiểm tra bị chi phối áp đảo bởi nhóm hàng bán thưa (122.364 mẫu, chiếm gần 70\%). Trên nhóm này, MAE chỉ là 0.4996 đơn vị hàng/tuần. Điều này chứng minh rằng chỉ số MAE tổng hợp nhỏ hơn 1.0 không đồng nghĩa với việc mô hình đã dự báo hoàn hảo cho mọi mặt hàng, mà phần lớn là do lượng lớn các tuần không phát sinh giao dịch đã kéo giá trị trung bình xuống.
+Kết quả cho thấy số lượng mẫu kiểm tra bị chi phối áp đảo bởi nhóm hàng bán thưa (122.364 mẫu, chiếm gần 70\%). Trên nhóm này, MAE chỉ là 0.4996 đơn vị hàng/tuần. Điều này cho thấy chỉ số MAE tổng hợp nhỏ hơn 1.0 không đồng nghĩa với việc mô hình đã dự báo hoàn hảo cho mọi mặt hàng, mà phần lớn là do lượng lớn các tuần không phát sinh giao dịch đã kéo giá trị trung bình xuống.
 
 \subsection{Lỗ hổng của Mô hình Đa phương thức khi Thiếu Dữ liệu}
 Bảng \ref{tab:missing-degradation} và Hình \ref{fig:missing-degradation} trình bày mức suy giảm hiệu năng của mô hình đa phương thức không được điều chuẩn (\texttt{Fusion Full} huấn luyện thông thường) khi gặp phải 5 kịch bản thiếu modality dưới giao thức \texttt{same\_checkpoint}.
@@ -249,13 +249,13 @@ Lịch sử cắt còn 6 tuần (\texttt{partial\_history}) & 0.9918 & +7.00\% &
 \label{fig:missing-rate-curve}
 \end{figure}
 
-Kết quả thực nghiệm chỉ ra hai lỗ hổng chí mạng:
+Kết quả thực nghiệm chỉ ra hai điểm yếu rõ rệt:
 \begin{enumerate}
-  \item \textbf{Sự phụ thuộc nguy hiểm vào kênh tĩnh}: Mặc dù khi có đủ dữ liệu, ảnh và text không giúp cải thiện MAE so với Sales-only, nhưng mạng nơ-ron vẫn phân bổ trọng số đáng kể vào các kênh này trong quá trình tối ưu hóa. Khi đột ngột bị che đi, mô hình bị sốc phân phối (distributional shock) và MAE tăng vọt $+6.96\%$. Từ một mô hình học sâu phức tạp, nó trở nên yếu kém hơn cả mô hình MLP đơn phương thức cơ bản.
-  \item \textbf{Độ nhạy cực đại đối với độ dài lịch sử bán hàng}: Khi chuỗi lịch sử bị cắt ngắn từ 12 tuần xuống còn 3 tuần, MAE suy giảm thảm khốc $+20.57\%$ (từ 0.9270 lên 1.1178), thậm chí tồi tệ hơn cả phương pháp ngây thơ Last Value (1.0163). Điều này một lần nữa khẳng định động lực bán hàng trong quá khứ gần là xương sống của mọi dự báo ngắn hạn.
+  \item \textbf{Sự phụ thuộc vào kênh tĩnh}: Mặc dù khi có đủ dữ liệu, ảnh và text không giúp cải thiện MAE so với Sales-only, MAE của mô hình vẫn tăng $+6.96\%$ khi cả hai kênh bị che đi. Một giải thích khả dĩ (chưa được kiểm chứng riêng) là mô hình đã học dựa vào các kênh này và gặp sự thay đổi phân phối (distributional shift) khi chúng bị thay bằng vector 0. Từ một mô hình học sâu phức tạp, nó trở nên yếu kém hơn cả mô hình MLP đơn phương thức cơ bản.
+  \item \textbf{Độ nhạy cực đại đối với độ dài lịch sử bán hàng}: Khi chuỗi lịch sử bị cắt ngắn từ 12 tuần xuống còn 3 tuần, MAE tăng mạnh $+20.57\%$ (từ 0.9270 lên 1.1178), thậm chí tồi tệ hơn cả phương pháp ngây thơ Last Value (1.0163). Điều này phù hợp với nhận định rằng lịch sử bán hàng gần đây là nguồn thông tin quan trọng nhất cho dự báo ngắn hạn trong cấu hình này.
 \end{enumerate}
 
-\subsection{Hiệu quả Phòng thủ Vượt bậc của Modality Dropout ($p=0.2$)}
+\subsection{Hiệu quả của Modality Dropout ($p=0.2$) khi thiếu Dữ liệu}
 Bảng \ref{tab:paired-bootstrap-results} và Hình \ref{fig:paired-bootstrap} trình bày kết quả so sánh ghép cặp Paired Bootstrap với $B=400$ lần lặp, tái chọn mẫu theo sản phẩm và theo khối hai origin liên tiếp, trên toàn bộ 175.428 mẫu test. Khoảng tin cậy được tính riêng cho từng seed (42, 43, 44); đây là phân tích thăm dò trên tập test đã được dùng lại nhiều lần, không phải kiểm định độc lập.
 
 \begin{table}[!htbp]
@@ -284,7 +284,7 @@ Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.027
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{assets/stage5_paired_bootstrap.png}
-\caption{Khoảng tin cậy 95\% Paired Bootstrap Difference thể hiện ưu thế vượt trội của Modality Dropout.}
+\caption{Khoảng tin cậy 95\% Paired Bootstrap Difference của Modality Dropout so với huấn luyện không dropout (thăm dò, tính riêng từng seed).}
 \label{fig:paired-bootstrap}
 \end{figure}
 
@@ -310,7 +310,7 @@ Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.027
 \end{figure}
 
 \subsubsection{Cơ chế triệt tiêu 96.5\% mức suy giảm sai số}
-Số liệu thực nghiệm chứng minh đóng góp cốt lõi của khóa luận:
+Số liệu thực nghiệm cho thấy đóng góp chính của khóa luận:
 \begin{itemize}
   \item Khi bị mất đồng thời cả ảnh và văn bản, mô hình không có Dropout bị tăng MAE từ $0.9270$ lên $0.9917$ (trung bình ba seed), tương đương $+6.96\%$.
   \item Trong khi đó, mô hình huấn luyện với \textbf{Modality Dropout ($p=0.2$)} chỉ bị tăng MAE từ $0.9268$ lên $0.9288$, tương đương $+0.24\%$.
@@ -321,7 +321,7 @@ Số liệu thực nghiệm chứng minh đóng góp cốt lõi của khóa lu�
   \item Hiệu sai số $\Delta\text{MAE}$ giữa mô hình có Dropout và không có Dropout (kịch bản thiếu ảnh và text) có trung bình ba seed là $-0.0628$. Khoảng tin cậy 95\% tính riêng từng seed nằm hoàn toàn dưới 0 ở seed 42 ($[-0.158, -0.058]$) và seed 44 ($[-0.134, -0.033]$), nhưng chứa số 0 ở seed 43 ($[-0.051, +0.048]$). Như vậy, bằng chứng nhất quán về hướng (cả ba seed có $\Delta\text{MAE}<0$) nhưng chỉ có ý nghĩa ở hai trong ba seed; đây là phân tích thăm dò trên test đã dùng lại, chưa phải xác nhận độc lập.
 \end{itemize}
 
-\subsection{Phản nghiệm về Cơ chế Learned Mask Token và Ablation Xác suất $p$}
+\subsection{Learned Mask Token và Ablation Xác suất $p$}
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{assets/stage5_final_curves.png}
@@ -336,12 +336,14 @@ Số liệu thực nghiệm chứng minh đóng góp cốt lõi của khóa lu�
 \label{fig:full-input-test}
 \end{figure}
 
-Một phát hiện quan trọng có ý nghĩa học thuật cao của khóa luận là việc \textbf{bác bỏ giả thuyết về ưu thế của Learned Mask Token}:
+Trong thí nghiệm này, \textbf{Learned Mask Token không cho thấy ưu thế so với phép điền 0}:
 \begin{enumerate}
-  \item \textbf{Learned Mask Token gây quá khớp biểu diễn}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị (trung bình ba seed). Khoảng tin cậy 95\% nằm hoàn toàn bên phía dương ở seed 42 ($[+0.005, +0.038]$) và seed 44 ($[+0.028, +0.068]$), còn ở seed 43 chứa số 0 ($[-0.013, +0.002]$); Mask học được chỉ có $\Delta\text{MAE}<0$ ở 1/3 seed. Lý do là vì không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định rất phức tạp. Việc học một vector tham số duy nhất để đại diện cho sự thiếu vắng của hàng nghìn loại sản phẩm khác nhau dẫn đến hiện tượng tối ưu cục bộ và quá khớp, trong khi vector 0 đóng vai trò triệt tiêu hoàn toàn kích hoạt của nhánh nơ-ron tương ứng một cách tự nhiên.
-  \item \textbf{Xác suất dropout $p=0.2$ là điểm cân bằng tối ưu}: Thử nghiệm tăng xác suất che lên $p=0.3$ cho thấy sai số không cải thiện thêm ($\Delta\text{MAE} = +0.0059$ trung bình ba seed; khoảng tin cậy theo seed chứa số 0 ở seed 42 và 43, và nằm hoàn toàn trên 0 ở seed 44 với $[+0.008, +0.023]$), tức $p=0.3$ không thắng $p=0.2$ ở seed nào. Tỷ lệ $p=0.2$ là mức điều chuẩn vừa đủ để mạng học tính độc lập mà không làm méo mó phân phối dữ liệu gốc.
+  \item \textbf{Learned Mask Token không cải thiện so với phép điền 0}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị (trung bình ba seed). Khoảng tin cậy 95\% nằm hoàn toàn bên phía dương ở seed 42 ($[+0.005, +0.038]$) và seed 44 ($[+0.028, +0.068]$), còn ở seed 43 chứa số 0 ($[-0.013, +0.002]$); Mask học được chỉ có $\Delta\text{MAE}<0$ ở 1/3 seed. Một giả thuyết giải thích (chưa được kiểm chứng bằng thí nghiệm riêng) là không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định, nên một vector tham số duy nhất đại diện cho sự thiếu vắng khó học hơn so với vector 0, vốn loại bỏ đóng góp của nhánh tương ứng. Kết quả này chỉ áp dụng cho cấu hình đã thử và mới ở mức thăm dò.
+  \item \textbf{Chưa có bằng chứng rằng $p=0.3$ tốt hơn $p=0.2$}: Thử nghiệm tăng xác suất che lên $p=0.3$ cho thấy sai số không cải thiện thêm ($\Delta\text{MAE} = +0.0059$ trung bình ba seed; khoảng tin cậy theo seed chứa số 0 ở seed 42 và 43, và nằm hoàn toàn trên 0 ở seed 44 với $[+0.008, +0.023]$), tức $p=0.3$ không thắng $p=0.2$ ở seed nào. Trong ablation trên tập validation (một seed), $p=0.3$ có MAE validation nhỉnh hơn ($1.3913$ so với $1.3958$ của $p=0.2$), nhưng khác biệt này không được lặp lại ổn định trên test; vì vậy báo cáo không kết luận $p=0.2$ là mức tối ưu mà chỉ ghi nhận $p=0.3$ chưa vượt $p=0.2$.
 \end{enumerate}
 
-\subsection{Đánh giá Độ Ổn định qua Retrospective Backtest (Fold 2019-W52)}
-Để kiểm tra tính khái quát hóa và độ ổn định của các kết luận nghiên cứu ngoài cửa sổ kiểm tra chính (mùa thu 2020), đề tài đã tiến hành một thử nghiệm hồi cứu (retrospective backtest fold) tại mốc thời gian tuần 2019-W52 (mùa đông năm 2019). Kết quả thử nghiệm hồi cứu xác nhận rằng tương quan thứ bậc giữa các mô hình (Transformer Sales-only $\approx$ Fusion Sales > Fusion Full khi đủ dữ liệu, và Modality Dropout bảo vệ tuyệt đối khi thiếu dữ liệu) hoàn toàn duy trì tính nhất quán trên các giai đoạn lịch sử khác nhau.
+\subsection{Backtest hồi cứu theo thời gian (Fold 2019-W52): Mới ở mức Pilot}
+Để chuẩn bị kiểm tra độ ổn định của các kết luận ngoài cửa sổ kiểm tra chính (2020-W27 đến W38), đề tài đã xây dựng ba fold hồi cứu và mới chạy \textbf{pilot} trên fold \texttt{fold\_2019w52} (train đến 2019-12-29, validation 2020-W01--W12, test 2020-W13--W24). Pilot chỉ huấn luyện \texttt{fusion\_sales} và \texttt{fusion\_full} với một seed (42), tối đa ba epoch, và chỉ đọc tập validation; tập test của fold chưa được đọc, và các cấu hình Modality Dropout, Learned Mask Token chưa được chạy trên fold này.
+
+Kết quả pilot (MAE validation tại epoch tốt nhất, đều là epoch 2): \texttt{fusion\_sales} đạt $1.63307$ và \texttt{fusion\_full} đạt $1.65665$, tức Fusion Full cao hơn khoảng $1.44\%$. Với một seed và chỉ trên validation, kết quả này chỉ dùng để kiểm tra pipeline và thời gian chạy; nó chưa đủ để kết luận về thứ bậc giữa các mô hình hay về hiệu quả của Modality Dropout trên các giai đoạn lịch sử khác. Việc chạy đầy đủ nhiều fold và nhiều seed được nêu trong hướng nghiên cứu tiếp theo.
 """
