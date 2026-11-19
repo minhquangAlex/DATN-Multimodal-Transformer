@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 r"""
 Master Builder for 40-page Expanded Master Thesis
-Combines all sections from thesis_sections/ into d:\DATN\reports\final\main.tex
+Combines all sections from thesis_sections/ into reports/final/main.tex (relative to the repository root)
 """
 
 import sys, os
@@ -18,7 +18,8 @@ from thesis_sections.ch5_results import CH5_RESULTS
 from thesis_sections.ch6_conclusion import CH6_CONCLUSION, CH7_BACKMATTER
 
 def main():
-    tex_path = r'd:\DATN\reports\final\main.tex'
+    tex_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reports', 'final', 'main.tex')
+    tex_path = os.path.normpath(tex_path)
     
     sections = [
         FRONTMATTER,
