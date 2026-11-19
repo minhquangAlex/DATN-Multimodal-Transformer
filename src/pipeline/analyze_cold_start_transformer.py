@@ -23,6 +23,14 @@ COMPARISONS = (
     ('sales_img_txt_dropout', 'sales_only', 'no_static'),
     ('sales_meta_img_txt_dropout', 'sales_meta_dropout', 'no_image_text'),
 )
+# Chosen after seeing the main results; reported separately as post hoc.
+POST_HOC = (
+    ('sales_meta_img_txt_dropout', 'sales_meta_dropout', 'no_meta'),
+    ('sales_meta_img_txt_dropout', 'sales_only', 'no_meta'),
+    ('sales_meta_img_txt_dropout', 'sales_img_txt_dropout', 'no_meta'),
+    ('sales_img_txt_dropout', 'sales_only', 'full'),
+    ('sales_img_txt', 'sales_meta', 'full'),
+)
 
 
 def _sample_loss(predictions_dir, variant, scenario, seeds, target):
@@ -35,7 +43,7 @@ def _sample_loss(predictions_dir, variant, scenario, seeds, target):
     return np.mean(losses, axis=0), np.array(losses)
 
 
-def analyze_cold_start_transformer(results_dir, baseline_dir=None):
+def analyze_cold_start_transformer(results_dir, baseline_dir=None, comparisons=COMPARISONS, name='transformer_paired_differences'):
     results_dir = Path(results_dir)
     results = pd.read_csv(results_dir / 'transformer_results.csv')
     index = np.load(results_dir / 'val_index.npz')
@@ -59,7 +67,7 @@ def analyze_cold_start_transformer(results_dir, baseline_dir=None):
 
     seeds_by_variant = {v: sorted(overall[overall.variant == v].seed.unique()) for v in overall.variant.unique()}
     rows = []
-    for a, b, scenario in COMPARISONS:
+    for a, b, scenario in comparisons:
         if a not in seeds_by_variant or b not in seeds_by_variant:
             continue
         seeds = sorted(set(seeds_by_variant[a]) & set(seeds_by_variant[b]))
@@ -73,7 +81,7 @@ def analyze_cold_start_transformer(results_dir, baseline_dir=None):
                          'seeds_where_A_better': int((per_seed < 0).sum()) if label == 'all' else None,
                          'per_seed_difference_sd': float(per_seed.std(ddof=1)) if label == 'all' and len(seeds) > 1 else None})
     paired = pd.DataFrame(rows)
-    paired.to_csv(results_dir / 'transformer_paired_differences.csv', index=False)
+    paired.to_csv(results_dir / f'{name}.csv', index=False)
 
     reference = None
     if baseline_dir:

@@ -118,9 +118,60 @@ Hiệu MAE log1p ghép cặp (âm: phương pháp đầu tốt hơn; CI 95% boot
 - Một lần huấn luyện mỗi phương pháp (GBM xác định); chênh lệch dưới khoảng 0,003 là trong dải nhiễu.
 - Chỉ validation, tuổi 1–8 tuần, mục tiêu hai tuần kế tiếp.
 
+## Transformer cold-start (Kaggle version 54, GPU)
+
+Protocol khóa trước khi chạy (commit `09caa64`): `src/models/cold_start_transformer.py`, `src/pipeline/train_cold_start.py`. Mỗi mẫu có token CLS, các tuần đã bán (tuần chưa quan sát bị loại khỏi attention), token ngữ cảnh (tuổi, lịch), và tùy biến thể có token metadata, ảnh, văn bản; kênh vắng mặt bị loại khỏi attention. Siêu tham số: `d_model` 64, 2 lớp, 4 đầu, `d_ff` 128, dropout 0,1, Adam 1e-3, batch 256, tối đa 40 epoch, patience 6; chọn checkpoint theo MAE `log1p` trên validation. 7 biến thể × 5 seed (42–46); Modality Dropout p = 0,2 độc lập cho từng kênh tĩnh. Huấn luyện trên 7.726 sản phẩm train (50.473 mẫu), đánh giá trên validation (25.876 mẫu); test không đọc; thời gian huấn luyện 1.100 giây trên GPU.
+
+MAE log1p (trung bình ± SD qua 5 seed; GBM bước trước: last value 0,679, lịch sử 0,674, lịch sử + metadata 0,628):
+
+| Biến thể | Đủ dữ liệu | Vắng metadata | Vắng ảnh + văn bản | Vắng tất cả (metadata, ảnh, văn bản) |
+|:--|--:|--:|--:|--:|
+| `sales_only` | 0,6738 ± 0,0080 | – | – | – |
+| `sales_meta` | **0,6283** ± 0,0050 | 0,7106 | – | 0,7106 |
+| `sales_meta_dropout` | 0,6307 ± 0,0047 | 0,6772 | – | 0,6772 |
+| `sales_img_txt` | 0,6428 ± 0,0039 | – | 0,6952 | 0,6952 |
+| `sales_img_txt_dropout` | 0,6409 ± 0,0023 | – | 0,6819 | 0,6819 |
+| `sales_meta_img_txt` | 0,6323 ± 0,0047 | 0,6565 | 0,6451 | 0,6884 |
+| `sales_meta_img_txt_dropout` | 0,6307 ± 0,0046 | 0,6475 | 0,6409 | 0,6851 |
+
+Theo tuổi sản phẩm (đủ dữ liệu), tuổi 1 tuần: sales-only 0,933; `sales_meta` 0,800; `sales_img_txt` 0,827; `sales_meta_img_txt` 0,797 (tuổi ≥ 4 các biến thể gần nhau).
+
+Hiệu MAE log1p ghép cặp A − B (âm: A tốt hơn), trung bình các seed, CI 95% bootstrap theo sản phẩm; "seed" là số seed A tốt hơn B (SD là độ lệch chuẩn của hiệu giữa các seed):
+
+| A − B | Kịch bản | Hiệu | CI 95% | Seed A tốt hơn | SD giữa seed |
+|:--|:--|--:|:--|--:|--:|
+| `sales_meta` − `sales_only` | đủ | −0,0456 (tuổi 1: −0,133) | [−0,0485; −0,0427] | 5/5 | 0,012 |
+| `sales_img_txt` − `sales_only` | đủ | −0,0310 (tuổi 1: −0,106) | [−0,0336; −0,0284] | 5/5 | 0,008 |
+| `sales_meta_img_txt` − `sales_meta` | đủ | +0,0041 (tuổi 1: −0,003) | [0,0026; 0,0055] | 2/5 | 0,007 |
+| `sales_meta_img_txt_dropout` − `sales_meta_img_txt` | đủ | −0,0016 | [−0,0027; −0,0006] | 3/5 | 0,006 |
+| `sales_meta_img_txt_dropout` − `sales_only` | vắng tất cả | +0,0112 | [0,0105; 0,0120] | 0/5 | 0,009 |
+| `sales_meta_dropout` − `sales_only` | vắng tất cả | +0,0034 | [0,0027; 0,0041] | 2/5 | 0,015 |
+
+So sánh sau hậu nghiệm (chọn sau khi xem kết quả chính; lưu `transformer_paired_differences_posthoc.csv`), khi **chỉ vắng metadata**:
+
+| A − B | Hiệu | CI 95% | Seed A tốt hơn |
+|:--|--:|:--|--:|
+| `sales_meta_img_txt_dropout` − `sales_meta_dropout` | −0,0297 (tuổi 1: −0,094) | [−0,0318; −0,0274] | 5/5 |
+| `sales_meta_img_txt_dropout` − `sales_only` | −0,0263 (tuổi 1: −0,095) | [−0,0287; −0,0241] | 5/5 |
+
+### Nhận xét
+
+1. **Thông tin tĩnh có ích rõ ở những tuần đầu.** Thêm metadata giảm MAE log1p 6,8% (tuổi 1 tuần: 14,3%), nhất quán 5/5 seed, cùng mức với GBM. Khi không có metadata, ảnh và văn bản một mình đạt khoảng 68% lợi ích đó (0,6428 so với 0,6738 và 0,6283).
+2. **Ảnh và văn bản không thêm lợi ích ngoài metadata.** `sales_meta_img_txt` không tốt hơn `sales_meta` (+0,004, chỉ 2/5 seed tốt hơn), khớp kết luận của GBM. Hiệu 0,001–0,005 nằm trong SD giữa seed (0,006–0,008) nên không diễn giải thành ưu thế; khoảng tin cậy bootstrap theo sản phẩm không tính biến thiên khi huấn luyện lại.
+3. **Giá trị của đa phương thức nằm ở độ bền.** Khi mất metadata, mô hình có ảnh và văn bản (huấn luyện với Dropout) vẫn tốt hơn sales-only 0,026 (5/5 seed) và tốt hơn mô hình chỉ có metadata 0,030 (5/5 seed), còn mô hình chỉ có metadata tụt về mức sales-only trở xuống (0,677; không Dropout là 0,711, xấu hơn sales-only 0,037). Đây là bằng chứng trực tiếp cho "kênh còn lại bù cho kênh vắng mặt".
+4. **Modality Dropout giữ chất lượng khi đủ dữ liệu và giảm thiệt hại khi vắng một phần:** hiệu so với không Dropout là −0,0016 (không có chi phí); khi vắng metadata 0,6565 → 0,6475, khi vắng ảnh và văn bản 0,6451 → 0,6409.
+5. **Chưa bền khi vắng đồng thời cả ba kênh.** Với p = 0,2 độc lập, cả ba cùng vắng chỉ xuất hiện khoảng 0,8% số mẫu huấn luyện; kết quả là mô hình đầy đủ vẫn kém sales-only 0,011 (0/5 seed) trong kịch bản này. Mô hình chỉ có metadata và Dropout gần bằng sales-only (+0,003) vì kênh duy nhất vắng 20% thời gian. Cần Dropout theo nhóm (vắng đồng thời nhiều kênh) nếu muốn bền với mất toàn bộ thông tin tĩnh.
+
+### Hạn chế
+
+- Chỉ validation, dùng cho cả chọn checkpoint và báo cáo; các so sánh giữa biến thể dùng cùng quy trình nên công bằng, nhưng số tuyệt đối có thể lạc quan. Tập test cold-start vẫn chưa đọc.
+- Huấn luyện trên mẫu train 7.726 sản phẩm (không phải toàn bộ 47.398 sản phẩm ra mắt trong train vì chỉ mẫu này có embedding); cỡ nhỏ có thể làm kênh embedding khó học.
+- Một cấu hình siêu tham số, không tinh chỉnh; 5 seed. Hiệu nhỏ hơn khoảng 0,005 không diễn giải được.
+- Các so sánh sau hậu nghiệm là thăm dò.
+
 ## Hạn chế
 
-- Chưa có embedding ảnh/văn bản; chưa có mô hình Transformer cho cohort này.
+- Embedding ảnh/văn bản chỉ được dùng trong GBM và Transformer ở trên; chưa có Transformer huấn luyện trên toàn bộ sản phẩm train.
 - Cohort theo "lần bán đầu tiên" nên có thiên lệch quan sát: sản phẩm chưa bán lần nào không xuất hiện.
 - Chỉ validation đã được xem. Test cold-start chưa đọc, vì vậy có thể dùng làm gần-holdout sau khi khóa cấu hình.
 
