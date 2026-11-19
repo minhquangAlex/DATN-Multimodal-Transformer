@@ -130,8 +130,8 @@ Khi so sánh hai mô hình dự báo $A$ và $B$, việc chỉ so sánh giá tr�
 
 Do dữ liệu đánh giá gồm 11 mốc thời gian liên tiếp của cùng một sản phẩm, các mẫu dự báo của cùng một sản phẩm có tính tương quan nội tại (autocorrelation). Nếu tái chọn mẫu ngẫu nhiên độc lập từng điểm dự báo đơn lẻ, cấu trúc phụ thuộc thời gian sẽ bị phá vỡ. Do đó, quy trình tái chọn mẫu khối được thực hiện như sau:
 \begin{enumerate}
-  \item \textbf{Khối tái chọn mẫu (Resampling Block)}: Mỗi khối là toàn bộ 22 điểm dự báo (11 origins $\times$ 2 horizons) của cùng một sản phẩm $i$.
-  \item \textbf{Quy trình lặp Bootstrap}: Lặp lại $B = 400$ lần. Trong mỗi lần lặp $b \in \{1, \ldots, 400\}$, chọn ngẫu nhiên có hoàn lại (sampling with replacement) 7.974 khối sản phẩm từ tập test gốc.
+  \item \textbf{Đơn vị tái chọn mẫu (Resampling Unit)}: Với mỗi cặp (sản phẩm, origin), sai số tuyệt đối của hai mô hình được tính trung bình trên hai horizon, tạo thành bảng hiệu sai số $7.974 \times 11$. Hai nguồn phụ thuộc được tái chọn mẫu một cách độc lập: (i) theo sản phẩm, và (ii) theo các khối vòng gồm hai origin liên tiếp (circular block, độ dài 2).
+  \item \textbf{Quy trình lặp Bootstrap}: Lặp lại $B = 400$ lần. Trong mỗi lần lặp $b \in \{1, \ldots, 400\}$, chọn ngẫu nhiên có hoàn lại 7.974 sản phẩm và các khối hai origin để đủ 11 origin, rồi tính hiệu MAE trên mẫu tái chọn. Mỗi seed huấn luyện được phân tích riêng.
   \item \textbf{Tính toán hiệu sai số ghép cặp}: Với mỗi lần lặp $b$, tính hiệu MAE giữa hai mô hình trên cùng tập mẫu tái chọn:
     \begin{equation}
       \Delta \mathrm{MAE}^{(b)} = \mathrm{MAE}_A^{(b)} - \mathrm{MAE}_B^{(b)}.
@@ -141,5 +141,5 @@ Do dữ liệu đánh giá gồm 11 mốc thời gian liên tiếp của cùng m
       \mathrm{CI}_{95\%} = \Bigl[\Delta \mathrm{MAE}_{(0.025 \times B)}, \, \Delta \mathrm{MAE}_{(0.975 \times B)}\Bigr].
     \end{equation}
 \end{enumerate}
-Nếu khoảng tin cậy $\mathrm{CI}_{95\%}$ hoàn toàn nằm về phía âm (tức là cận trên $< 0$), ta kết luận mô hình $A$ vượt trội mô hình $B$ một cách có ý nghĩa thống kê ở mức ý nghĩa $\alpha = 0.05$ ($p < 0.05$).
+Nếu khoảng tin cậy $\mathrm{CI}_{95\%}$ hoàn toàn nằm về phía âm (tức là cận trên $< 0$), ta xem sai số của mô hình $A$ thấp hơn mô hình $B$ ở seed tương ứng với khoảng tin cậy 95\% loại trừ số 0. Đây là phân tích thăm dò trên tập test đã được dùng lại, không phải kiểm định giả thuyết độc lập; kết quả được báo cáo riêng theo từng seed và không gộp thành một giá trị $p$.
 """

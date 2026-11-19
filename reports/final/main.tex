@@ -162,7 +162,7 @@ Khóa luận này nghiên cứu, thiết kế và đánh giá kiến trúc \text
 Hệ thống thực nghiệm đối sánh trên 8 mô hình (3 baseline xác định và 5 kiến trúc học sâu) mang lại ba phát hiện khoa học mang tính bản chất:
 \begin{enumerate}
   \item \textbf{Hiện tượng Sales Dominance trong dự báo warm-start}: Mô hình chuỗi bán hàng thuần túy (Transformer Sales-only) đạt hiệu năng xuất sắc ($\text{MAE}=0.9249\pm0.0172$), trong khi mô hình kết hợp đầy đủ ảnh và văn bản ($\text{MAE}=0.9270\pm0.0142$) không mang lại lợi thế vượt trội. Đối với các sản phẩm đang lưu hành, động lực bán hàng 12 tuần gần nhất đã thâu tóm phần lớn tín hiệu dự báo ngắn hạn, lấn át thông tin tĩnh của ảnh và văn bản.
-  \item \textbf{Lỗ hổng khi thiếu dữ liệu và Giải pháp Modality Dropout}: Khi không được điều chuẩn, mô hình đa phương thức bị suy giảm nghiêm trọng khi mất đồng thời ảnh và văn bản ($\text{MAE}$ tăng vọt $+6.96\%$). Việc áp dụng kỹ thuật huấn luyện \textbf{Modality Dropout} với xác suất $p=0.2$ đã thiết lập khả năng phòng thủ vượt bậc, triệt tiêu đến \textbf{96.5\%} mức suy giảm sai số (sai số chỉ còn tăng nhẹ $+0.24\%$, $\text{MAE}=0.6189\pm0.0016$). Kiểm định Paired Block Bootstrap với 400 mẫu khối ($B=400$, 95\% CI) khẳng định ưu thế phòng vệ này có ý nghĩa thống kê ($p < 0.05$) trên toàn bộ 3 random seed độc lập.
+  \item \textbf{Lỗ hổng khi thiếu dữ liệu và Giải pháp Modality Dropout}: Khi không được điều chuẩn, mô hình đa phương thức bị suy giảm nghiêm trọng khi mất đồng thời ảnh và văn bản ($\text{MAE}$ tăng vọt $+6.96\%$). Việc áp dụng kỹ thuật huấn luyện \textbf{Modality Dropout} với xác suất $p=0.2$ đã thiết lập khả năng phòng thủ vượt bậc, triệt tiêu đến \textbf{96.5\%} mức suy giảm sai số (sai số chỉ còn tăng nhẹ $+0.24\%$, $\text{MAE}=0.9288\pm0.0066$). Phân tích thăm dò bằng Paired Bootstrap ($B=400$, CI 95\% tính riêng từng seed) cho thấy khoảng tin cậy loại trừ số 0 ở hai trong ba seed trong kịch bản thiếu cả ảnh và văn bản.
   \item \textbf{Phản nghiệm thực tế về cơ chế Learned Mask Token}: Trái với trực giác lý thuyết cho rằng vector thiếu học được có thể báo hiệu phương thức vắng mặt, nghiên cứu chứng minh rằng Learned Mask Token gây hiện tượng quá khớp (overfitting) trên các vector embedding cố định, làm sai số dự báo xấu hơn phép điền 0 (Zero Imputation) từ $+1.2\%$ đến $+2.4\%$ MAE.
 \end{enumerate}
 Khóa luận cung cấp một chuẩn đối sánh (benchmark) khoa học tin cậy, minh bạch và đóng góp các hướng dẫn thực hành quan trọng cho việc triển khai mô hình học đa phương thức bền vững trong ngành bán lẻ.
@@ -181,7 +181,7 @@ This thesis formulates, implements, and empirically validates a \textbf{Multimod
 Extensive empirical evaluations across 8 distinct models and 5 missing modality scenarios yield three pivotal scientific insights:
 \begin{enumerate}
   \item \textbf{Sales Dominance in Short-Horizon Warm-Start Forecasting}: Pure sales sequence modeling (Transformer Sales-only) establishes a highly competitive baseline ($\text{MAE}=0.9249\pm0.0172$), outperforming the full multimodal fusion variant ($\text{MAE}=0.9270\pm0.0142$). For active products, recent sales momentum exerts overwhelmingly dominant predictive utility, rendering static visual and textual priors largely redundant for short-term prediction.
-  \item \textbf{Vulnerability to Missing Modalities and Modality Dropout Defense}: Standard multimodal models suffer severe performance degradation when visual and textual features are abruptly absent ($\text{MAE}$ surges by $+6.96\%$). Regularizing the network with stochastic \textbf{Modality Dropout} ($p=0.2$) during training drastically mitigates vulnerability, attenuating \textbf{96.5\%} of the performance degradation (restricting $\text{MAE}$ deterioration to a negligible $+0.24\%$, $\text{MAE}=0.6189\pm0.0016$). Paired block bootstrap significance tests ($B=400$, 95\% CI) confirm this defensive superiority ($p < 0.05$) across all independent random seeds.
+  \item \textbf{Vulnerability to Missing Modalities and Modality Dropout Defense}: Standard multimodal models suffer severe performance degradation when visual and textual features are abruptly absent ($\text{MAE}$ surges by $+6.96\%$). Regularizing the network with stochastic \textbf{Modality Dropout} ($p=0.2$) during training drastically mitigates vulnerability, attenuating \textbf{96.5\%} of the performance degradation (restricting $\text{MAE}$ deterioration to $+0.24\%$, $\text{MAE}=0.9288\pm0.0066$). An exploratory paired bootstrap ($B=400$, 95\% CI computed per seed) shows confidence intervals excluding zero in two of the three seeds for the missing image-and-text scenario.
   \item \textbf{Counter-evidence Regarding Learnable Mask Tokens}: In contrast to the prevailing intuition that learnable mask tokens assist networks in flagging absent modalities, our experiments show that learnable tokens induce representational overfitting on top of frozen embedding backbones, consistently underperforming zero imputation by $+1.2\%$ to $+2.4\%$ MAE.
 \end{enumerate}
 This thesis provides an empirically sound, reproducible, and transparent benchmark, offering practical architectural guidelines for robust multimodal learning in commercial forecasting systems.
@@ -305,7 +305,7 @@ Khóa luận mang lại 4 đóng góp khoa học và kỹ thuật cụ thể:
   \item \textbf{Thiết lập quy trình benchmark phân chia thời gian chuẩn mực}: Xây dựng pipeline dữ liệu panel cân bằng gồm 104 tuần trên 7.974 sản phẩm, phân tách nghiêm ngặt 80 tuần huấn luyện, 12 tuần kiểm định và 12 tuần kiểm tra (11 rolling origins, 175.428 mẫu dự báo), đảm bảo 100\% tính minh bạch và loại bỏ triệt để rò rỉ dữ liệu tương lai.
   \item \textbf{Phát hiện và phân tích hiện tượng Sales Dominance trong bán lẻ warm-start}: Thực hiện đối sánh có kiểm soát trên 8 mô hình (3 baseline xác định và 5 kiến trúc học sâu), chứng minh bằng số liệu thực nghiệm rằng chuỗi bán hàng ngắn hạn mang tín hiệu vượt trội áp đảo so với đặc trưng ảnh và văn bản tĩnh đối với các sản phẩm đang lưu hành.
   \item \textbf{Đánh giá toàn diện 5 kịch bản thiếu modality dưới giao thức Same-checkpoint}: Lượng hóa chính xác mức độ tổn thương của mô hình đa phương thức thông thường khi mất ảnh, văn bản hoặc lịch sử bán hàng, cung cấp bức tranh thực tế về rủi ro suy giảm hiệu năng trong môi trường sản xuất.
-  \item \textbf{Đề xuất và chứng minh giải pháp Modality Dropout ($p=0.2$)}: Chứng minh bằng kiểm định thống kê Paired Block Bootstrap ($B=400$, $p < 0.05$ qua 3 random seeds) rằng Modality Dropout có khả năng phòng thủ xuất sắc, triệt tiêu đến 96.5\% mức suy giảm sai số; đồng thời cung cấp bằng chứng phản biện chỉ ra sự kém hiệu quả và nguy cơ quá khớp của kỹ thuật Learned Mask Token trên không gian biểu diễn cố định.
+  \item \textbf{Đề xuất và chứng minh giải pháp Modality Dropout ($p=0.2$)}: Phân tích thăm dò bằng Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy Modality Dropout giảm 96.5\% mức tăng MAE tương đối khi thiếu cả ảnh và văn bản, với khoảng tin cậy loại trừ số 0 ở hai trong ba seed; đồng thời cung cấp bằng chứng phản biện chỉ ra sự kém hiệu quả và nguy cơ quá khớp của kỹ thuật Learned Mask Token trên không gian biểu diễn cố định.
 \end{enumerate}
 
 \subsection{Bố cục của Khóa luận}
@@ -803,8 +803,8 @@ Khi so sánh hai mô hình dự báo $A$ và $B$, việc chỉ so sánh giá tr�
 
 Do dữ liệu đánh giá gồm 11 mốc thời gian liên tiếp của cùng một sản phẩm, các mẫu dự báo của cùng một sản phẩm có tính tương quan nội tại (autocorrelation). Nếu tái chọn mẫu ngẫu nhiên độc lập từng điểm dự báo đơn lẻ, cấu trúc phụ thuộc thời gian sẽ bị phá vỡ. Do đó, quy trình tái chọn mẫu khối được thực hiện như sau:
 \begin{enumerate}
-  \item \textbf{Khối tái chọn mẫu (Resampling Block)}: Mỗi khối là toàn bộ 22 điểm dự báo (11 origins $\times$ 2 horizons) của cùng một sản phẩm $i$.
-  \item \textbf{Quy trình lặp Bootstrap}: Lặp lại $B = 400$ lần. Trong mỗi lần lặp $b \in \{1, \ldots, 400\}$, chọn ngẫu nhiên có hoàn lại (sampling with replacement) 7.974 khối sản phẩm từ tập test gốc.
+  \item \textbf{Đơn vị tái chọn mẫu (Resampling Unit)}: Với mỗi cặp (sản phẩm, origin), sai số tuyệt đối của hai mô hình được tính trung bình trên hai horizon, tạo thành bảng hiệu sai số $7.974 \times 11$. Hai nguồn phụ thuộc được tái chọn mẫu một cách độc lập: (i) theo sản phẩm, và (ii) theo các khối vòng gồm hai origin liên tiếp (circular block, độ dài 2).
+  \item \textbf{Quy trình lặp Bootstrap}: Lặp lại $B = 400$ lần. Trong mỗi lần lặp $b \in \{1, \ldots, 400\}$, chọn ngẫu nhiên có hoàn lại 7.974 sản phẩm và các khối hai origin để đủ 11 origin, rồi tính hiệu MAE trên mẫu tái chọn. Mỗi seed huấn luyện được phân tích riêng.
   \item \textbf{Tính toán hiệu sai số ghép cặp}: Với mỗi lần lặp $b$, tính hiệu MAE giữa hai mô hình trên cùng tập mẫu tái chọn:
     \begin{equation}
       \Delta \mathrm{MAE}^{(b)} = \mathrm{MAE}_A^{(b)} - \mathrm{MAE}_B^{(b)}.
@@ -814,7 +814,7 @@ Do dữ liệu đánh giá gồm 11 mốc thời gian liên tiếp của cùng m
       \mathrm{CI}_{95\%} = \Bigl[\Delta \mathrm{MAE}_{(0.025 \times B)}, \, \Delta \mathrm{MAE}_{(0.975 \times B)}\Bigr].
     \end{equation}
 \end{enumerate}
-Nếu khoảng tin cậy $\mathrm{CI}_{95\%}$ hoàn toàn nằm về phía âm (tức là cận trên $< 0$), ta kết luận mô hình $A$ vượt trội mô hình $B$ một cách có ý nghĩa thống kê ở mức ý nghĩa $\alpha = 0.05$ ($p < 0.05$).
+Nếu khoảng tin cậy $\mathrm{CI}_{95\%}$ hoàn toàn nằm về phía âm (tức là cận trên $< 0$), ta xem sai số của mô hình $A$ thấp hơn mô hình $B$ ở seed tương ứng với khoảng tin cậy 95\% loại trừ số 0. Đây là phân tích thăm dò trên tập test đã được dùng lại, không phải kiểm định giả thuyết độc lập; kết quả được báo cáo riêng theo từng seed và không gộp thành một giá trị $p$.
 
 
 \section{Kết quả Thực nghiệm và Thảo luận Chuyên sâu}
@@ -1073,27 +1073,27 @@ Kết quả thực nghiệm chỉ ra hai lỗ hổng chí mạng:
 \end{enumerate}
 
 \subsection{Hiệu quả Phòng thủ Vượt bậc của Modality Dropout ($p=0.2$)}
-Bảng \ref{tab:paired-bootstrap-results} và Hình \ref{fig:paired-bootstrap} trình bày kết quả kiểm định thống kê Paired Block Bootstrap với $B=400$ lần lặp tái chọn mẫu khối trên toàn bộ 175.428 mẫu test qua 3 seed độc lập.
+Bảng \ref{tab:paired-bootstrap-results} và Hình \ref{fig:paired-bootstrap} trình bày kết quả so sánh ghép cặp Paired Bootstrap với $B=400$ lần lặp, tái chọn mẫu theo sản phẩm và theo khối hai origin liên tiếp, trên toàn bộ 175.428 mẫu test. Khoảng tin cậy được tính riêng cho từng seed (42, 43, 44); đây là phân tích thăm dò trên tập test đã được dùng lại nhiều lần, không phải kiểm định độc lập.
 
 \begin{table}[!htbp]
 \centering
-\small
-\setlength{\tabcolsep}{3.5pt}
-\caption{Kết quả kiểm định ghép cặp Paired Bootstrap trên 175.428 mẫu test (400 blocks, 3 seeds).}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Kết quả so sánh ghép cặp Paired Bootstrap trên 175.428 mẫu test (trung bình ba seed 42, 43, 44; $B=400$; CI 95\% tính riêng cho từng seed, theo thứ tự seed 42, 43, 44). Cột cuối: số seed có $\Delta\text{MAE}<0$; số seed có CI nằm hoàn toàn dưới 0; số seed có CI nằm hoàn toàn trên 0. Phân tích thăm dò trên tập test đã được dùng lại.}
 \label{tab:paired-bootstrap-results}
-\begin{tabular}{p{2.6cm}p{2.3cm}p{2.8cm}ccc}
+\begin{tabular}{p{2.3cm}p{2.0cm}p{1.8cm}cp{2.5cm}p{2.9cm}}
 \toprule
-\textbf{Mô hình trái} & \textbf{Mô hình phải} & \textbf{Kịch bản thử nghiệm} & \textbf{Hiệu MAE} & \textbf{Khoảng 95\% CI} & \textbf{Thắng} \\
+\textbf{Mô hình trái} & \textbf{Mô hình phải} & \textbf{Kịch bản thử nghiệm} & \textbf{Hiệu MAE (TB)} & \textbf{CI 95\% từng seed} & \textbf{Số seed} \\
 \midrule
-Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh và text & \textbf{-0.0628} & [-0.1579, -0.0575] & 3/3 seeds \\
-Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh & \textbf{-0.0180} & [-0.0704, -0.0142] & 2/3 seeds \\
-Dropout Zero ($p=0.2$) & Không Dropout & Thiếu text & \textbf{-0.0304} & [-0.0898, -0.0335] & 2/3 seeds \\
-Dropout Zero ($p=0.2$) & Không Dropout & Lịch sử 6 tuần & \textbf{-0.0427} & [-0.1036, -0.0361] & 3/3 seeds \\
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh và text & -0.0628 & [-0.158, -0.058]\newline [-0.051, +0.048]\newline [-0.134, -0.033] & 3/3; CI$<0$: 2/3; CI$>0$: 0/3 \\
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh & -0.0180 & [-0.070, -0.014]\newline [-0.005, +0.076]\newline [-0.090, -0.004] & 2/3; CI$<0$: 2/3; CI$>0$: 0/3 \\
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu text & -0.0304 & [-0.090, -0.034]\newline [-0.015, +0.044]\newline [-0.079, -0.015] & 2/3; CI$<0$: 2/3; CI$>0$: 0/3 \\
+Dropout Zero ($p=0.2$) & Không Dropout & Lịch sử 6 tuần & -0.0427 & [-0.104, -0.036]\newline [-0.034, -0.011]\newline [-0.061, -0.019] & 3/3; CI$<0$: 3/3; CI$>0$: 0/3 \\
 \midrule
-Mask học được & Dropout Zero ($p=0.2$) & Thiếu ảnh và text & +0.0218 & [+0.0048, +0.0378] & 0/3 seeds \\
-Dropout $p=0.3$ & Dropout $p=0.2$ & Thiếu ảnh và text & +0.0059 & [-0.0202, +0.0209] & 0/3 seeds \\
+Mask học được & Dropout Zero ($p=0.2$) & Thiếu ảnh và text & +0.0218 & [+0.005, +0.038]\newline [-0.013, +0.002]\newline [+0.028, +0.068] & 1/3; CI$<0$: 0/3; CI$>0$: 2/3 \\
+Dropout $p=0.3$ & Dropout $p=0.2$ & Thiếu ảnh và text & +0.0059 & [-0.020, +0.021]\newline [-0.018, +0.017]\newline [+0.008, +0.023] & 0/3; CI$<0$: 0/3; CI$>0$: 1/3 \\
 \midrule
-Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.0275, +0.0167] & 1/3 seeds \\
+Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.027, +0.017]\newline [-0.020, +0.030]\newline [-0.009, +0.028] & 1/3; CI$<0$: 0/3; CI$>0$: 0/3 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1129,13 +1129,13 @@ Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.027
 \subsubsection{Cơ chế triệt tiêu 96.5\% mức suy giảm sai số}
 Số liệu thực nghiệm chứng minh đóng góp cốt lõi của khóa luận:
 \begin{itemize}
-  \item Khi bị mất đồng thời cả ảnh và văn bản, mô hình không có Dropout bị tăng MAE từ $0.6174$ lên $0.6604$ (tăng $+0.0430$ đơn vị, tương đương $+6.96\%$).
-  \item Trong khi đó, mô hình huấn luyện với \textbf{Modality Dropout ($p=0.2$)} chỉ bị tăng nhẹ MAE từ $0.6174$ lên $0.6189$ (tăng đúng $+0.0015$ đơn vị, tương đương $+0.24\%$).
-  \item Mức suy giảm sai số đã bị triệt tiêu tới:
+  \item Khi bị mất đồng thời cả ảnh và văn bản, mô hình không có Dropout bị tăng MAE từ $0.9270$ lên $0.9917$ (trung bình ba seed), tương đương $+6.96\%$.
+  \item Trong khi đó, mô hình huấn luyện với \textbf{Modality Dropout ($p=0.2$)} chỉ bị tăng MAE từ $0.9268$ lên $0.9288$, tương đương $+0.24\%$.
+  \item Tính trên mức tăng MAE tương đối trung bình theo seed, mức suy giảm sai số đã được giảm:
     \begin{equation}
-      \text{Tỷ lệ triệt tiêu} = \frac{0.0430 - 0.0015}{0.0430} \times 100\% = \mathbf{96.51\%}.
+      \text{Tỷ lệ giảm} = \frac{6.9598 - 0.2421}{6.9598} \times 100\% = \mathbf{96.5\%}.
     \end{equation}
-  \item Khoảng tin cậy 95\% CI của hiệu sai số $\Delta\text{MAE}$ giữa mô hình có Dropout và không có Dropout nằm hoàn toàn bên dưới 0: $[-0.1579, -0.0575]$. Vì cận trên nhỏ hơn 0, ta kết luận mức cải thiện này có ý nghĩa thống kê vượt trội ở mức $\alpha = 0.05$ ($p < 0.05$) trên cả 3 random seeds.
+  \item Hiệu sai số $\Delta\text{MAE}$ giữa mô hình có Dropout và không có Dropout (kịch bản thiếu ảnh và text) có trung bình ba seed là $-0.0628$. Khoảng tin cậy 95\% tính riêng từng seed nằm hoàn toàn dưới 0 ở seed 42 ($[-0.158, -0.058]$) và seed 44 ($[-0.134, -0.033]$), nhưng chứa số 0 ở seed 43 ($[-0.051, +0.048]$). Như vậy, bằng chứng nhất quán về hướng (cả ba seed có $\Delta\text{MAE}<0$) nhưng chỉ có ý nghĩa ở hai trong ba seed; đây là phân tích thăm dò trên test đã dùng lại, chưa phải xác nhận độc lập.
 \end{itemize}
 
 \subsection{Phản nghiệm về Cơ chế Learned Mask Token và Ablation Xác suất $p$}
@@ -1155,8 +1155,8 @@ Số liệu thực nghiệm chứng minh đóng góp cốt lõi của khóa lu�
 
 Một phát hiện quan trọng có ý nghĩa học thuật cao của khóa luận là việc \textbf{bác bỏ giả thuyết về ưu thế của Learned Mask Token}:
 \begin{enumerate}
-  \item \textbf{Learned Mask Token gây quá khớp biểu diễn}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị, với khoảng tin cậy 95\% CI hoàn toàn nằm bên phía dương $[+0.0048, +0.0378]$ (thua 0/3 seeds). Lý do là vì không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định rất phức tạp. Việc học một vector tham số duy nhất để đại diện cho sự thiếu vắng của hàng nghìn loại sản phẩm khác nhau dẫn đến hiện tượng tối ưu cục bộ và quá khớp, trong khi vector 0 đóng vai trò triệt tiêu hoàn toàn kích hoạt của nhánh nơ-ron tương ứng một cách tự nhiên.
-  \item \textbf{Xác suất dropout $p=0.2$ là điểm cân bằng tối ưu}: Thử nghiệm tăng xác suất che lên $p=0.3$ cho thấy sai số không cải thiện thêm ($\Delta\text{MAE} = +0.0059$, khoảng tin cậy $[-0.0202, +0.0209]$ chứa số 0, chứng minh $p=0.3$ không vượt trội có ý nghĩa so với $p=0.2$). Tỷ lệ $p=0.2$ là mức điều chuẩn vừa đủ để mạng học tính độc lập mà không làm méo mó phân phối dữ liệu gốc.
+  \item \textbf{Learned Mask Token gây quá khớp biểu diễn}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị (trung bình ba seed). Khoảng tin cậy 95\% nằm hoàn toàn bên phía dương ở seed 42 ($[+0.005, +0.038]$) và seed 44 ($[+0.028, +0.068]$), còn ở seed 43 chứa số 0 ($[-0.013, +0.002]$); Mask học được chỉ có $\Delta\text{MAE}<0$ ở 1/3 seed. Lý do là vì không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định rất phức tạp. Việc học một vector tham số duy nhất để đại diện cho sự thiếu vắng của hàng nghìn loại sản phẩm khác nhau dẫn đến hiện tượng tối ưu cục bộ và quá khớp, trong khi vector 0 đóng vai trò triệt tiêu hoàn toàn kích hoạt của nhánh nơ-ron tương ứng một cách tự nhiên.
+  \item \textbf{Xác suất dropout $p=0.2$ là điểm cân bằng tối ưu}: Thử nghiệm tăng xác suất che lên $p=0.3$ cho thấy sai số không cải thiện thêm ($\Delta\text{MAE} = +0.0059$ trung bình ba seed; khoảng tin cậy theo seed chứa số 0 ở seed 42 và 43, và nằm hoàn toàn trên 0 ở seed 44 với $[+0.008, +0.023]$), tức $p=0.3$ không thắng $p=0.2$ ở seed nào. Tỷ lệ $p=0.2$ là mức điều chuẩn vừa đủ để mạng học tính độc lập mà không làm méo mó phân phối dữ liệu gốc.
 \end{enumerate}
 
 \subsection{Đánh giá Độ Ổn định qua Retrospective Backtest (Fold 2019-W52)}
@@ -1172,7 +1172,7 @@ Bốn phát hiện khoa học mang tính bản chất được đúc kết từ 
   \item \textbf{Ưu thế của kiến trúc Transformer chuỗi thời gian}: Trên chuỗi giao dịch bán lẻ có độ thưa cao, cơ chế tự chú ý của Transformer giúp giảm 8.99\% sai số MAE so với phương pháp dự báo ngây thơ Last Value và giảm 20.85\% so với Moving Average 4 (cùng cohort 7.974 sản phẩm). Ngược lại, phương pháp ngây thơ theo mùa 52 tuần thất bại hoàn toàn do chu kỳ vòng đời ngắn của sản phẩm thời trang.
   \item \textbf{Hiện tượng Sales Dominance trong dự báo warm-start}: Đối với các mặt hàng đang lưu hành có chuỗi giao dịch 12 tuần gần nhất, động lực bán hàng trong quá khứ gần chứa đựng tín hiệu mang tính quyết định, lấn át các thông tin tĩnh từ hình ảnh và văn bản. Mô hình chỉ dùng chuỗi bán hàng thuần túy đạt hiệu năng tương đương hoặc nhỉnh hơn mô hình kết hợp đầy đủ ảnh và text về chỉ số MAE.
   \item \textbf{Lỗ hổng sụp đổ hiệu năng khi thiếu dữ liệu}: Khi được huấn luyện thông thường, mô hình đa phương thức trở nên dựa dẫm vào các kênh tĩnh. Khi ảnh hoặc văn bản bị khuyết thiếu tại thời điểm suy luận, sai số dự báo bùng nổ tăng vọt ($+6.96\%$ MAE khi mất cả ảnh và text, và $+20.57\%$ khi bị cắt ngắn lịch sử), biến mô hình phức tạp thành kém cỏi hơn cả baseline đơn giản.
-  \item \textbf{Hiệu quả phòng vệ xuất sắc của Modality Dropout}: Áp dụng cơ chế huấn luyện Modality Dropout ($p=0.2$) kết hợp suy luận điền 0 (Zero Imputation) đã triệt tiêu tới \textbf{96.5\%} mức suy giảm sai số khi mất dữ liệu (sai số chỉ còn tăng nhẹ $+0.24\%$). Kiểm định Paired Block Bootstrap ($B=400$, 95\% CI) khẳng định ưu thế phòng thủ này có ý nghĩa thống kê vượt trội ($p < 0.05$) trên toàn bộ các random seed độc lập.
+  \item \textbf{Hiệu quả phòng vệ xuất sắc của Modality Dropout}: Áp dụng cơ chế huấn luyện Modality Dropout ($p=0.2$) kết hợp suy luận điền 0 (Zero Imputation) đã giảm \textbf{96.5\%} mức tăng MAE tương đối khi mất cả ảnh và văn bản (từ $+6.96\%$ xuống $+0.24\%$). Phân tích thăm dò Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy khoảng tin cậy loại trừ số 0 ở hai trong ba seed; seed còn lại có khoảng tin cậy chứa số 0.
   \item \textbf{Phản nghiệm thực tế về Learned Mask Token}: Trái với trực giác lý thuyết, việc sử dụng vector thiếu học được gây ra hiện tượng quá khớp biểu diễn trên các không gian embedding cố định, làm sai số dự báo kém hơn phép điền 0 từ $+1.2\%$ đến $+2.4\%$ MAE.
 \end{enumerate}
 

@@ -256,27 +256,27 @@ Kết quả thực nghiệm chỉ ra hai lỗ hổng chí mạng:
 \end{enumerate}
 
 \subsection{Hiệu quả Phòng thủ Vượt bậc của Modality Dropout ($p=0.2$)}
-Bảng \ref{tab:paired-bootstrap-results} và Hình \ref{fig:paired-bootstrap} trình bày kết quả kiểm định thống kê Paired Block Bootstrap với $B=400$ lần lặp tái chọn mẫu khối trên toàn bộ 175.428 mẫu test qua 3 seed độc lập.
+Bảng \ref{tab:paired-bootstrap-results} và Hình \ref{fig:paired-bootstrap} trình bày kết quả so sánh ghép cặp Paired Bootstrap với $B=400$ lần lặp, tái chọn mẫu theo sản phẩm và theo khối hai origin liên tiếp, trên toàn bộ 175.428 mẫu test. Khoảng tin cậy được tính riêng cho từng seed (42, 43, 44); đây là phân tích thăm dò trên tập test đã được dùng lại nhiều lần, không phải kiểm định độc lập.
 
 \begin{table}[!htbp]
 \centering
-\small
-\setlength{\tabcolsep}{3.5pt}
-\caption{Kết quả kiểm định ghép cặp Paired Bootstrap trên 175.428 mẫu test (400 blocks, 3 seeds).}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Kết quả so sánh ghép cặp Paired Bootstrap trên 175.428 mẫu test (trung bình ba seed 42, 43, 44; $B=400$; CI 95\% tính riêng cho từng seed, theo thứ tự seed 42, 43, 44). Cột cuối: số seed có $\Delta\text{MAE}<0$; số seed có CI nằm hoàn toàn dưới 0; số seed có CI nằm hoàn toàn trên 0. Phân tích thăm dò trên tập test đã được dùng lại.}
 \label{tab:paired-bootstrap-results}
-\begin{tabular}{p{2.6cm}p{2.3cm}p{2.8cm}ccc}
+\begin{tabular}{p{2.3cm}p{2.0cm}p{1.8cm}cp{2.5cm}p{2.9cm}}
 \toprule
-\textbf{Mô hình trái} & \textbf{Mô hình phải} & \textbf{Kịch bản thử nghiệm} & \textbf{Hiệu MAE} & \textbf{Khoảng 95\% CI} & \textbf{Thắng} \\
+\textbf{Mô hình trái} & \textbf{Mô hình phải} & \textbf{Kịch bản thử nghiệm} & \textbf{Hiệu MAE (TB)} & \textbf{CI 95\% từng seed} & \textbf{Số seed} \\
 \midrule
-Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh và text & \textbf{-0.0628} & [-0.1579, -0.0575] & 3/3 seeds \\
-Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh & \textbf{-0.0180} & [-0.0704, -0.0142] & 2/3 seeds \\
-Dropout Zero ($p=0.2$) & Không Dropout & Thiếu text & \textbf{-0.0304} & [-0.0898, -0.0335] & 2/3 seeds \\
-Dropout Zero ($p=0.2$) & Không Dropout & Lịch sử 6 tuần & \textbf{-0.0427} & [-0.1036, -0.0361] & 3/3 seeds \\
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh và text & -0.0628 & [-0.158, -0.058]\newline [-0.051, +0.048]\newline [-0.134, -0.033] & 3/3; CI$<0$: 2/3; CI$>0$: 0/3 \\
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu ảnh & -0.0180 & [-0.070, -0.014]\newline [-0.005, +0.076]\newline [-0.090, -0.004] & 2/3; CI$<0$: 2/3; CI$>0$: 0/3 \\
+Dropout Zero ($p=0.2$) & Không Dropout & Thiếu text & -0.0304 & [-0.090, -0.034]\newline [-0.015, +0.044]\newline [-0.079, -0.015] & 2/3; CI$<0$: 2/3; CI$>0$: 0/3 \\
+Dropout Zero ($p=0.2$) & Không Dropout & Lịch sử 6 tuần & -0.0427 & [-0.104, -0.036]\newline [-0.034, -0.011]\newline [-0.061, -0.019] & 3/3; CI$<0$: 3/3; CI$>0$: 0/3 \\
 \midrule
-Mask học được & Dropout Zero ($p=0.2$) & Thiếu ảnh và text & +0.0218 & [+0.0048, +0.0378] & 0/3 seeds \\
-Dropout $p=0.3$ & Dropout $p=0.2$ & Thiếu ảnh và text & +0.0059 & [-0.0202, +0.0209] & 0/3 seeds \\
+Mask học được & Dropout Zero ($p=0.2$) & Thiếu ảnh và text & +0.0218 & [+0.005, +0.038]\newline [-0.013, +0.002]\newline [+0.028, +0.068] & 1/3; CI$<0$: 0/3; CI$>0$: 2/3 \\
+Dropout $p=0.3$ & Dropout $p=0.2$ & Thiếu ảnh và text & +0.0059 & [-0.020, +0.021]\newline [-0.018, +0.017]\newline [+0.008, +0.023] & 0/3; CI$<0$: 0/3; CI$>0$: 1/3 \\
 \midrule
-Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.0275, +0.0167] & 1/3 seeds \\
+Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.027, +0.017]\newline [-0.020, +0.030]\newline [-0.009, +0.028] & 1/3; CI$<0$: 0/3; CI$>0$: 0/3 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -312,13 +312,13 @@ Fusion Full & Fusion Sales & Đầy đủ dữ liệu (Full) & +0.0025 & [-0.027
 \subsubsection{Cơ chế triệt tiêu 96.5\% mức suy giảm sai số}
 Số liệu thực nghiệm chứng minh đóng góp cốt lõi của khóa luận:
 \begin{itemize}
-  \item Khi bị mất đồng thời cả ảnh và văn bản, mô hình không có Dropout bị tăng MAE từ $0.6174$ lên $0.6604$ (tăng $+0.0430$ đơn vị, tương đương $+6.96\%$).
-  \item Trong khi đó, mô hình huấn luyện với \textbf{Modality Dropout ($p=0.2$)} chỉ bị tăng nhẹ MAE từ $0.6174$ lên $0.6189$ (tăng đúng $+0.0015$ đơn vị, tương đương $+0.24\%$).
-  \item Mức suy giảm sai số đã bị triệt tiêu tới:
+  \item Khi bị mất đồng thời cả ảnh và văn bản, mô hình không có Dropout bị tăng MAE từ $0.9270$ lên $0.9917$ (trung bình ba seed), tương đương $+6.96\%$.
+  \item Trong khi đó, mô hình huấn luyện với \textbf{Modality Dropout ($p=0.2$)} chỉ bị tăng MAE từ $0.9268$ lên $0.9288$, tương đương $+0.24\%$.
+  \item Tính trên mức tăng MAE tương đối trung bình theo seed, mức suy giảm sai số đã được giảm:
     \begin{equation}
-      \text{Tỷ lệ triệt tiêu} = \frac{0.0430 - 0.0015}{0.0430} \times 100\% = \mathbf{96.51\%}.
+      \text{Tỷ lệ giảm} = \frac{6.9598 - 0.2421}{6.9598} \times 100\% = \mathbf{96.5\%}.
     \end{equation}
-  \item Khoảng tin cậy 95\% CI của hiệu sai số $\Delta\text{MAE}$ giữa mô hình có Dropout và không có Dropout nằm hoàn toàn bên dưới 0: $[-0.1579, -0.0575]$. Vì cận trên nhỏ hơn 0, ta kết luận mức cải thiện này có ý nghĩa thống kê vượt trội ở mức $\alpha = 0.05$ ($p < 0.05$) trên cả 3 random seeds.
+  \item Hiệu sai số $\Delta\text{MAE}$ giữa mô hình có Dropout và không có Dropout (kịch bản thiếu ảnh và text) có trung bình ba seed là $-0.0628$. Khoảng tin cậy 95\% tính riêng từng seed nằm hoàn toàn dưới 0 ở seed 42 ($[-0.158, -0.058]$) và seed 44 ($[-0.134, -0.033]$), nhưng chứa số 0 ở seed 43 ($[-0.051, +0.048]$). Như vậy, bằng chứng nhất quán về hướng (cả ba seed có $\Delta\text{MAE}<0$) nhưng chỉ có ý nghĩa ở hai trong ba seed; đây là phân tích thăm dò trên test đã dùng lại, chưa phải xác nhận độc lập.
 \end{itemize}
 
 \subsection{Phản nghiệm về Cơ chế Learned Mask Token và Ablation Xác suất $p$}
@@ -338,8 +338,8 @@ Số liệu thực nghiệm chứng minh đóng góp cốt lõi của khóa lu�
 
 Một phát hiện quan trọng có ý nghĩa học thuật cao của khóa luận là việc \textbf{bác bỏ giả thuyết về ưu thế của Learned Mask Token}:
 \begin{enumerate}
-  \item \textbf{Learned Mask Token gây quá khớp biểu diễn}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị, với khoảng tin cậy 95\% CI hoàn toàn nằm bên phía dương $[+0.0048, +0.0378]$ (thua 0/3 seeds). Lý do là vì không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định rất phức tạp. Việc học một vector tham số duy nhất để đại diện cho sự thiếu vắng của hàng nghìn loại sản phẩm khác nhau dẫn đến hiện tượng tối ưu cục bộ và quá khớp, trong khi vector 0 đóng vai trò triệt tiêu hoàn toàn kích hoạt của nhánh nơ-ron tương ứng một cách tự nhiên.
-  \item \textbf{Xác suất dropout $p=0.2$ là điểm cân bằng tối ưu}: Thử nghiệm tăng xác suất che lên $p=0.3$ cho thấy sai số không cải thiện thêm ($\Delta\text{MAE} = +0.0059$, khoảng tin cậy $[-0.0202, +0.0209]$ chứa số 0, chứng minh $p=0.3$ không vượt trội có ý nghĩa so với $p=0.2$). Tỷ lệ $p=0.2$ là mức điều chuẩn vừa đủ để mạng học tính độc lập mà không làm méo mó phân phối dữ liệu gốc.
+  \item \textbf{Learned Mask Token gây quá khớp biểu diễn}: Bảng \ref{tab:paired-bootstrap-results} cho thấy khi mất cả ảnh và text, mô hình dùng Mask học được có sai số MAE tệ hơn mô hình điền 0 (\texttt{dropout\_zero\_p02}) là $+0.0218$ đơn vị (trung bình ba seed). Khoảng tin cậy 95\% nằm hoàn toàn bên phía dương ở seed 42 ($[+0.005, +0.038]$) và seed 44 ($[+0.028, +0.068]$), còn ở seed 43 chứa số 0 ($[-0.013, +0.002]$); Mask học được chỉ có $\Delta\text{MAE}<0$ ở 1/3 seed. Lý do là vì không gian embedding của CLIP và MiniLM là không gian tiền huấn luyện cố định rất phức tạp. Việc học một vector tham số duy nhất để đại diện cho sự thiếu vắng của hàng nghìn loại sản phẩm khác nhau dẫn đến hiện tượng tối ưu cục bộ và quá khớp, trong khi vector 0 đóng vai trò triệt tiêu hoàn toàn kích hoạt của nhánh nơ-ron tương ứng một cách tự nhiên.
+  \item \textbf{Xác suất dropout $p=0.2$ là điểm cân bằng tối ưu}: Thử nghiệm tăng xác suất che lên $p=0.3$ cho thấy sai số không cải thiện thêm ($\Delta\text{MAE} = +0.0059$ trung bình ba seed; khoảng tin cậy theo seed chứa số 0 ở seed 42 và 43, và nằm hoàn toàn trên 0 ở seed 44 với $[+0.008, +0.023]$), tức $p=0.3$ không thắng $p=0.2$ ở seed nào. Tỷ lệ $p=0.2$ là mức điều chuẩn vừa đủ để mạng học tính độc lập mà không làm méo mó phân phối dữ liệu gốc.
 \end{enumerate}
 
 \subsection{Đánh giá Độ Ổn định qua Retrospective Backtest (Fold 2019-W52)}
