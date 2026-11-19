@@ -189,6 +189,21 @@ Viết **trước khi** có kết quả của hai lần chạy dưới đây; ch
 
 Không đăng ký giả thuyết rằng ảnh và văn bản thêm lợi ích ngoài metadata; chỉ báo cáo thăm dò. Hiệu nhỏ hơn khoảng 0,005 không được diễn giải khi không đạt tiêu chí số seed.
 
+## Kết quả lần chạy A (Kaggle version 55, GPU, validation)
+
+Embedding cho 39.397 sản phẩm train còn lại: kiểm định đạt (ảnh khả dụng 39.359/39.397, văn bản 39.397/39.397). Huấn luyện 5 seed trên tập train hiện tại, MAE log1p validation:
+
+| Biến thể | full | no_meta | no_static |
+|:--|--:|--:|--:|
+| sales_only | 0,6738 | n/a | n/a |
+| sales_meta_img_txt | 0,6323 | 0,6565 | 0,6884 |
+| sales_meta_img_txt_dropout (p=0,2) | 0,6307 | 0,6475 | 0,6851 |
+| gdrop10 | 0,6312 | 0,6546 | 0,6853 |
+| gdrop20 | 0,6323 | 0,6524 | 0,6855 |
+| gdrop30 | 0,6301 | 0,6506 | 0,6812 |
+
+Cả ba q đều thỏa điều kiện dữ liệu đủ; theo quy tắc đăng ký trước, q = 0,3 được chọn (`no_static` thấp nhất). Nhận xét: Dropout theo nhóm **không** đưa `no_static` xuống bằng `sales_only` (gdrop30 − sales_only = +0,0074; các q khác +0,0115 và +0,0117), và chênh lệch giữa các biến thể dropout (≤ 0,004) nhỏ hơn độ lệch chuẩn theo seed (0,013-0,016), nên không kết luận được q = 0,3 tốt hơn có ý nghĩa. Nguồn: `results/kaggle-downloads/v55-run-a/results/cold_start_v1_gdrop_dev` (`gdrop_paired.csv`, `selected_variant.json`).
+
 ## Hạn chế
 
 - Embedding ảnh/văn bản chỉ được dùng trong GBM và Transformer ở trên; chưa có Transformer huấn luyện trên toàn bộ sản phẩm train.
