@@ -88,28 +88,30 @@ Chân trời dự báo & Hai tuần kế tiếp đa bước trực tiếp ($H=2$
 Lịch sử quan sát & 12 tuần giao dịch liên tục gần nhất ($L=12$: từ tuần $t-11$ đến tuần $t$). \\
 Dữ liệu đa phương thức & Embedding ảnh (768 chiều, trích xuất bởi CLIP ViT-B/32) và Embedding văn bản (384 chiều, trích xuất bởi all-MiniLM-L6-v2). \\
 Tập sản phẩm khảo sát & Cohort 7.974 sản phẩm có dữ liệu ảnh hợp lệ và giao dịch tích cực trong tập train. \\
-\textbf{Không thuộc phạm vi} & Nhu cầu tiềm năng chưa thỏa mãn do hết hàng (unobserved demand / stockout), bài toán sản phẩm hoàn toàn mới (cold-start thuần túy), và tác động can thiệp nhân quả từ giá bán hoặc chiến dịch khuyến mãi. \\
+\textbf{Không thuộc phạm vi} & Nhu cầu tiềm năng chưa thỏa mãn do hết hàng (unobserved demand / stockout), bài toán sản phẩm hoàn toàn chưa có lịch sử ($L=0$; Chương 6 chỉ khảo sát riêng sản phẩm mới ra mắt với lịch sử ngắn), và tác động can thiệp nhân quả từ giá bán hoặc chiến dịch khuyến mãi. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Những đóng góp chính của Khóa luận}
-Khóa luận mang lại 4 đóng góp khoa học và kỹ thuật cụ thể:
+Khóa luận mang lại 5 đóng góp khoa học và kỹ thuật cụ thể:
 \begin{enumerate}
   \item \textbf{Thiết lập quy trình benchmark phân chia thời gian chuẩn mực}: Xây dựng pipeline dữ liệu panel cân bằng gồm 104 tuần trên 7.974 sản phẩm, phân tách nghiêm ngặt 80 tuần huấn luyện, 12 tuần kiểm định và 12 tuần kiểm tra (11 rolling origins, 175.428 mẫu dự báo), đảm bảo 100\% tính minh bạch và loại bỏ triệt để rò rỉ dữ liệu tương lai.
   \item \textbf{Phát hiện và phân tích hiện tượng Sales Dominance trong bán lẻ warm-start}: Thực hiện đối sánh có kiểm soát trên 10 mô hình (4 baseline xác định và 6 mô hình học sâu Stage 4), ghi nhận bằng số liệu thực nghiệm rằng thêm đặc trưng ảnh và văn bản tĩnh chưa cải thiện MAE so với chỉ dùng chuỗi bán hàng ngắn hạn đối với các sản phẩm đang lưu hành.
   \item \textbf{Đánh giá toàn diện 5 kịch bản thiếu modality dưới giao thức Same-checkpoint}: Lượng hóa chính xác mức độ tổn thương của mô hình đa phương thức thông thường khi mất ảnh, văn bản hoặc lịch sử bán hàng, cung cấp bức tranh thực tế về rủi ro suy giảm hiệu năng trong môi trường sản xuất.
   \item \textbf{Đánh giá giải pháp Modality Dropout ($p=0.2$)}: Phân tích thăm dò bằng Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy Modality Dropout giảm 96.5\% mức tăng MAE tương đối khi thiếu cả ảnh và văn bản, với khoảng tin cậy loại trừ số 0 ở hai trong ba seed; đồng thời ghi nhận rằng Learned Mask Token không cho thấy ưu thế so với phép điền 0 trong thí nghiệm này.
+  \item \textbf{Khảo sát bổ sung cho sản phẩm mới ra mắt (cold-start)}: Xây dựng cohort theo tuần ra mắt và giao thức đăng ký trước, đo lợi ích của metadata, ảnh và văn bản cùng độ bền khi mất kênh tĩnh (Chương 6); kết quả được báo cáo kể cả khi không thuận lợi.
 \end{enumerate}
 
 \subsection{Bố cục của Khóa luận}
-Báo cáo khóa luận được tổ chức thành 6 chương với cấu trúc mạch lạc:
+Báo cáo khóa luận được tổ chức thành 7 chương với cấu trúc mạch lạc:
 \begin{itemize}
   \item \textbf{Chương 1: Giới thiệu đề tài và Định nghĩa bài toán} -- Trình bày bối cảnh thực tiễn, động lực nghiên cứu, mục tiêu, các câu hỏi nghiên cứu, định nghĩa toán học và tóm lược các đóng góp cốt lõi.
   \item \textbf{Chương 2: Tổng quan nghiên cứu và Cơ sở lý thuyết} -- Khảo cứu các công trình nghiên cứu về mô hình chuỗi thời gian bán lẻ, Transformer, các mô hình biểu diễn đa phương thức (CLIP, SBERT) và các phương pháp xử lý thiếu dữ liệu.
   \item \textbf{Chương 3: Phương pháp và Kiến trúc Đề xuất} -- Trình bày chi tiết pipeline xử lý dữ liệu, kiến trúc Multimodal Transformer đề xuất, cơ chế biểu diễn đa phương thức và chiến lược điều chuẩn Modality Dropout.
   \item \textbf{Chương 4: Thiết kế Thực nghiệm và Giao thức Đánh giá} -- Mô tả tập dữ liệu H\&M, cohort nghiên cứu, giao thức phân chia thời gian (rolling origin), các kịch bản thiếu modality có kiểm soát và phương pháp kiểm định thống kê Paired Bootstrap.
   \item \textbf{Chương 5: Kết quả Thực nghiệm và Thảo luận Chuyên sâu} -- Trình bày toàn bộ số liệu thực nghiệm Stage 3, Stage 4 và Stage 5; thảo luận sâu về hiện tượng Sales Dominance, cơ chế phòng thủ của Modality Dropout, và phân tích các trường hợp thất bại của Learned Mask.
-  \item \textbf{Chương 6: Kết luận, Giới hạn và Hướng Phát triển} -- Tổng kết các phát hiện khoa học, phân tích các giới hạn thực nghiệm khách quan và đề xuất định hướng nghiên cứu tiếp theo.
+  \item \textbf{Chương 6: Mở rộng: Dự báo Cold-start cho Sản phẩm Mới ra mắt} -- Cohort theo tuần ra mắt, mô hình có kênh metadata, Dropout theo nhóm, và đối chiếu năm giả thuyết đã đăng ký trước trên tập test đọc một lần.
+  \item \textbf{Chương 7: Kết luận, Giới hạn và Hướng Phát triển} -- Tổng kết các phát hiện khoa học, phân tích các giới hạn thực nghiệm khách quan và đề xuất định hướng nghiên cứu tiếp theo.
 \end{itemize}
 """

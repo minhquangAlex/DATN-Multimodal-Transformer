@@ -159,16 +159,17 @@ Dự báo nhu cầu bán lẻ thời trang là một bài toán vận hành chi�
 
 Khóa luận này nghiên cứu, thiết kế và đánh giá kiến trúc \textbf{Multimodal Transformer} phục vụ dự báo bán lẻ thời trang đa bước trực tiếp ($H=2$ tuần) từ chuỗi lịch sử ngắn ($L=12$ tuần), đồng thời phân tích cơ chế thích ứng khi một hoặc nhiều phương thức dữ liệu bị khuyết thiếu tại thời điểm suy luận. Nghiên cứu sử dụng tập dữ liệu giao dịch thực tế quy mô 104 tuần từ tập đoàn thời trang quốc tế H\&M trên cohort kiểm định cân bằng gồm 7.974 sản phẩm có giao dịch thường xuyên (warm-start). Nghiên cứu áp dụng quy trình phân chia thời gian nghiêm ngặt (strict temporal split 80 tuần train / 12 tuần validation / 12 tuần test) và giao thức kiểm thử rolling origin 11 mốc liên tiếp (tổng cộng 175.428 mẫu dự báo), hoàn toàn ngăn ngừa rò rỉ dữ liệu tương lai.
 
-Hệ thống thực nghiệm đối sánh trên 10 mô hình (4 baseline xác định và 6 mô hình học sâu Stage 4) mang lại ba phát hiện khoa học mang tính bản chất:
+Hệ thống thực nghiệm đối sánh trên 10 mô hình (4 baseline xác định và 6 mô hình học sâu Stage 4) mang lại ba phát hiện khoa học mang tính bản chất ở bài toán warm-start, cùng một khảo sát bổ sung cho sản phẩm mới ra mắt (cold-start):
 \begin{enumerate}
   \item \textbf{Hiện tượng Sales Dominance trong dự báo warm-start}: Mô hình chuỗi bán hàng thuần túy (Transformer Sales-only) đạt hiệu năng xuất sắc ($\text{MAE}=0.9249\pm0.0172$), trong khi mô hình kết hợp đầy đủ ảnh và văn bản ($\text{MAE}=0.9270\pm0.0142$) không mang lại lợi thế vượt trội. Đối với các sản phẩm đang lưu hành, động lực bán hàng 12 tuần gần nhất đã thâu tóm phần lớn tín hiệu dự báo ngắn hạn, lấn át thông tin tĩnh của ảnh và văn bản.
   \item \textbf{Lỗ hổng khi thiếu dữ liệu và Giải pháp Modality Dropout}: Khi không được điều chuẩn, mô hình đa phương thức bị suy giảm nghiêm trọng khi mất đồng thời ảnh và văn bản ($\text{MAE}$ tăng vọt $+6.96\%$). Việc áp dụng kỹ thuật huấn luyện \textbf{Modality Dropout} với xác suất $p=0.2$ giúp giảm \textbf{96.5\%} mức suy giảm sai số tương đối (sai số chỉ còn tăng nhẹ $+0.24\%$, $\text{MAE}=0.9288\pm0.0066$). Phân tích thăm dò bằng Paired Bootstrap ($B=400$, CI 95\% tính riêng từng seed) cho thấy khoảng tin cậy loại trừ số 0 ở hai trong ba seed trong kịch bản thiếu cả ảnh và văn bản.
   \item \textbf{Learned Mask Token không cải thiện so với phép điền 0}: Trái với kỳ vọng rằng vector thiếu học được có thể báo hiệu phương thức vắng mặt, trong thí nghiệm này Learned Mask Token cho MAE cao hơn phép điền 0 (Zero Imputation) khoảng $+1.0\%$ đến $+2.4\%$ ở các kịch bản đủ dữ liệu và thiếu ảnh hoặc văn bản (kịch bản cắt lịch sử 6 tuần: $-0.24\%$); ngoại lệ là kịch bản còn 3 tuần lịch sử, nơi Learned Mask thấp hơn rõ ($0.9886$ so với $1.0914$). Đây là kết quả thăm dò, chưa kiểm chứng nguyên nhân.
+  \item \textbf{Khảo sát bổ sung cho sản phẩm mới ra mắt (cold-start)}: Trên cohort chia theo tuần ra mắt, với tập test được đọc đúng một lần, bổ sung metadata giảm MAE log1p $0.053$ so với mô hình chỉ dùng chuỗi bán hàng (5/5 seed); khi mất metadata, mô hình huấn luyện với Dropout theo nhóm vẫn thấp hơn mô hình chỉ dùng chuỗi bán hàng $0.041$ (5/5 seed). Ảnh và văn bản không thêm lợi ích khi đã có metadata, và mô hình không thắng ổn định GBM dùng lịch sử và metadata.
 \end{enumerate}
 Khóa luận cung cấp một chuẩn đối sánh (benchmark) khoa học tin cậy, minh bạch và đóng góp các hướng dẫn thực hành quan trọng cho việc triển khai mô hình học đa phương thức bền vững trong ngành bán lẻ.
 
 \vspace{0.6cm}
-\noindent\textbf{Từ khóa:} Dự báo nhu cầu bán lẻ, Transformer chuỗi thời gian, Học đa phương thức, Thiếu modality (Missing Modalities), Modality Dropout, Zero Imputation, Phân tích thực nghiệm nghiêm ngặt.
+\noindent\textbf{Từ khóa:} Dự báo nhu cầu bán lẻ, Transformer chuỗi thời gian, Học đa phương thức, Thiếu modality (Missing Modalities), Modality Dropout, Zero Imputation, Cold-start.
 
 \clearpage
 
@@ -294,29 +295,31 @@ Chân trời dự báo & Hai tuần kế tiếp đa bước trực tiếp ($H=2$
 Lịch sử quan sát & 12 tuần giao dịch liên tục gần nhất ($L=12$: từ tuần $t-11$ đến tuần $t$). \\
 Dữ liệu đa phương thức & Embedding ảnh (768 chiều, trích xuất bởi CLIP ViT-B/32) và Embedding văn bản (384 chiều, trích xuất bởi all-MiniLM-L6-v2). \\
 Tập sản phẩm khảo sát & Cohort 7.974 sản phẩm có dữ liệu ảnh hợp lệ và giao dịch tích cực trong tập train. \\
-\textbf{Không thuộc phạm vi} & Nhu cầu tiềm năng chưa thỏa mãn do hết hàng (unobserved demand / stockout), bài toán sản phẩm hoàn toàn mới (cold-start thuần túy), và tác động can thiệp nhân quả từ giá bán hoặc chiến dịch khuyến mãi. \\
+\textbf{Không thuộc phạm vi} & Nhu cầu tiềm năng chưa thỏa mãn do hết hàng (unobserved demand / stockout), bài toán sản phẩm hoàn toàn chưa có lịch sử ($L=0$; Chương 6 chỉ khảo sát riêng sản phẩm mới ra mắt với lịch sử ngắn), và tác động can thiệp nhân quả từ giá bán hoặc chiến dịch khuyến mãi. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Những đóng góp chính của Khóa luận}
-Khóa luận mang lại 4 đóng góp khoa học và kỹ thuật cụ thể:
+Khóa luận mang lại 5 đóng góp khoa học và kỹ thuật cụ thể:
 \begin{enumerate}
   \item \textbf{Thiết lập quy trình benchmark phân chia thời gian chuẩn mực}: Xây dựng pipeline dữ liệu panel cân bằng gồm 104 tuần trên 7.974 sản phẩm, phân tách nghiêm ngặt 80 tuần huấn luyện, 12 tuần kiểm định và 12 tuần kiểm tra (11 rolling origins, 175.428 mẫu dự báo), đảm bảo 100\% tính minh bạch và loại bỏ triệt để rò rỉ dữ liệu tương lai.
   \item \textbf{Phát hiện và phân tích hiện tượng Sales Dominance trong bán lẻ warm-start}: Thực hiện đối sánh có kiểm soát trên 10 mô hình (4 baseline xác định và 6 mô hình học sâu Stage 4), ghi nhận bằng số liệu thực nghiệm rằng thêm đặc trưng ảnh và văn bản tĩnh chưa cải thiện MAE so với chỉ dùng chuỗi bán hàng ngắn hạn đối với các sản phẩm đang lưu hành.
   \item \textbf{Đánh giá toàn diện 5 kịch bản thiếu modality dưới giao thức Same-checkpoint}: Lượng hóa chính xác mức độ tổn thương của mô hình đa phương thức thông thường khi mất ảnh, văn bản hoặc lịch sử bán hàng, cung cấp bức tranh thực tế về rủi ro suy giảm hiệu năng trong môi trường sản xuất.
   \item \textbf{Đánh giá giải pháp Modality Dropout ($p=0.2$)}: Phân tích thăm dò bằng Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy Modality Dropout giảm 96.5\% mức tăng MAE tương đối khi thiếu cả ảnh và văn bản, với khoảng tin cậy loại trừ số 0 ở hai trong ba seed; đồng thời ghi nhận rằng Learned Mask Token không cho thấy ưu thế so với phép điền 0 trong thí nghiệm này.
+  \item \textbf{Khảo sát bổ sung cho sản phẩm mới ra mắt (cold-start)}: Xây dựng cohort theo tuần ra mắt và giao thức đăng ký trước, đo lợi ích của metadata, ảnh và văn bản cùng độ bền khi mất kênh tĩnh (Chương 6); kết quả được báo cáo kể cả khi không thuận lợi.
 \end{enumerate}
 
 \subsection{Bố cục của Khóa luận}
-Báo cáo khóa luận được tổ chức thành 6 chương với cấu trúc mạch lạc:
+Báo cáo khóa luận được tổ chức thành 7 chương với cấu trúc mạch lạc:
 \begin{itemize}
   \item \textbf{Chương 1: Giới thiệu đề tài và Định nghĩa bài toán} -- Trình bày bối cảnh thực tiễn, động lực nghiên cứu, mục tiêu, các câu hỏi nghiên cứu, định nghĩa toán học và tóm lược các đóng góp cốt lõi.
   \item \textbf{Chương 2: Tổng quan nghiên cứu và Cơ sở lý thuyết} -- Khảo cứu các công trình nghiên cứu về mô hình chuỗi thời gian bán lẻ, Transformer, các mô hình biểu diễn đa phương thức (CLIP, SBERT) và các phương pháp xử lý thiếu dữ liệu.
   \item \textbf{Chương 3: Phương pháp và Kiến trúc Đề xuất} -- Trình bày chi tiết pipeline xử lý dữ liệu, kiến trúc Multimodal Transformer đề xuất, cơ chế biểu diễn đa phương thức và chiến lược điều chuẩn Modality Dropout.
   \item \textbf{Chương 4: Thiết kế Thực nghiệm và Giao thức Đánh giá} -- Mô tả tập dữ liệu H\&M, cohort nghiên cứu, giao thức phân chia thời gian (rolling origin), các kịch bản thiếu modality có kiểm soát và phương pháp kiểm định thống kê Paired Bootstrap.
   \item \textbf{Chương 5: Kết quả Thực nghiệm và Thảo luận Chuyên sâu} -- Trình bày toàn bộ số liệu thực nghiệm Stage 3, Stage 4 và Stage 5; thảo luận sâu về hiện tượng Sales Dominance, cơ chế phòng thủ của Modality Dropout, và phân tích các trường hợp thất bại của Learned Mask.
-  \item \textbf{Chương 6: Kết luận, Giới hạn và Hướng Phát triển} -- Tổng kết các phát hiện khoa học, phân tích các giới hạn thực nghiệm khách quan và đề xuất định hướng nghiên cứu tiếp theo.
+  \item \textbf{Chương 6: Mở rộng: Dự báo Cold-start cho Sản phẩm Mới ra mắt} -- Cohort theo tuần ra mắt, mô hình có kênh metadata, Dropout theo nhóm, và đối chiếu năm giả thuyết đã đăng ký trước trên tập test đọc một lần.
+  \item \textbf{Chương 7: Kết luận, Giới hạn và Hướng Phát triển} -- Tổng kết các phát hiện khoa học, phân tích các giới hạn thực nghiệm khách quan và đề xuất định hướng nghiên cứu tiếp theo.
 \end{itemize}
 
 
@@ -1211,21 +1214,25 @@ Thông tin tĩnh có ích rõ rệt ở giai đoạn cold-start: thêm metadata 
 
 Có ba điều không được kết luận từ kết quả này. Thứ nhất, ảnh và văn bản \emph{không} thêm lợi ích khi đã có metadata (mô hình đủ ba kênh $-$ mô hình +metadata $\approx 0.0000$ trên validation). Thứ hai, Transformer tốt nhất không thắng ổn định GBM dùng lịch sử và metadata trên cùng các dòng test (hiệu $-0.0012$, khoảng tin cậy bootstrap $[-0.0035;\,+0.0013]$ chứa số 0, 3/5 seed). Thứ ba, ở lần chạy phát triển trên tập train nhỏ, Dropout theo nhóm chưa đưa mô hình thiếu cả ba kênh về mức của mô hình chỉ dùng chuỗi bán hàng; kết quả đạt ở lần chạy cuối dùng tập train lớn gấp khoảng 6 lần, nên chưa tách được đóng góp của lượng dữ liệu và của Dropout theo nhóm.
 
+\subsection{Liên hệ với các câu hỏi nghiên cứu}
+Về RQ2, kết quả cold-start bổ sung một điều kiện cho kết luận Sales Dominance: khi lịch sử bán hàng còn rất ngắn, thông tin tĩnh có ích, nhưng lợi ích đến từ \emph{metadata} (các trường danh mục của sản phẩm), không phải từ ảnh và văn bản; hai kênh này không thêm lợi ích khi đã có metadata. Về RQ3, Dropout theo nhóm là cơ chế duy nhất trong khóa luận cho thấy mô hình giữ được lợi thế so với mô hình chỉ dùng chuỗi bán hàng khi mất metadata (H3) hoặc mất cả ba kênh tĩnh (H4, hiệu nhỏ), với tập test đọc một lần; tuy vậy chưa tách được đóng góp của cơ chế này khỏi đóng góp của lượng dữ liệu huấn luyện lớn hơn.
+
 \subsection{Hạn chế}
 Dữ liệu vẫn là lượng bán quan sát, không có tồn kho; sản phẩm chưa từng bán không xuất hiện trong cohort. Tập test là phần dữ liệu lịch sử đã được đọc một lần, không phải holdout độc lập theo thời gian; mẫu test là mẫu phân tầng. Khoảng tin cậy bootstrap theo sản phẩm bỏ qua biến thiên do huấn luyện, nên độ không chắc chắn được đánh giá thêm qua độ lệch chuẩn giữa các seed. Các kết luận ở chương này không làm thay đổi kết luận của các Stage 4--5: các giai đoạn đó vẫn chưa chứng minh mô hình đủ ảnh và văn bản tốt hơn mô hình chỉ dùng chuỗi bán hàng trên cohort warm-start.
 
 
 \section{Kết luận, Giới hạn và Hướng Phát triển}
 \subsection{Tổng kết Kết quả và Đóng góp Cốt lõi}
-Khóa luận tốt nghiệp đã hoàn thành toàn diện việc nghiên cứu, thiết kế, triển khai và kiểm định thực nghiệm kiến trúc \textbf{Multimodal Transformer} phục vụ bài toán dự báo lượng bán quan sát bán lẻ thời trang trong điều kiện khuyết thiếu một hoặc nhiều phương thức dữ liệu thành phần. Toàn bộ các câu hỏi nghiên cứu định hướng (**RQ1, RQ2, RQ3**) đặt ra ở đầu khóa luận đều đã được trả lời trọn vẹn thông qua các bằng chứng số liệu định lượng minh bạch, có thể tái lập 100\% và được xác nhận độ tin cậy bằng kiểm định thống kê trên tập dữ liệu quy mô lớn của tập đoàn thời trang H\&M.
+Khóa luận tốt nghiệp đã hoàn thành toàn diện việc nghiên cứu, thiết kế, triển khai và kiểm định thực nghiệm kiến trúc \textbf{Multimodal Transformer} phục vụ bài toán dự báo lượng bán quan sát bán lẻ thời trang trong điều kiện khuyết thiếu một hoặc nhiều phương thức dữ liệu thành phần. Toàn bộ các câu hỏi nghiên cứu định hướng (RQ1, RQ2, RQ3) đặt ra ở đầu khóa luận đều đã được trả lời bằng số liệu thực nghiệm có thể truy vết tới các lần chạy hoàn tất, ở các mức chắc chắn khác nhau: RQ1 đúng về hướng nhưng chưa được kiểm định ý nghĩa thống kê; RQ2 cho kết quả âm trên cohort warm-start (ảnh và văn bản không cải thiện MAE); RQ3 được ủng hộ bởi phân tích thăm dò (ý nghĩa ở hai trong ba seed, trên tập test đã dùng lại), và được củng cố ở khảo sát cold-start (Chương 6), nơi tập test được đọc đúng một lần.
 
-Bốn phát hiện khoa học mang tính bản chất được đúc kết từ công trình gồm:
+Sáu phát hiện khoa học mang tính bản chất được đúc kết từ công trình gồm:
 \begin{enumerate}
   \item \textbf{Ưu thế của kiến trúc Transformer chuỗi thời gian}: Trên chuỗi giao dịch bán lẻ có độ thưa cao, cơ chế tự chú ý của Transformer giúp giảm 8.99\% sai số MAE so với phương pháp dự báo ngây thơ Last Value và giảm 20.85\% so với Moving Average 4 (cùng cohort 7.974 sản phẩm). Ngược lại, phương pháp ngây thơ theo mùa 52 tuần cho sai số rất lớn ($\text{MAE}=8.5885$); một giải thích khả dĩ là vòng đời ngắn của sản phẩm thời trang, chưa được kiểm chứng riêng.
   \item \textbf{Hiện tượng Sales Dominance trong dự báo warm-start}: Đối với các mặt hàng đang lưu hành có chuỗi giao dịch 12 tuần gần nhất, động lực bán hàng trong quá khứ gần chứa đựng tín hiệu mang tính quyết định, lấn át các thông tin tĩnh từ hình ảnh và văn bản. Mô hình chỉ dùng chuỗi bán hàng thuần túy đạt hiệu năng tương đương hoặc nhỉnh hơn mô hình kết hợp đầy đủ ảnh và text về chỉ số MAE.
   \item \textbf{Lỗ hổng sụp đổ hiệu năng khi thiếu dữ liệu}: Khi được huấn luyện thông thường, mô hình đa phương thức trở nên dựa dẫm vào các kênh tĩnh. Khi ảnh hoặc văn bản bị khuyết thiếu tại thời điểm suy luận, sai số dự báo bùng nổ tăng vọt ($+6.96\%$ MAE khi mất cả ảnh và text, và $+20.57\%$ khi bị cắt ngắn lịch sử), biến mô hình phức tạp thành kém cỏi hơn cả baseline đơn giản.
   \item \textbf{Hiệu quả của Modality Dropout khi thiếu dữ liệu}: Áp dụng cơ chế huấn luyện Modality Dropout ($p=0.2$) kết hợp suy luận điền 0 (Zero Imputation) đã giảm \textbf{96.5\%} mức tăng MAE tương đối khi mất cả ảnh và văn bản (từ $+6.96\%$ xuống $+0.24\%$). Phân tích thăm dò Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy khoảng tin cậy loại trừ số 0 ở hai trong ba seed; seed còn lại có khoảng tin cậy chứa số 0.
   \item \textbf{Learned Mask Token không cải thiện so với phép điền 0}: Trái với kỳ vọng ban đầu, vector thiếu học được cho MAE cao hơn phép điền 0 khoảng $+1.0\%$ đến $+2.4\%$ ở các kịch bản đủ dữ liệu và thiếu ảnh hoặc văn bản (cắt lịch sử 6 tuần: $-0.24\%$); ngoại lệ là kịch bản còn 3 tuần lịch sử, nơi Learned Mask thấp hơn rõ ($0.9886$ so với $1.0914$). Đây là kết quả thăm dò; nguyên nhân chưa được kiểm chứng.
+  \item \textbf{Khảo sát cold-start (Chương 6)}: Với sản phẩm mới ra mắt, thông tin tĩnh có ích rõ rệt: bổ sung metadata giảm MAE log1p $0.053$ trên tập test đọc một lần ($0.138$ ở tuần tuổi đầu tiên), nhất quán ở 5/5 seed. Khi mất metadata, mô hình huấn luyện với Dropout theo nhóm vẫn thấp hơn mô hình chỉ dùng chuỗi bán hàng $0.041$ (5/5 seed), tức ảnh và văn bản bù được một phần thông tin bị mất. Tuy nhiên ảnh và văn bản không thêm lợi ích khi đã có metadata, Transformer tốt nhất không thắng ổn định GBM dùng lịch sử và metadata (hiệu $-0.0012$, khoảng tin cậy chứa số 0), và các hiệu dưới $0.005$ ở H2, H4, H5 không được diễn giải là cải thiện.
 \end{enumerate}
 
 \subsection{Ý nghĩa Thực tiễn và Hướng dẫn Vận hành Hệ thống Bán lẻ}
@@ -1239,7 +1246,7 @@ Từ các phát hiện thực nghiệm, khóa luận đề xuất các nguyên t
   \item \textbf{Cơ chế tự động thích ứng lỗi (Automated Fail-safe Fallback)}:
     \begin{itemize}
       \item Trong hệ thống bán lẻ phân tán, khi một cụm máy chủ CDN gặp sự cố không tải được ảnh sản phẩm hoặc trường mô tả văn bản bị trống, hệ thống không cần chuyển hướng sang các mô hình dự phòng phức tạp.
-      \item Nhờ mô hình đã được huấn luyện bằng Modality Dropout ($p=0.2$), hệ thống chỉ việc tự động điền vector 0 ($\mathbf{0} \in \mathbb{R}^d$) vào kênh bị thiếu. Mô hình sẽ tự động kích hoạt chế độ phòng vệ mà không làm gián đoạn luồng phục vụ và không làm suy giảm chất lượng dự báo.
+      \item Nhờ mô hình đã được huấn luyện bằng Modality Dropout ($p=0.2$), hệ thống chỉ việc tự động điền vector 0 ($\mathbf{0} \in \mathbb{R}^d$) vào kênh bị thiếu. Mô hình sẽ tự động kích hoạt chế độ phòng vệ mà không làm gián đoạn luồng phục vụ và, trong thí nghiệm warm-start, mức tăng MAE khi mất cả ảnh và văn bản chỉ còn $+0.24\%$. Cơ chế này không bảo vệ trước việc lịch sử bán hàng bị cắt ngắn (vẫn tăng $+20.57\%$ khi chỉ còn 3 tuần).
     \end{itemize}
   \item \textbf{Giám sát độ trôi dạt dữ liệu (Data Drift Monitoring)}:
     \begin{itemize}
@@ -1260,7 +1267,7 @@ Từ các phát hiện thực nghiệm, khóa luận đề xuất các nguyên t
 \subsection{Hướng Nghiên cứu Tiếp theo}
 Dựa trên những nền tảng và giới hạn đã xác lập, các hướng phát triển triển vọng cho đề tài bao gồm:
 \begin{enumerate}
-  \item \textbf{Mở rộng sang bài toán Cold-start Forecasting thuần túy}: Khảo sát kịch bản dự báo lượng bán cho sản phẩm mới ra mắt hoàn toàn ($L=0$). Khi chuỗi lịch sử bán hàng hoàn toàn chưa xuất hiện, giả thuyết đặt ra là thông tin đa phương thức từ hình ảnh kiểu dáng và văn bản thuộc tính sẽ trở thành tín hiệu duy nhất chi phối và phát huy giá trị dự báo vượt trội.
+  \item \textbf{Mở rộng sang bài toán Cold-start Forecasting thuần túy}: Chương 6 mới khảo sát sản phẩm mới ra mắt với lịch sử ngắn (tuổi từ 1 tuần); trường hợp không có lịch sử nào ($L=0$) và holdout độc lập theo thời gian cho cold-start chưa được thực hiện. Khảo sát kịch bản dự báo lượng bán cho sản phẩm mới ra mắt hoàn toàn ($L=0$). Khi chuỗi lịch sử bán hàng hoàn toàn chưa xuất hiện, giả thuyết đặt ra là thông tin đa phương thức từ hình ảnh kiểu dáng và văn bản thuộc tính sẽ trở thành tín hiệu duy nhất chi phối và phát huy giá trị dự báo vượt trội.
   \item \textbf{Mô hình hóa kết hợp thông tin tồn kho và định giá động}: Thu thập hoặc giả lập dữ liệu về tình trạng còn/hết hàng và các đợt giảm giá khuyến mãi (discount dynamics) để chuyển đổi từ bài toán dự báo lượng bán quan sát sang bài toán ước lượng hàm nhu cầu tiêu dùng thực tế.
   \item \textbf{Kiến trúc Cross-Attention tương tác sâu}: Thiết kế cơ chế chú ý chéo (Cross-Attention) giữa từng bước thời gian trong lịch sử bán hàng và các vùng đặc trưng thị giác (visual tokens) trích xuất từ các tầng trung gian của Vision Transformer, cho phép mô hình truy vấn đặc trưng thị giác tương ứng với từng giai đoạn biến động doanh số.
   \item \textbf{Dự báo phân cấp đa tỷ lệ thời gian}: Kết hợp mô hình dự báo đa tần suất (ngày -- tuần -- tháng), giúp hệ thống vừa nắm bắt được các xung lực bán hàng đột biến trong các ngày lễ khuyến mãi, vừa duy trì cái nhìn tổng quan về xu hướng mùa vụ trung hạn.
@@ -1295,6 +1302,7 @@ Số lớp Transformer Encoder / số đầu chú ý & 2 / 4 ($d_k = 16$) & \\
 Tầng ẩn FFN ($d_{\mathrm{ff}}$) & 128 & \\
 Tỷ lệ Dropout nội bộ & 0.1 & \\
 Xác suất Modality Dropout ($p$) & 0.2 (v33), 0.3 (v35) & Áp dụng độc lập, cùng xác suất $p$, cho ảnh, văn bản và lịch sử (che 6 tuần đầu của chuỗi 12 tuần). \\
+Cấu hình cold-start (Chương 6) & $d=64$, 2 lớp, 4 đầu, $d_{\mathrm{ff}}=128$, dropout 0.1; 40 epoch, patience 6 & Adam $10^{-3}$, batch 256, clip 1.0; chọn checkpoint theo MAE log1p validation; seed 42--46; Dropout độc lập $p=0.2$, Dropout theo nhóm $q=0.3$ (chọn trên validation, lần chạy A). \\
 Random seed & 42, 43, 44 & \\
 Phần cứng & GPU NVIDIA Tesla T4 (Kaggle) & Python 3.12.13 trong các run Stage 4--5. \\
 \bottomrule
