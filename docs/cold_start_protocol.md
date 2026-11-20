@@ -112,106 +112,47 @@ Hiệu MAE log1p ghép cặp (âm: phương pháp đầu tốt hơn; CI 95% boot
 - **Văn bản bổ sung chứa chính các trường metadata** (màu, department, section, garment group) nên trùng thông tin với metadata theo cách xây dựng; điều này góp phần làm tín hiệu biên của văn bản nhỏ.
 - **Mức nhiễu:** chạy với embedding ngẫu nhiên cho `m_both − m` = −0,0065 với CI loại trừ 0. CI bootstrap theo sản phẩm chỉ phản ánh độ bất định của tập validation, không phản ánh dao động khi huấn luyện lại, nên kết luận phải dựa trên so sánh với hoán vị, không dựa riêng vào CI.
 
-### Hạn chế của phép so sánh này
+### Kết quả lần chạy B và lần đọc test duy nhất (Kaggle version 56, GPU)
 
-- Mô hình là GBM với PCA 16 chiều; chưa phải Transformer, và PCA có thể bỏ sót thông tin; kết luận chưa áp dụng cho kiến trúc Transformer nhận embedding đầy đủ.
-- Một lần huấn luyện mỗi phương pháp (GBM xác định); chênh lệch dưới khoảng 0,003 là trong dải nhiễu.
-- Chỉ validation, tuổi 1–8 tuần, mục tiêu hai tuần kế tiếp.
+Huấn luyện 6 biến thể × 5 seed (42-46) trên toàn bộ 47.398 sản phẩm train; checkpoint chọn theo validation. Test cold-start được đọc đúng một lần (`test_evaluation_marker.json`, fingerprint checkpoint `7017ab81...`). Test được đánh giá trên các sản phẩm test thuộc mẫu embedding phân tầng: 7.999/8.687 sản phẩm, 24.532 mẫu (6.328 sản phẩm có ít nhất một mẫu hợp lệ); GBM và last value được chấm trên đúng các dòng này. Nguồn: `results/kaggle-downloads/v56-run-b/results/cold_start_v1_final` và `cold_start_v1_test`.
 
-## Transformer cold-start (Kaggle version 54, GPU)
+MAE log1p, trung bình 5 seed:
 
-Protocol khóa trước khi chạy (commit `09caa64`): `src/models/cold_start_transformer.py`, `src/pipeline/train_cold_start.py`. Mỗi mẫu có token CLS, các tuần đã bán (tuần chưa quan sát bị loại khỏi attention), token ngữ cảnh (tuổi, lịch), và tùy biến thể có token metadata, ảnh, văn bản; kênh vắng mặt bị loại khỏi attention. Siêu tham số: `d_model` 64, 2 lớp, 4 đầu, `d_ff` 128, dropout 0,1, Adam 1e-3, batch 256, tối đa 40 epoch, patience 6; chọn checkpoint theo MAE `log1p` trên validation. 7 biến thể × 5 seed (42–46); Modality Dropout p = 0,2 độc lập cho từng kênh tĩnh. Huấn luyện trên 7.726 sản phẩm train (50.473 mẫu), đánh giá trên validation (25.876 mẫu); test không đọc; thời gian huấn luyện 1.100 giây trên GPU.
+| Biến thể | Validation full | Validation no_meta | Validation no_static | Test full | Test no_meta | Test no_static |
+|:--|--:|--:|--:|--:|--:|--:|
+| last_value | | | | 0,6304 | | |
+| gbm_hm (lịch sử + metadata) | | | | 0,5621 | | |
+| sales_only | 0,6761 | | | 0,6170 | | |
+| sales_meta | 0,6192 | 0,6965 | 0,6965 | 0,5639 | 0,6522 | 0,6522 |
+| sales_meta_dropout | 0,6198 | 0,6757 | 0,6757 | 0,5669 | 0,6166 | 0,6166 |
+| sales_img_txt_dropout | 0,6256 | | 0,6744 | 0,5726 | | 0,6168 |
+| sales_meta_img_txt | 0,6192 | 0,6652 | 0,6799 | 0,5641 | 0,6114 | 0,6371 |
+| sales_meta_img_txt_gdrop30 (FINAL) | 0,6150 | 0,6329 | 0,6675 | 0,5609 | 0,5756 | 0,6083 |
 
-MAE log1p (trung bình ± SD qua 5 seed; GBM bước trước: last value 0,679, lịch sử 0,674, lịch sử + metadata 0,628):
+Hiệu ghép cặp (A − B trên MAE log1p, âm là A tốt hơn; mean, số seed A tốt hơn, SD theo seed):
 
-| Biến thể | Đủ dữ liệu | Vắng metadata | Vắng ảnh + văn bản | Vắng tất cả (metadata, ảnh, văn bản) |
-|:--|--:|--:|--:|--:|
-| `sales_only` | 0,6738 ± 0,0080 | – | – | – |
-| `sales_meta` | **0,6283** ± 0,0050 | 0,7106 | – | 0,7106 |
-| `sales_meta_dropout` | 0,6307 ± 0,0047 | 0,6772 | – | 0,6772 |
-| `sales_img_txt` | 0,6428 ± 0,0039 | – | 0,6952 | 0,6952 |
-| `sales_img_txt_dropout` | 0,6409 ± 0,0023 | – | 0,6819 | 0,6819 |
-| `sales_meta_img_txt` | 0,6323 ± 0,0047 | 0,6565 | 0,6451 | 0,6884 |
-| `sales_meta_img_txt_dropout` | 0,6307 ± 0,0046 | 0,6475 | 0,6409 | 0,6851 |
+| Giả thuyết | Validation | Test | Kết luận |
+|:--|:--|:--|:--|
+| H1 `sales_meta` − `sales_only` (tất cả tuổi) | −0,0569, 5/5, 0,0032 | −0,0531, 5/5, 0,0040 | Đạt |
+| H1 tuổi 1 | −0,1607, 5/5, 0,0054 | −0,1380, 5/5, 0,0068 | Đạt |
+| H2 FINAL − `sales_meta` (≤ +0,003) | −0,0042, 4/5, 0,0135 | −0,0029, 3/5, 0,0081 | Đạt theo ngưỡng; không diễn giải là cải thiện (hiệu < 0,005, 3/5 seed trên test) |
+| H3 FINAL (no_meta) − `sales_only` | −0,0432, 5/5, 0,0179 | −0,0414, 5/5, 0,0085 | Đạt |
+| H3 FINAL (no_meta) − `sales_meta_dropout` (no_meta) | −0,0428, 5/5, 0,0166 | −0,0410, 5/5, 0,0062 | Đạt |
+| H4 FINAL (no_static) − `sales_only` (≤ +0,005) | −0,0086, 4/5, 0,0106 | −0,0087, 5/5, 0,0068 | Đạt; chênh lệch nhỏ |
+| H5 FINAL − `sales_meta_img_txt` (≤ +0,003) | −0,0042, 3/5, 0,0122 | −0,0032, 4/5, 0,0074 | Đạt theo ngưỡng; không diễn giải là cải thiện |
 
-Theo tuổi sản phẩm (đủ dữ liệu), tuổi 1 tuần: sales-only 0,933; `sales_meta` 0,800; `sales_img_txt` 0,827; `sales_meta_img_txt` 0,797 (tuổi ≥ 4 các biến thể gần nhau).
-
-Hiệu MAE log1p ghép cặp A − B (âm: A tốt hơn), trung bình các seed, CI 95% bootstrap theo sản phẩm; "seed" là số seed A tốt hơn B (SD là độ lệch chuẩn của hiệu giữa các seed):
-
-| A − B | Kịch bản | Hiệu | CI 95% | Seed A tốt hơn | SD giữa seed |
-|:--|:--|--:|:--|--:|--:|
-| `sales_meta` − `sales_only` | đủ | −0,0456 (tuổi 1: −0,133) | [−0,0485; −0,0427] | 5/5 | 0,012 |
-| `sales_img_txt` − `sales_only` | đủ | −0,0310 (tuổi 1: −0,106) | [−0,0336; −0,0284] | 5/5 | 0,008 |
-| `sales_meta_img_txt` − `sales_meta` | đủ | +0,0041 (tuổi 1: −0,003) | [0,0026; 0,0055] | 2/5 | 0,007 |
-| `sales_meta_img_txt_dropout` − `sales_meta_img_txt` | đủ | −0,0016 | [−0,0027; −0,0006] | 3/5 | 0,006 |
-| `sales_meta_img_txt_dropout` − `sales_only` | vắng tất cả | +0,0112 | [0,0105; 0,0120] | 0/5 | 0,009 |
-| `sales_meta_dropout` − `sales_only` | vắng tất cả | +0,0034 | [0,0027; 0,0041] | 2/5 | 0,015 |
-
-So sánh sau hậu nghiệm (chọn sau khi xem kết quả chính; lưu `transformer_paired_differences_posthoc.csv`), khi **chỉ vắng metadata**:
-
-| A − B | Hiệu | CI 95% | Seed A tốt hơn |
-|:--|--:|:--|--:|
-| `sales_meta_img_txt_dropout` − `sales_meta_dropout` | −0,0297 (tuổi 1: −0,094) | [−0,0318; −0,0274] | 5/5 |
-| `sales_meta_img_txt_dropout` − `sales_only` | −0,0263 (tuổi 1: −0,095) | [−0,0287; −0,0241] | 5/5 |
+So với baseline trên test (cùng dòng): FINAL − `gbm_hm` = −0,0012 (CI bootstrap [−0,0035; +0,0013], 3/5 seed); FINAL − `last_value` = −0,0695 (5/5). Tức Transformer cold-start **không thắng ổn định** GBM lịch sử + metadata. `sales_img_txt_dropout` − `sales_only` = −0,0444 (5/5) khi đủ dữ liệu: ảnh và văn bản không có metadata vẫn có ích ở cold-start.
 
 ### Nhận xét
 
-1. **Thông tin tĩnh có ích rõ ở những tuần đầu.** Thêm metadata giảm MAE log1p 6,8% (tuổi 1 tuần: 14,3%), nhất quán 5/5 seed, cùng mức với GBM. Khi không có metadata, ảnh và văn bản một mình đạt khoảng 68% lợi ích đó (0,6428 so với 0,6738 và 0,6283).
-2. **Ảnh và văn bản không thêm lợi ích ngoài metadata.** `sales_meta_img_txt` không tốt hơn `sales_meta` (+0,004, chỉ 2/5 seed tốt hơn), khớp kết luận của GBM. Hiệu 0,001–0,005 nằm trong SD giữa seed (0,006–0,008) nên không diễn giải thành ưu thế; khoảng tin cậy bootstrap theo sản phẩm không tính biến thiên khi huấn luyện lại.
-3. **Giá trị của đa phương thức nằm ở độ bền.** Khi mất metadata, mô hình có ảnh và văn bản (huấn luyện với Dropout) vẫn tốt hơn sales-only 0,026 (5/5 seed) và tốt hơn mô hình chỉ có metadata 0,030 (5/5 seed), còn mô hình chỉ có metadata tụt về mức sales-only trở xuống (0,677; không Dropout là 0,711, xấu hơn sales-only 0,037). Đây là bằng chứng trực tiếp cho "kênh còn lại bù cho kênh vắng mặt".
-4. **Modality Dropout giữ chất lượng khi đủ dữ liệu và giảm thiệt hại khi vắng một phần:** hiệu so với không Dropout là −0,0016 (không có chi phí); khi vắng metadata 0,6565 → 0,6475, khi vắng ảnh và văn bản 0,6451 → 0,6409.
-5. **Chưa bền khi vắng đồng thời cả ba kênh.** Với p = 0,2 độc lập, cả ba cùng vắng chỉ xuất hiện khoảng 0,8% số mẫu huấn luyện; kết quả là mô hình đầy đủ vẫn kém sales-only 0,011 (0/5 seed) trong kịch bản này. Mô hình chỉ có metadata và Dropout gần bằng sales-only (+0,003) vì kênh duy nhất vắng 20% thời gian. Cần Dropout theo nhóm (vắng đồng thời nhiều kênh) nếu muốn bền với mất toàn bộ thông tin tĩnh.
-
-### Hạn chế
-
-- Chỉ validation, dùng cho cả chọn checkpoint và báo cáo; các so sánh giữa biến thể dùng cùng quy trình nên công bằng, nhưng số tuyệt đối có thể lạc quan. Tập test cold-start vẫn chưa đọc.
-- Huấn luyện trên mẫu train 7.726 sản phẩm (không phải toàn bộ 47.398 sản phẩm ra mắt trong train vì chỉ mẫu này có embedding); cỡ nhỏ có thể làm kênh embedding khó học.
-- Một cấu hình siêu tham số, không tinh chỉnh; 5 seed. Hiệu nhỏ hơn khoảng 0,005 không diễn giải được.
-- Các so sánh sau hậu nghiệm là thăm dò.
-
-## Protocol đăng ký trước: Dropout theo nhóm, tập huấn luyện mở rộng, đọc test một lần
-
-Viết **trước khi** có kết quả của hai lần chạy dưới đây; chỉ chỉnh sau khi báo rõ.
-
-**Lần chạy A (phát triển, chỉ validation, tập huấn luyện hiện tại 7.726 sản phẩm, 5 seed).** Biến thể mới `sales_meta_img_txt_gdrop{10,20,30}`: Dropout độc lập p = 0,2 cho từng kênh tĩnh cộng việc loại **đồng thời cả ba kênh tĩnh** với xác suất q = 0,1; 0,2; 0,3. So với `sales_only`, `sales_meta_img_txt`, `sales_meta_img_txt_dropout` chạy cùng phiên. **Quy tắc chọn q:** trong các q có MAE log1p (đủ dữ liệu, trung bình 5 seed) không quá `sales_meta_img_txt` + 0,003, chọn q có MAE log1p kịch bản `no_static` thấp nhất; nếu không q nào thỏa thì chọn q = 0,1. Cùng lần chạy trích embedding cho 39.397 sản phẩm train còn lại (ngoài mẫu phân tầng) để mở rộng tập huấn luyện.
-
-**Lần chạy B (cuối).** Huấn luyện trên toàn bộ sản phẩm train (tập mở rộng, siêu tham số không đổi), 5 seed, 6 biến thể: `sales_only`, `sales_meta`, `sales_meta_dropout`, `sales_img_txt_dropout`, `sales_meta_img_txt`, và biến thể gdrop đã chọn (FINAL). Chọn checkpoint theo MAE log1p trên validation. Sau khi huấn luyện, **tập test cold-start được đọc đúng một lần** (`evaluate_cold_start_test.py`, có tệp đánh dấu chặn đọc lặp) với đúng các so sánh đã đăng ký trong `PREREGISTERED`; GBM lịch sử + metadata và last value được tính trên cùng các dòng. Kết quả test được báo cáo bất kể thế nào.
-
-**Giả thuyết và tiêu chí (áp dụng cho validation lần chạy B và cho test):**
-
-| | Giả thuyết | Tiêu chí |
-|:--|:--|:--|
-| H1 | Metadata có ích | `sales_meta` − `sales_only` < 0 (đủ dữ liệu), ≥ 4/5 seed, cả tất cả tuổi và tuổi 1 |
-| H2 | FINAL không kém `sales_meta` khi đủ dữ liệu | FINAL − `sales_meta` ≤ +0,003 |
-| H3 | Khi vắng metadata, ảnh và văn bản bù | FINAL tốt hơn `sales_only` và `sales_meta_dropout` ở kịch bản `no_meta`, ≥ 4/5 seed |
-| H4 | Khi vắng cả ba kênh tĩnh, FINAL không kém `sales_only` | FINAL − `sales_only` ≤ +0,005 ở kịch bản `no_static` |
-| H5 | Dropout theo nhóm không có chi phí | FINAL − `sales_meta_img_txt` ≤ +0,003 (đủ dữ liệu) |
-
-Không đăng ký giả thuyết rằng ảnh và văn bản thêm lợi ích ngoài metadata; chỉ báo cáo thăm dò. Hiệu nhỏ hơn khoảng 0,005 không được diễn giải khi không đạt tiêu chí số seed.
-
-## Kết quả lần chạy A (Kaggle version 55, GPU, validation)
-
-Embedding cho 39.397 sản phẩm train còn lại: kiểm định đạt (ảnh khả dụng 39.359/39.397, văn bản 39.397/39.397). Huấn luyện 5 seed trên tập train hiện tại, MAE log1p validation:
-
-| Biến thể | full | no_meta | no_static |
-|:--|--:|--:|--:|
-| sales_only | 0,6738 | n/a | n/a |
-| sales_meta_img_txt | 0,6323 | 0,6565 | 0,6884 |
-| sales_meta_img_txt_dropout (p=0,2) | 0,6307 | 0,6475 | 0,6851 |
-| gdrop10 | 0,6312 | 0,6546 | 0,6853 |
-| gdrop20 | 0,6323 | 0,6524 | 0,6855 |
-| gdrop30 | 0,6301 | 0,6506 | 0,6812 |
-
-Cả ba q đều thỏa điều kiện dữ liệu đủ; theo quy tắc đăng ký trước, q = 0,3 được chọn (`no_static` thấp nhất). Nhận xét: Dropout theo nhóm **không** đưa `no_static` xuống bằng `sales_only` (gdrop30 − sales_only = +0,0074; các q khác +0,0115 và +0,0117), và chênh lệch giữa các biến thể dropout (≤ 0,004) nhỏ hơn độ lệch chuẩn theo seed (0,013-0,016), nên không kết luận được q = 0,3 tốt hơn có ý nghĩa. Nguồn: `results/kaggle-downloads/v55-run-a/results/cold_start_v1_gdrop_dev` (`gdrop_paired.csv`, `selected_variant.json`).
+- **Đạt cả năm tiêu chí đã đăng ký trên cả validation và test**, nhưng H2, H4, H5 đạt vì ngưỡng cho phép sai khác nhỏ, không vì có cải thiện có ý nghĩa. Lợi ích chính và ổn định là của metadata (H1, nhất là ở tuổi 1) và của bù kênh khi vắng metadata (H3).
+- Kết luận của lần chạy A (`no_static` kém `sales_only` với tập train nhỏ) **đã đổi** khi tập huấn luyện mở rộng 6 lần: FINAL tốt hơn `sales_only` 0,009 ở `no_static`. Chưa tách được nguyên nhân giữa tập lớn hơn và Dropout theo nhóm, vì `sales_meta_img_txt` không dùng Dropout theo nhóm kém hơn ở `no_static` (0,6799 trên validation) nhưng không có đối chứng gdrop trên tập nhỏ khác ngoài lần A.
+- Không có bằng chứng rằng ảnh và văn bản cải thiện khi đã có metadata (`sales_meta_img_txt` − `sales_meta` = 0,0000 trên validation), và Transformer không vượt GBM. Dữ liệu vẫn là lượng bán quan sát, không có tồn kho; các kết luận này chỉ áp dụng cho cohort cold-start theo tuần ra mắt.
+- Đây là tập test lịch sử đọc một lần, không phải holdout ngoài thời gian; mẫu test là mẫu phân tầng 7.999/8.687 sản phẩm.
 
 ## Hạn chế
 
-- Embedding ảnh/văn bản chỉ được dùng trong GBM và Transformer ở trên; chưa có Transformer huấn luyện trên toàn bộ sản phẩm train.
 - Cohort theo "lần bán đầu tiên" nên có thiên lệch quan sát: sản phẩm chưa bán lần nào không xuất hiện.
-- Chỉ validation đã được xem. Test cold-start chưa đọc, vì vậy có thể dùng làm gần-holdout sau khi khóa cấu hình.
-
-## Bước tiếp theo
-
-1. Trích embedding CLIP/MiniLM cho `in_embedding_sample` (khoảng 22.800 sản phẩm), sau khi kiểm tra độ phủ ảnh cho sản phẩm mới.
-2. Thêm baseline k-NN trên embedding và GBM metadata + embedding; kiểm tra hoán vị embedding.
-3. Huấn luyện Transformer sales-only, fusion và Dropout trên cohort này với ≥ 5 seed; chỉ đọc test sau khi khóa cấu hình.
+- Test chỉ gồm sản phẩm thuộc mẫu embedding phân tầng và đã được đọc một lần; mọi điều chỉnh sau đó không còn là kiểm định độc lập.
+- Bootstrap theo sản phẩm bỏ qua biến thiên huấn luyện; đánh giá theo SD giữa các seed.
+- Một cấu hình, một lần chạy cho từng cỡ tập train; nguyên nhân giữa dữ liệu nhiều hơn và Dropout theo nhóm chưa tách.
