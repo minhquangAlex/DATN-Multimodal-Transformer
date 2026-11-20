@@ -38,9 +38,10 @@ Bảng \ref{tab:coldstart-hypotheses} đối chiếu năm giả thuyết đã đ
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.3}
 \caption{Giả thuyết đăng ký trước và kết quả (hiệu A $-$ B, số seed A tốt hơn). FINAL là biến thể Dropout theo nhóm $q=0.3$.}
 \label{tab:coldstart-hypotheses}
-\begin{tabular}{p{4.6cm}p{2.5cm}p{2.5cm}p{2.2cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.8cm}p{2.6cm}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}}
 \toprule
 \textbf{Giả thuyết (so sánh)} & \textbf{Validation} & \textbf{Test} & \textbf{Kết luận} \\
 \midrule

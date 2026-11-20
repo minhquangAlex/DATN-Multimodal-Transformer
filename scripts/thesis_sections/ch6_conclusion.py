@@ -44,7 +44,7 @@ Từ các phát hiện thực nghiệm, khóa luận đề xuất các nguyên t
 \end{itemize}
 
 \subsection{Hướng Nghiên cứu Tiếp theo}
-Dựa trên những nền tảng và giới hạn đã xác lập, các hướng phát triển triển vọng cho đề tài bao gồm:
+Dựa trên những nền tảng và giới hạn đã xác lập, các hướng phát triển đầy triển vọng cho đề tài bao gồm:
 \begin{enumerate}
   \item \textbf{Mở rộng sang bài toán Cold-start Forecasting thuần túy}: Chương 6 mới khảo sát sản phẩm mới ra mắt với lịch sử ngắn (tuổi từ 1 tuần); trường hợp không có lịch sử nào ($L=0$) và holdout độc lập theo thời gian cho cold-start chưa được thực hiện. Khảo sát kịch bản dự báo lượng bán cho sản phẩm mới ra mắt hoàn toàn ($L=0$). Khi chuỗi lịch sử bán hàng hoàn toàn chưa xuất hiện, giả thuyết đặt ra là thông tin đa phương thức từ hình ảnh kiểu dáng và văn bản thuộc tính sẽ trở thành tín hiệu duy nhất chi phối và phát huy giá trị dự báo vượt trội.
   \item \textbf{Mô hình hóa kết hợp thông tin tồn kho và định giá động}: Thu thập hoặc giả lập dữ liệu về tình trạng còn/hết hàng và các đợt giảm giá khuyến mãi (discount dynamics) để chuyển đổi từ bài toán dự báo lượng bán quan sát sang bài toán ước lượng hàm nhu cầu tiêu dùng thực tế.
@@ -62,7 +62,7 @@ Bảng \ref{tab:hyperparams} tổng hợp các siêu tham số áp dụng cho c�
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Cấu hình siêu tham số huấn luyện của các mô hình học sâu Stage 4--5.}
+\caption{Cấu hình siêu tham số huấn luyện của các mô hình học sâu Stage 4--5; dòng \emph{Cấu hình cold-start} áp dụng riêng cho Chương 6.}
 \label{tab:hyperparams}
 \begin{tabularx}{\textwidth}{p{0.32\textwidth}p{0.30\textwidth}X}
 \toprule
@@ -82,7 +82,7 @@ Tầng ẩn FFN ($d_{\mathrm{ff}}$) & 128 & \\
 Tỷ lệ Dropout nội bộ & 0.1 & \\
 Xác suất Modality Dropout ($p$) & 0.2 (v33), 0.3 (v35) & Áp dụng độc lập, cùng xác suất $p$, cho ảnh, văn bản và lịch sử (che 6 tuần đầu của chuỗi 12 tuần). \\
 Cấu hình cold-start (Chương 6) & $d=64$, 2 lớp, 4 đầu, $d_{\mathrm{ff}}=128$, dropout 0.1; 40 epoch, patience 6 & Adam $10^{-3}$, batch 256, clip 1.0; chọn checkpoint theo MAE log1p validation; seed 42--46; Dropout độc lập $p=0.2$, Dropout theo nhóm $q=0.3$ (chọn trên validation, lần chạy A). \\
-Random seed & 42, 43, 44 & \\
+Random seed (Stage 4--5) & 42, 43, 44 & \\
 Phần cứng & GPU NVIDIA Tesla T4 (Kaggle) & Python 3.12.13 trong các run Stage 4--5. \\
 \bottomrule
 \end{tabularx}
@@ -206,6 +206,7 @@ cd reports/final && latexmk -xelatex -interaction=nonstopmode main.tex
 \end{enumerate}
 
 \clearpage
+\renewcommand{\refname}{Tài liệu tham khảo}
 \begin{thebibliography}{99}
 \bibitem{lim2021temporal}
 Bryan Lim, Sercan {\"O}. Ar{\i}k, Nicolas Loeff, and Tomas Pfister.
@@ -225,32 +226,27 @@ Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan~N
 \bibitem{ma2022are}
 Mengmeng Ma, Jian Ren, Long Zhao, Davide Testuggine, and Xi~Peng.
 \newblock Are multimodal transformers robust to missing modality?
-\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 18177--18186, 2022.
+\newblock In {\em Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 18156--18165, 2022.
 
 \bibitem{neverova2015modality}
 Natalia Neverova, Christian Wolf, Graham~W. Taylor, and Florian Nebout.
-\newblock Modality-dropout for multimodal gesture recognition.
-\newblock {\em IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)}, 38(8):1690--1705, 2015.
+\newblock {ModDrop}: Adaptive multi-modal gesture recognition.
+\newblock {\em IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)}, 38(8):1692--1706, 2016.
 
 \bibitem{skenderi2021gtm}
 Geri Skenderi, Christian Joppi, Matteo Denitto, and Marco Cristani.
-\newblock GTM-transformer: Predicting fashion product sales with multimodal deep learning.
-\newblock In {\em Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV) Workshops}, pages 2822--2831, 2021.
+\newblock Well googled is half done: Multimodal forecasting of new fashion product sales with image-based {Google} trends.
+\newblock {\em Journal of Forecasting}, 43(6):1982--1997, 2024.
 
 \bibitem{reimers2019sentence}
 Nils Reimers and Iryna Gurevych.
 \newblock Sentence-BERT: Sentence embeddings using Siamese BERT-networks.
-\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 3982--3992, 2019.
+\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 3980--3990, 2019.
 
 \bibitem{devlin2019bert}
 Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova.
 \newblock BERT: Pre-training of deep bidirectional transformers for language understanding.
 \newblock In {\em Proceedings of NAACL-HLT}, pages 4171--4186, 2019.
-
-\bibitem{he2016deep}
-Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
-\newblock Deep residual learning for image recognition.
-\newblock In {\em Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 770--778, 2016.
 
 \bibitem{oreshkin2020nbeats}
 Boris~N. Oreshkin, Dmitri Carpov, Nicolas Chapados, and Yoshua Bengio.

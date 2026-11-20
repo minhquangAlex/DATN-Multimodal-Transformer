@@ -41,6 +41,8 @@ TFT sở hữu hai thành phần kiến trúc cốt lõi:
 \end{itemize}
 Mặc dù TFT rất mạnh mẽ, việc huấn luyện một mô hình TFT hoàn chỉnh với hàng triệu tham số đòi hỏi chi phí tính toán rất lớn và dễ bị quá khớp trên các bộ dữ liệu bán lẻ có độ thưa giao dịch cao. Kiến trúc Transformer đề xuất trong khóa luận này kế thừa tư tưởng tách biệt nhánh thời gian và nhánh tĩnh của TFT, nhưng tinh gọn hóa thành một cấu trúc kết nối trực tiếp, giúp mô hình tập trung tối ưu hóa trên phần cứng phổ thông và thuận tiện kiểm định cơ chế thiếu modality.
 
+Gần với bài toán sản phẩm mới ra mắt nhất, Skenderi et al. \cite{skenderi2021gtm} đề xuất GTM-Transformer, kết hợp ảnh sản phẩm, văn bản và chuỗi tín hiệu Google Trends để dự báo lượng bán thời trang cho sản phẩm mới. Khóa luận này không có tín hiệu bên ngoài như Google Trends, nên chương cold-start chỉ so sánh với các baseline xây dựng trên chính dữ liệu H\&M.
+
 \subsection{Các mô hình biểu diễn đa phương thức (Multimodal Foundation Models)}
 \subsubsection{Mô hình thị giác CLIP (Contrastive Language-Image Pretraining)}
 Để khai thác triệt để hình ảnh sản phẩm thời trang, đề tài sử dụng mô hình nền tảng CLIP ViT-B/32 \cite{radford2021learning} do OpenAI phát triển. Khác với các mạng nơ-ron tích chập (CNN) truyền thống chỉ được huấn luyện phân loại trên tập nhãn đóng hẹp (như ImageNet), CLIP được huấn luyện theo phương pháp học đối sánh tự giám sát (self-supervised contrastive learning) trên 400 triệu cặp ảnh-văn bản từ Internet.
@@ -53,7 +55,7 @@ Hàm mất mát của CLIP dựa trên chuẩn InfoNCE đối xứng. Trong mộ
 trong đó $\mathbf{v}_k$ và $\mathbf{t}_k$ lần lượt là vector đặc trưng chuẩn hóa $L_2$ của ảnh và văn bản, và $\tau$ là tham số nhiệt độ (temperature parameter). Nhờ không gian đối sánh liên kết này, vector đặc trưng thị giác 768 chiều của CLIP mã hóa chính xác các khái niệm trừu tượng như kiểu dáng áo, chất liệu vải, màu sắc và phong cách thời trang, cung cấp một nguồn tín hiệu tĩnh giàu giá trị cho mô hình dự báo.
 
 \subsubsection{Mô hình ngôn ngữ Sentence-BERT (all-MiniLM-L6-v2)}
-Đối với thông tin văn bản (tên sản phẩm, phân loại danh mục, mô tả chi tiết), khóa luận sử dụng mô hình Sentence-BERT biến thể \texttt{all-MiniLM-L6-v2} \cite{reimers2019sentence}. Đây là một mô hình ngôn ngữ dựa trên Transformer thu nhỏ gồm 6 lớp, được chắt lọc tri thức (knowledge distillation) từ các mô hình ngôn ngữ lớn trên hơn 1 tỷ cặp câu đối sánh.
+Đối với thông tin văn bản (tên sản phẩm, phân loại danh mục, mô tả chi tiết), khóa luận sử dụng mô hình Sentence-BERT biến thể \texttt{all-MiniLM-L6-v2} \cite{reimers2019sentence}. Đây là một mô hình ngôn ngữ dựa trên Transformer thu nhỏ gồm 6 lớp (kế thừa kiến trúc BERT \cite{devlin2019bert}), được chắt lọc tri thức (knowledge distillation) từ các mô hình ngôn ngữ lớn trên hơn 1 tỷ cặp câu đối sánh.
 
 MiniLM ánh xạ trực tiếp một chuỗi văn bản có độ dài tùy ý thành một vector cố định 384 chiều thông qua cơ chế gom trung bình (mean pooling) trên các token đầu ra. Không gian biểu diễn của MiniLM được huấn luyện chuyên biệt để bảo toàn khoảng cách ngữ nghĩa theo độ tương đồng cosine: các sản phẩm cùng nhóm công năng hoặc cùng phân khúc phong cách sẽ nằm gần nhau trong không gian vector.
 
