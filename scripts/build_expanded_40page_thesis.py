@@ -15,6 +15,7 @@ from thesis_sections.ch2_literature import CH2_LITERATURE
 from thesis_sections.ch3_methodology import CH3_METHODOLOGY
 from thesis_sections.ch4_experiments import CH4_EXPERIMENTS
 from thesis_sections.ch5_results import CH5_RESULTS
+from thesis_sections.ch5b_coldstart import CH5B_COLDSTART
 from thesis_sections.ch6_conclusion import CH6_CONCLUSION, CH7_BACKMATTER
 
 def main():
@@ -28,6 +29,7 @@ def main():
         CH3_METHODOLOGY,
         CH4_EXPERIMENTS,
         CH5_RESULTS,
+        CH5B_COLDSTART,
         CH6_CONCLUSION,
         CH7_BACKMATTER
     ]
