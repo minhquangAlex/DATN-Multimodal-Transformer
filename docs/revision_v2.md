@@ -1,5 +1,7 @@
 # Biên bản sửa và kiểm chứng v2 — 16/09/2026
 
+> Tài liệu này là nhật ký cho đợt sửa pipeline v2 ngày 16/09/2026. Các mục “chưa hoàn thành” phía dưới mô tả trạng thái tại thời điểm đó, không phải trạng thái project hiện nay. Trạng thái Giai đoạn 1–5 được cập nhật tại [tổng quan workflow](research_workflow.md) và tài liệu kết quả từng giai đoạn.
+
 ## Kết quả đã hoàn thành
 
 | Vấn đề trước đây | Sửa trong v2 | File chính |
@@ -31,7 +33,7 @@
 
 Với L=12 và H=2: 536.000 mẫu train, 88.000 validation, 88.000 test. Metadata có cutoff, thống kê và SHA-256. Bảng tuần toàn bộ sản phẩm được giữ để chạy lại sampling mà không cần tổng hợp CSV thô lần nữa.
 
-Ba baseline deterministic đã chạy trên toàn bộ test thật. Bảng và dự đoán nằm tại `results/v2/20260916T150005Z_ea67e16e/`; kết quả được ghi trong tài liệu Stage 3. Mỗi run lưu hash source tại thời điểm chạy, vì vậy có thể truy vết ngay cả khi tài liệu hoặc chức năng kiểm định được cải thiện sau run đó.
+Ba baseline deterministic đã chạy trên toàn bộ test thật. Bảng và dự đoán nằm tại `results/v2/stage3_deterministic_baselines/` (run ID: `20260916T150005Z_ea67e16e`); kết quả được ghi trong tài liệu Stage 3. Mỗi run lưu hash source tại thời điểm chạy, vì vậy có thể truy vết ngay cả khi tài liệu hoặc chức năng kiểm định được cải thiện sau run đó.
 
 ## Kiểm chứng mã nguồn
 

@@ -1,6 +1,7 @@
 """Train in raw/log1p space; select checkpoints using validation MAE in sales units."""
 from pathlib import Path
 import math
+import time
 import numpy as np
 import pandas as pd
 import torch
@@ -11,12 +12,16 @@ from src.config import write_json
 
 class BaseTrainer:
     def __init__(self, model, optimizer=None, criterion=None, device=None, checkpoint_dir='checkpoints/v2',
-                 model_name='model', modality_config=None, target_transform='log1p', grad_clip=1.0):
+                 model_name='model', modality_config=None, target_transform='log1p', grad_clip=1.0,
+                 train_dropout=None):
         self.device = device or ('cuda' if torch.cuda.is_available() else 'cpu')
         self.model = model.to(self.device)
         self.optimizer = optimizer or torch.optim.Adam(self.model.parameters(), lr=1e-3)
         self.criterion = criterion or nn.MSELoss()
         self.modality_config = {'image': True, 'text': True, **(modality_config or {})}
+        self.train_dropout = train_dropout or {}
+        if any(not 0 <= float(p) < 1 for p in self.train_dropout.values()):
+            raise ValueError('Dropout probabilities must be in [0, 1)')
         if target_transform not in {'none', 'log1p'}:
             raise ValueError('target_transform must be none or log1p')
         self.target_transform, self.grad_clip = target_transform, grad_clip
@@ -27,7 +32,7 @@ class BaseTrainer:
         self.best_val_loss = float('inf')
         self.history = []
 
-    def _prepare_batch(self, batch, modality_config=None):
+    def _prepare_batch(self, batch, modality_config=None, training=False):
         config = {**self.modality_config, **(modality_config or {})}
         history = batch['history'].to(self.device).clone()
         target = batch['target'].to(self.device)
@@ -39,6 +44,17 @@ class BaseTrainer:
         if keep < history.shape[1]:
             history[:, :-keep] = 0
             history_mask[:, :-keep] = False
+        supplied_history_mask = batch.get('history_mask')
+        if supplied_history_mask is not None:
+            supplied_history_mask = supplied_history_mask.to(self.device).bool()
+            if supplied_history_mask.shape != history_mask.shape:
+                raise ValueError('history_mask must match history shape')
+            history_mask &= supplied_history_mask
+            history[~history_mask] = 0
+        if training and self.train_dropout.get('history', 0):
+            missing_history = torch.rand(batch_size, device=self.device) < self.train_dropout['history']
+            history[missing_history, :history.shape[1]//2] = 0
+            history_mask[missing_history, :history.shape[1]//2] = False
         image = batch.get('image_emb', torch.zeros(batch_size, getattr(self.model, 'image_dim', 768))).to(self.device).clone()
         text = batch.get('text_emb', torch.zeros(batch_size, getattr(self.model, 'text_dim', 384))).to(self.device).clone()
         masks = {}
@@ -46,6 +62,8 @@ class BaseTrainer:
             available = batch.get(f'{name}_available', torch.ones(batch_size, dtype=torch.bool)).to(self.device).bool().clone()
             if not config.get(name, True):
                 available[:] = False
+            if training and self.train_dropout.get(name, 0):
+                available &= torch.rand(batch_size, device=self.device) >= self.train_dropout[name]
             vectors[~available] = 0
             masks[f'{name}_available'] = available
         if self.target_transform == 'log1p':
@@ -72,10 +90,11 @@ class BaseTrainer:
         patience_counter = 0
         saved_this_run = False
         for epoch in range(1, epochs+1):
+            epoch_started = time.perf_counter()
             self.model.train()
             total, count = 0.0, 0
             for batch in train_loader:
-                inputs, raw_target = self._prepare_batch(batch)
+                inputs, raw_target = self._prepare_batch(batch, training=True)
                 target = torch.log1p(raw_target) if self.target_transform == 'log1p' else raw_target
                 self.optimizer.zero_grad(set_to_none=True)
                 prediction = self.model(**inputs)
@@ -89,12 +108,22 @@ class BaseTrainer:
                 self.optimizer.step()
                 total += loss.item()*len(target)
                 count += len(target)
+            if str(self.device).startswith('cuda'):
+                torch.cuda.synchronize()
+            train_seconds = time.perf_counter() - epoch_started
             metrics = self.evaluate(val_loader)
+            if str(self.device).startswith('cuda'):
+                torch.cuda.synchronize()
             val_mae = metrics['MAE']
-            row = {'epoch': epoch, 'train_loss': total/count, **{f'val_{k}': v for k, v in metrics.items()}}
+            row = {'epoch': epoch, 'train_loss': total/count,
+                   'train_seconds': train_seconds,
+                   'val_seconds': time.perf_counter() - epoch_started - train_seconds,
+                   **{f'val_{k}': v for k, v in metrics.items()}}
             self.history.append(row)
             pd.DataFrame(self.history).to_csv(self.checkpoint_dir / f'{self.model_name}_history.csv', index=False)
-            print(f'{self.model_name} epoch {epoch}: train loss={total/count:.5f}; val MAE={val_mae:.5f}', flush=True)
+            print(f'{self.model_name} epoch {epoch}: train loss={total/count:.5f}; '
+                  f'val MAE={val_mae:.5f}; train={train_seconds:.1f}s; '
+                  f'val={row["val_seconds"]:.1f}s', flush=True)
             if not math.isfinite(val_mae):
                 raise ValueError('Nonfinite validation MAE')
             if val_mae < self.best_val_loss:

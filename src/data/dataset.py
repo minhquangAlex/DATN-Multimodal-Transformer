@@ -23,6 +23,15 @@ class HMDataset(Dataset):
         self.image_dim = next(iter(self.image_embs.values())).numel() if self.image_embs else 768
         self.text_dim = next(iter(self.text_embs.values())).numel() if self.text_embs else 384
         self.availability = availability
+        if availability is not None:
+            flags = availability.reindex(article_ids)
+            if flags[['image_available', 'text_available']].isna().any().any():
+                raise ValueError('Availability does not cover every dataset article')
+            self.image_available = flags.image_available.to_numpy(dtype=bool)
+            self.text_available = flags.text_available.to_numpy(dtype=bool)
+        else:
+            self.image_available = np.zeros(len(article_ids), dtype=bool)
+            self.text_available = np.zeros(len(article_ids), dtype=bool)
         self.calendar = calendar
 
     def __len__(self):
@@ -32,7 +41,6 @@ class HMDataset(Dataset):
         origin_index, article_index = divmod(idx, len(self.article_ids))
         origin = self.origins[origin_index]
         key = self.article_ids[article_index]
-        flags = self.availability.loc[key] if self.availability is not None else {}
         image = self.image_embs.get(key)
         text = self.text_embs.get(key)
         sample = {
@@ -41,8 +49,8 @@ class HMDataset(Dataset):
             'target': torch.from_numpy(self.sales[article_index, origin:origin+self.pred_len].copy()),
             'image_emb': image.float() if image is not None else torch.zeros(self.image_dim),
             'text_emb': text.float() if text is not None else torch.zeros(self.text_dim),
-            'image_available': bool(flags.get('image_available', False)),
-            'text_available': bool(flags.get('text_available', False)),
+            'image_available': bool(self.image_available[article_index]),
+            'text_available': bool(self.text_available[article_index]),
         }
         if self.calendar is not None:
             sample['history_calendar'] = torch.from_numpy(self.calendar[origin-self.seq_len:origin].copy())
@@ -55,7 +63,8 @@ class HMDataModule:
                  image_emb_path='embeddings/v2/image/image_embeddings.pt',
                  text_emb_path='embeddings/v2/text/text_embeddings.pt',
                  selected_articles_path=None, metadata_path=None, seq_len=12, pred_len=2,
-                 batch_size=256, num_workers=0, seed=42, use_embeddings=True, require_full=False):
+                 batch_size=256, num_workers=0, seed=42, use_embeddings=True, require_full=False,
+                 complete_modalities_only=False):
         self.dataset_index_path = Path(dataset_index_path)
         self.selected_articles_path = Path(selected_articles_path) if selected_articles_path else self.dataset_index_path.parent / 'selected_articles.csv'
         self.metadata_path = Path(metadata_path) if metadata_path else Path(image_emb_path).parent.parent / 'metadata.json'
@@ -63,6 +72,9 @@ class HMDataModule:
         self.seq_len, self.pred_len = seq_len, pred_len
         self.batch_size, self.num_workers, self.seed = batch_size, num_workers, seed
         self.use_embeddings, self.require_full = use_embeddings, require_full
+        self.complete_modalities_only = complete_modalities_only
+        if complete_modalities_only and not use_embeddings:
+            raise ValueError('Complete-modality filtering requires verified embeddings')
         if min(seq_len, pred_len, batch_size) < 1 or num_workers < 0:
             raise ValueError('Invalid window or loader settings')
 
@@ -102,6 +114,13 @@ class HMDataModule:
         if self.use_embeddings:
             self.image_embs, self.text_embs, availability, self.embedding_report = load_embedding_bundle(
                 self.selected_articles_path, self.image_emb_path, self.text_emb_path, self.metadata_path, self.require_full)
+        if self.complete_modalities_only:
+            complete = availability.image_available.eq(True) & availability.text_available.eq(True)
+            kept_ids = sorted(set(availability.index[complete]) & set(pivot.index))
+            if not kept_ids:
+                raise ValueError('No articles have both verified image and text embeddings')
+            pivot = pivot.loc[kept_ids]
+        self.article_ids = pivot.index.tolist()
         sales = pivot.to_numpy(dtype=np.float32)
         labels = calendar.split.to_numpy()
         self.split_summary = {}

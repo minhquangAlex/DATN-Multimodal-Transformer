@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1008pt" height="417.6pt" viewBox="0 0 1008 417.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="859.566094pt" height="374.878266pt" viewBox="0 0 859.566094 374.878266" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-09-16T22:48:53.121458</dc:date>
+    <dc:date>2026-12-08T22:47:42.207522</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,155 +21,298 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 417.6 
-L 1008 417.6 
-L 1008 0 
+   <path d="M 0 374.878266 
+L 859.566094 374.878266 
+L 859.566094 0 
 L 0 0 
 z
 " style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 60.48 354.96 
-L 967.68 354.96 
-L 967.68 116.928 
-L 60.48 116.928 
+    <path d="M 33.783047 179.110266 
+L 825.783047 179.110266 
+L 825.783047 70.246266 
+L 33.783047 70.246266 
 z
 " style="fill: #ffffff"/>
-   </g>
-   <g id="patch_3">
-    <path d="M 60.48 207.38016 
-L 758.326154 207.38016 
-L 758.326154 140.7312 
-L 60.48 140.7312 
-z
-" clip-path="url(#p441d0a4329)" style="fill: #2563eb; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_4">
-    <path d="M 758.326154 207.38016 
-L 863.003077 207.38016 
-L 863.003077 140.7312 
-L 758.326154 140.7312 
-z
-" clip-path="url(#p441d0a4329)" style="fill: #13876d; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_5">
-    <path d="M 863.003077 207.38016 
-L 967.68 207.38016 
-L 967.68 140.7312 
-L 863.003077 140.7312 
-z
-" clip-path="url(#p441d0a4329)" style="fill: #c77715; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="m17917f56fc" d="M 0 0 
-L 0 3.5 
-" style="stroke: #526277; stroke-width: 0.8"/>
+       <path id="m4928631a9a" d="M 0 0 
+L 0 5 
+" style="stroke: #cbd5e1; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m17917f56fc" x="60.48" y="354.96" style="fill: #526277; stroke: #526277; stroke-width: 0.8"/>
+       <use xlink:href="#m4928631a9a" x="33.783047" y="179.110266" style="fill: #cbd5e1; stroke: #cbd5e1; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526277" x="60.48" y="370.318281" transform="rotate(-0 60.48 370.318281)">0</text>
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(18.960469 194.948859)">Tuần 0</text>
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(7.2 205.026891)">(2018-W39)</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m17917f56fc" x="758.326154" y="354.96" style="fill: #526277; stroke: #526277; stroke-width: 0.8"/>
+       <use xlink:href="#m4928631a9a" x="643.013816" y="179.110266" style="fill: #cbd5e1; stroke: #cbd5e1; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526277" x="758.326154" y="370.318281" transform="rotate(-0 758.326154 370.318281)">80</text>
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(625.328113 194.948859)">Tuần 80</text>
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(616.430769 205.026891)">(2020-W14)</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m17917f56fc" x="863.003077" y="354.96" style="fill: #526277; stroke: #526277; stroke-width: 0.8"/>
+       <use xlink:href="#m4928631a9a" x="734.398431" y="179.110266" style="fill: #cbd5e1; stroke: #cbd5e1; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526277" x="863.003077" y="370.318281" transform="rotate(-0 863.003077 370.318281)">92</text>
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(716.712728 194.948859)">Tuần 92</text>
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(707.815385 205.026891)">(2020-W26)</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m17917f56fc" x="967.68" y="354.96" style="fill: #526277; stroke: #526277; stroke-width: 0.8"/>
+       <use xlink:href="#m4928631a9a" x="825.783047" y="179.110266" style="fill: #cbd5e1; stroke: #cbd5e1; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526277" x="967.68" y="370.318281" transform="rotate(-0 967.68 370.318281)">104</text>
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(805.234219 194.948859)">Tuần 104</text>
+      <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(799.2 205.026891)">(2020-W38)</text>
      </g>
-    </g>
-    <g id="text_5">
-     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526277" x="514.08" y="391.902656" transform="rotate(-0 514.08 391.902656)">Số tuần tích lũy từ 2018-W39</text>
     </g>
    </g>
    <g id="matplotlib.axis_2"/>
+   <g id="patch_3">
+    <path d="M 33.783047 179.110266 
+L 825.783047 179.110266 
+" style="fill: none; stroke: #cbd5e1; stroke-width: 1.2; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 33.783047 157.337466 
+L 643.013816 157.337466 
+L 643.013816 86.575866 
+L 33.783047 86.575866 
+z
+" clip-path="url(#p873c403887)" style="fill: #2563eb; stroke: #ffffff; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 643.013816 157.337466 
+L 734.398431 157.337466 
+L 734.398431 86.575866 
+L 643.013816 86.575866 
+z
+" clip-path="url(#p873c403887)" style="fill: #059669; stroke: #ffffff; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
    <g id="patch_6">
-    <path d="M 60.48 354.96 
-L 967.68 354.96 
-" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+    <path d="M 734.398431 157.337466 
+L 825.783047 157.337466 
+L 825.783047 86.575866 
+L 734.398431 86.575866 
+z
+" clip-path="url(#p873c403887)" style="fill: #d97706; stroke: #ffffff; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="338.398431" y="118.427334" transform="rotate(-0 338.398431 118.427334)">TẬP HUẤN LUYỆN (TRAIN)</text>
    </g>
    <g id="text_6">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(394.031436 170.932196)">Train</text>
-    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(385.663702 183.249789)">80 tuần</text>
+    <text style="font-size: 9.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #dbeafe" x="338.398431" y="140.322977" transform="rotate(-0 338.398431 140.322977)">80 tuần (76.9%)  •  2018-W39 → 2020-W14</text>
    </g>
    <g id="text_7">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(779.371334 170.932196)">Validation</text>
-    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(786.92524 183.249789)">12 tuần</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="688.706124" y="116.413272" transform="rotate(-0 688.706124 116.413272)">VALIDATION</text>
    </g>
    <g id="text_8">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(902.685523 170.932196)">Test</text>
-    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; fill: #ffffff" transform="translate(891.602163 183.249789)">12 tuần</text>
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #d1fae5" x="688.706124" y="140.04243" transform="rotate(-0 688.706124 140.04243)">12 tuần (11.5%)</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="780.090739" y="116.413272" transform="rotate(-0 780.090739 116.413272)">TEST SET</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #fef3c7" x="780.090739" y="140.04243" transform="rotate(-0 780.090739 140.04243)">12 tuần (11.5%)</text>
    </g>
   </g>
-  <g id="text_9">
-   <text style="font-weight: 700; font-size: 21px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #172b4d" x="60.48" y="37.584" transform="rotate(-0 60.48 37.584)">CHIA DỮ LIỆU THEO THỜI GIAN</text>
+  <g id="patch_7">
+   <path d="M 38.283047 367.678266 
+L 281.283047 367.678266 
+Q 299.283047 367.678266 299.283047 359.902266 
+L 299.283047 239.374266 
+Q 299.283047 231.598266 281.283047 231.598266 
+L 38.283047 231.598266 
+Q 20.283047 231.598266 20.283047 239.374266 
+L 20.283047 359.902266 
+Q 20.283047 367.678266 38.283047 367.678266 
+z
+" style="fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.2; stroke-linejoin: miter"/>
   </g>
-  <g id="text_10">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526277" x="60.48" y="62.64" transform="rotate(-0 60.48 62.64)">8,000 sản phẩm  •  104 tuần đầy đủ  •  Chọn sản phẩm chỉ từ train</text>
+  <g id="patch_8">
+   <path d="M 308.283047 367.678266 
+L 551.283047 367.678266 
+Q 569.283047 367.678266 569.283047 359.902266 
+L 569.283047 239.374266 
+Q 569.283047 231.598266 551.283047 231.598266 
+L 308.283047 231.598266 
+Q 290.283047 231.598266 290.283047 239.374266 
+L 290.283047 359.902266 
+Q 290.283047 367.678266 308.283047 367.678266 
+z
+" style="fill: #ecfdf5; stroke: #a7f3d0; stroke-width: 1.2; stroke-linejoin: miter"/>
+  </g>
+  <g id="patch_9">
+   <path d="M 578.283047 367.678266 
+L 821.283047 367.678266 
+Q 839.283047 367.678266 839.283047 359.902266 
+L 839.283047 239.374266 
+Q 839.283047 231.598266 821.283047 231.598266 
+L 578.283047 231.598266 
+Q 560.283047 231.598266 560.283047 239.374266 
+L 560.283047 359.902266 
+Q 560.283047 367.678266 578.283047 367.678266 
+z
+" style="fill: #fffbeb; stroke: #fde68a; stroke-width: 1.2; stroke-linejoin: miter"/>
   </g>
   <g id="text_11">
-   <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #2563eb" x="60.48" y="250.56" transform="rotate(-0 60.48 250.56)">TRAIN</text>
+   <text style="font-weight: 700; font-size: 13.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="33.783047" y="19.702266" transform="rotate(-0 33.783047 19.702266)">QUY TRÌNH PHÂN CHIA DỮ LIỆU THEO THỜI GIAN (STRICT TEMPORAL SPLIT)</text>
   </g>
   <g id="text_12">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #172b4d" x="60.48" y="275.616" transform="rotate(-0 60.48 275.616)">2018-W39 → 2020-W14</text>
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #64748b" x="33.783047" y="46.918266" transform="rotate(-0 33.783047 46.918266)">7.974 sản phẩm đối chuẩn  •  104 tuần liên tục (2018-W39 → 2020-W38)  •  Tuyệt đối không rò rỉ dữ liệu tương lai</text>
   </g>
   <g id="text_13">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526277" x="60.48" y="300.672" transform="rotate(-0 60.48 300.672)">536,000 cửa sổ với L=12, H=2</text>
+   <text style="font-weight: 700; font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1d4ed8" x="47.283047" y="256.870266" transform="rotate(-0 47.283047 256.870266)">TẬP HUẤN LUYỆN (TRAIN)</text>
   </g>
   <g id="text_14">
-   <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #13876d" x="383.04" y="250.56" transform="rotate(-0 383.04 250.56)">VALIDATION</text>
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="47.283047" y="278.254266" transform="rotate(-0 47.283047 278.254266)">• Thời gian: 80 tuần (2018-W39 → 2020-W14)</text>
   </g>
   <g id="text_15">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #172b4d" x="383.04" y="275.616" transform="rotate(-0 383.04 275.616)">2020-W15 → 2020-W26</text>
+   <!-- • Quy mô: 534.258 cửa sổ ($L=12, H=2$) -->
+   <g style="fill: #334155" transform="translate(47.283047 298.471866)">
+    <text>
+     <tspan x="0" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans Display'; fill: #334155">•</tspan>
+     <tspan x="4.939941" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="7.602112" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">Q</tspan>
+     <tspan x="14.194153" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">u</tspan>
+     <tspan x="19.502136" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">y</tspan>
+     <tspan x="24.458435" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="27.120605" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">m</tspan>
+     <tspan x="35.27887" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ô</tspan>
+     <tspan x="40.402832" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">:</tspan>
+     <tspan x="43.224487" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="45.886658" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">5</tspan>
+     <tspan x="51.215088" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">3</tspan>
+     <tspan x="56.543518" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">4</tspan>
+     <tspan x="61.871948" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">.</tspan>
+     <tspan x="64.034119" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">2</tspan>
+     <tspan x="69.362549" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">5</tspan>
+     <tspan x="74.690979" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">8</tspan>
+     <tspan x="80.019409" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="82.68158" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">c</tspan>
+     <tspan x="87.286194" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ử</tspan>
+     <tspan x="92.594177" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">a</tspan>
+     <tspan x="97.726318" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="100.388489" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">s</tspan>
+     <tspan x="104.751831" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ổ</tspan>
+     <tspan x="109.875793" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="112.537964" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">(</tspan>
+     <tspan x="122.102966" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">=</tspan>
+     <tspan x="130.751953" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">1</tspan>
+     <tspan x="136.080383" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">2</tspan>
+     <tspan x="141.408813" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">,</tspan>
+     <tspan x="153.631897" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">=</tspan>
+     <tspan x="162.280884" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">2</tspan>
+     <tspan x="167.609314" y="-0.515625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">)</tspan>
+     <tspan x="115.805359" y="-0.515625" style="font-style: oblique; font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">L</tspan>
+     <tspan x="145.702637" y="-0.515625" style="font-style: oblique; font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">H</tspan>
+    </text>
+   </g>
   </g>
   <g id="text_16">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526277" x="383.04" y="300.672" transform="rotate(-0 383.04 300.672)">88,000 cửa sổ với L=12, H=2</text>
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="47.283047" y="318.689466" transform="rotate(-0 47.283047 318.689466)">• Chọn mẫu: Lọc sản phẩm chỉ từ train</text>
   </g>
   <g id="text_17">
-   <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c77715" x="705.6" y="250.56" transform="rotate(-0 705.6 250.56)">TEST</text>
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="47.283047" y="338.907066" transform="rotate(-0 47.283047 338.907066)">• Nhiệm vụ: Tối ưu trọng số mạng nơ-ron</text>
   </g>
   <g id="text_18">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #172b4d" x="705.6" y="275.616" transform="rotate(-0 705.6 275.616)">2020-W27 → 2020-W38</text>
+   <text style="font-weight: 700; font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #047857" x="317.283047" y="256.870266" transform="rotate(-0 317.283047 256.870266)">TẬP KIỂM ĐỊNH (VALIDATION)</text>
   </g>
   <g id="text_19">
-   <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526277" x="705.6" y="300.672" transform="rotate(-0 705.6 300.672)">88,000 cửa sổ với L=12, H=2</text>
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="317.283047" y="278.254266" transform="rotate(-0 317.283047 278.254266)">• Thời gian: 12 tuần (2020-W15 → 2020-W26)</text>
   </g>
   <g id="text_20">
-   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526277" x="60.48" y="407.16" transform="rotate(-0 60.48 407.16)">Loại hai tuần biên không đủ 7 ngày. Mọi tuần target trong một cửa sổ phải thuộc cùng một tập.</text>
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="317.283047" y="298.471866" transform="rotate(-0 317.283047 298.471866)">• Quy mô: 87.714 cửa sổ (11 origins)</text>
+  </g>
+  <g id="text_21">
+   <!-- • Tinh chỉnh: Dò siêu tham số &amp; tỷ lệ $p$ -->
+   <g style="fill: #334155" transform="translate(317.283047 318.689466)">
+    <text>
+     <tspan x="0" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans Display'; fill: #334155">•</tspan>
+     <tspan x="4.939941" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="7.602112" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">T</tspan>
+     <tspan x="12.717896" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">i</tspan>
+     <tspan x="15.044739" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">n</tspan>
+     <tspan x="20.352722" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">h</tspan>
+     <tspan x="25.660706" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="28.322876" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">c</tspan>
+     <tspan x="32.92749" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">h</tspan>
+     <tspan x="38.235474" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ỉ</tspan>
+     <tspan x="40.562317" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">n</tspan>
+     <tspan x="45.8703" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">h</tspan>
+     <tspan x="51.178284" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">:</tspan>
+     <tspan x="53.999939" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="56.662109" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">D</tspan>
+     <tspan x="63.111023" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ò</tspan>
+     <tspan x="68.234985" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="70.897156" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">s</tspan>
+     <tspan x="75.260498" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">i</tspan>
+     <tspan x="77.587341" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ê</tspan>
+     <tspan x="82.739929" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">u</tspan>
+     <tspan x="88.047913" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="90.710083" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">t</tspan>
+     <tspan x="93.993835" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">h</tspan>
+     <tspan x="99.301819" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">a</tspan>
+     <tspan x="104.43396" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">m</tspan>
+     <tspan x="112.592224" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="115.254395" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">s</tspan>
+     <tspan x="119.617737" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ố</tspan>
+     <tspan x="124.741699" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="127.40387" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">&amp;</tspan>
+     <tspan x="133.93457" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="136.596741" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">t</tspan>
+     <tspan x="139.880493" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ỷ</tspan>
+     <tspan x="144.836792" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="147.498962" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">l</tspan>
+     <tspan x="149.825806" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">ệ</tspan>
+     <tspan x="154.978394" y="-0.03125" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155"> </tspan>
+     <tspan x="157.640564" y="-0.03125" style="font-style: oblique; font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #334155">p</tspan>
+    </text>
+   </g>
+  </g>
+  <g id="text_22">
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="317.283047" y="338.907066" transform="rotate(-0 317.283047 338.907066)">• Nhiệm vụ: Early Stopping, chọn checkpoint</text>
+  </g>
+  <g id="text_23">
+   <text style="font-weight: 700; font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #b45309" x="587.283047" y="256.870266" transform="rotate(-0 587.283047 256.870266)">TẬP KIỂM TRA (TEST)</text>
+  </g>
+  <g id="text_24">
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="587.283047" y="278.254266" transform="rotate(-0 587.283047 278.254266)">• Thời gian: 12 tuần (2020-W27 → 2020-W38)</text>
+  </g>
+  <g id="text_25">
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="587.283047" y="298.471866" transform="rotate(-0 587.283047 298.471866)">• Quy mô: 175.428 điểm dự báo (7.974 SP)</text>
+  </g>
+  <g id="text_26">
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="587.283047" y="318.689466" transform="rotate(-0 587.283047 318.689466)">• Giao thức: Rolling Origin 11 mốc liên tiếp</text>
+  </g>
+  <g id="text_27">
+   <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="587.283047" y="338.907066" transform="rotate(-0 587.283047 338.907066)">• Nhiệm vụ: Đo độ bền &amp; Paired Bootstrap</text>
   </g>
  </g>
  <defs>
-  <clipPath id="p441d0a4329">
-   <rect x="60.48" y="116.928" width="907.2" height="238.032"/>
+  <clipPath id="p873c403887">
+   <rect x="33.783047" y="70.246266" width="792" height="108.864"/>
   </clipPath>
  </defs>
 </svg>

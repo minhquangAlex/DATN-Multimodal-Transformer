@@ -6,7 +6,7 @@ from src.config import file_sha256, write_json
 from src.models.baselines import SimpleMultimodalBaseline
 from src.utils.trainer import BaseTrainer
 from src.features.verify_embeddings import validate_embedding_dict, load_embedding_bundle
-from src.features.extract_embeddings import audit_images
+from src.features.extract_embeddings import audit_images, resolve_model_revision
 from PIL import Image
 
 
@@ -79,6 +79,15 @@ def test_image_audit_reports_real_missing_and_corrupt(tmp_path):
     assert audit.image_available.tolist() == [True, False, False]
 
 
+def test_encoder_branch_resolves_to_immutable_commit(monkeypatch):
+    from huggingface_hub import HfApi
+    from types import SimpleNamespace
+    revision = 'b' * 40
+    monkeypatch.setattr(HfApi, 'model_info', lambda self, model, revision: SimpleNamespace(sha='a' * 40))
+    assert resolve_model_revision('example/model', 'main') == 'a' * 40
+    assert resolve_model_revision('example/model', revision) == revision
+
+
 def test_extraction_writes_verified_bundle_with_real_image_inputs(stage1_data, tmp_path, monkeypatch):
     import sys
     import types
@@ -123,12 +132,17 @@ def test_extraction_writes_verified_bundle_with_real_image_inputs(stage1_data, t
     sentences.SentenceTransformer = Language
     monkeypatch.setitem(sys.modules, 'transformers', transformers)
     monkeypatch.setitem(sys.modules, 'sentence_transformers', sentences)
+    pinned = 'a' * 40
+    monkeypatch.setattr(extraction, 'resolve_model_revision', lambda model, revision: pinned)
     monkeypatch.setattr(extraction.importlib.metadata, 'version', lambda name: 'offline-test')
     monkeypatch.setattr(torch.cuda, 'is_available', lambda: False)
     output = tmp_path/'extracted'
     report = extraction.extract_embeddings(processed/'selected_articles.csv', images, output, batch_size=1)
     assert report['image']['distinct_vectors'] == 2
     assert json.loads((output/'metadata.json').read_text())['validation'] == 'passed'
+    metadata = json.loads((output/'metadata.json').read_text())
+    assert metadata['image_revision_resolved'] == pinned
+    assert metadata['text_revision_resolved'] == pinned
     assert json.loads((output/'validation_report.json').read_text())['validation'] == 'passed'
     vectors = torch.load(output/'image/image_embeddings.pt', weights_only=True)
     assert all(value.norm().item() == pytest.approx(1.) for value in vectors.values())

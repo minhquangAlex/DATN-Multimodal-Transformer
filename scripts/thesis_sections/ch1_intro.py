@@ -10,14 +10,14 @@ Trong nền kinh tế số và thương mại điện tử hiện đại, ngành
 
 Dự báo lượng bán ở cấp độ từng mã sản phẩm (item-level forecasting) là bài toán then chốt để giải quyết bài toán tối ưu tồn kho này. Tuy nhiên, chuỗi bán lẻ thời trang mang những đặc thù thống kê vô cùng khắc nghiệt mà các mô hình dự báo chuỗi thời gian cổ điển thường gặp khó khăn:
 \begin{enumerate}
-  \item \textbf{Độ thưa dữ liệu cực cao (Extreme Sparsity / Zero-inflation)}: Phần lớn các mặt hàng thời trang chỉ phát sinh giao dịch trong một số tuần nhất định trong năm. Trong bảng dữ liệu tuần cân bằng, tỷ lệ các quan sát có lượng bán bằng 0 thường vượt quá 65--70\%.
+  \item \textbf{Độ thưa dữ liệu cực cao (Extreme Sparsity / Zero-inflation)}: Phần lớn các mặt hàng thời trang chỉ phát sinh giao dịch trong một số tuần nhất định trong năm. Trong bảng dữ liệu tuần cân bằng, phần lớn các quan sát có lượng bán bằng 0: trên cohort của đồ án, tỷ lệ này là 60.18\% tính trên toàn bộ 104 tuần và 82.7\% đối với giá trị thực của tập test.
   \item \textbf{Phân phối lệch phải và có đuôi rất dài (Heavy-tailed Distribution)}: Hầu hết các sản phẩm chỉ bán được 1 hoặc vài đơn vị trong tuần, nhưng một tỷ lệ nhỏ các sản phẩm "hot trend" có thể bùng nổ doanh số gấp hàng chục, hàng trăm lần mức trung bình.
   \item \textbf{Vòng đời sản phẩm ngắn và tính thời vụ nhanh (Short Product Lifecycles)}: Xu hướng thời trang thay đổi liên tục theo mùa (xuân, hạ, thu, đông), theo phong cách và trào lưu mạng xã hội. Lịch sử giao dịch của một sản phẩm thường rất ngắn, khiến các mô hình chuỗi thời gian cổ điển (vốn phụ thuộc vào lịch sử dài hàng năm) bị thiếu hụt dữ liệu huấn luyện nghiêm trọng.
 \end{enumerate}
 
 Để bù đắp cho sự thưa thớt và ngắn hạn của chuỗi lịch sử bán hàng, các doanh nghiệp thời trang hiện đại sở hữu nguồn dữ liệu đa phương thức vô cùng phong phú đi kèm với mỗi sản phẩm. Trước khi một sản phẩm được mở bán, hệ thống quản lý danh mục (catalog management) luôn lưu trữ: hình ảnh chụp sản phẩm từ nhiều góc độ, tên thương mại, danh mục phân loại chi tiết (nhóm hàng, kiểu dáng, chất liệu) và các đoạn văn bản mô tả thuộc tính. Những thông tin tĩnh này chứa đựng các tín hiệu ngữ nghĩa sâu sắc về phong cách, thẩm mỹ và phân khúc khách hàng.
 
-Sự bùng nổ của các mô hình nền tảng đa phương thức (Multimodal Foundation Models), tiêu biểu là mạng Contrastive Language-Image Pretraining (CLIP \cite{radford2021learning}) và Sentence-BERT \cite{reimers2019sentence}, cho phép chúng ta mã hóa các đặc trưng thị giác và ngữ nghĩa phức tạp thành các vector biểu diễn dày đặc (dense embeddings) trong một không gian liên tục. Việc kết hợp chuỗi lịch sử bán hàng với các vector đặc trưng tĩnh này mở ra triển vọng to lớn giúp mô hình hiểu được bản chất sản phẩm ngay cả khi dữ liệu bán hàng còn thưa thớt.
+Sự bùng nổ của các mô hình nền tảng đa phương thức (Multimodal Foundation Models), tiêu biểu là mạng Contrastive Language-Image Pretraining (CLIP \cite{radford2021learning}) và Sentence-BERT \cite{reimers2019sentence}, cho phép mã hóa các đặc trưng thị giác và ngữ nghĩa phức tạp thành các vector biểu diễn dày đặc (dense embeddings) trong một không gian liên tục. Việc kết hợp chuỗi lịch sử bán hàng với các vector đặc trưng tĩnh này mở ra triển vọng to lớn giúp mô hình hiểu được bản chất sản phẩm ngay cả khi dữ liệu bán hàng còn thưa thớt.
 
 \subsection{Thách thức của hiện tượng thiếu Modality trong sản xuất thực tế}
 Mặc dù ý tưởng kết hợp đa phương thức rất hấp dẫn về mặt lý thuyết, nhưng khi triển khai vào môi trường sản xuất thực tế (production deployment), các hệ thống dự báo đối mặt với một trở ngại lớn: \textbf{sự cố khuyết thiếu phương thức dữ liệu (missing modalities)}.
@@ -29,12 +29,12 @@ Trong các hệ thống bán lẻ phân tán quy mô lớn với hàng trăm ngh
   \item \textbf{Lịch sử bán hàng bị gián đoạn (Partial/Truncated History)}: Khi hệ thống chuyển đổi cơ sở dữ liệu hoặc sản phẩm mới bắt đầu lưu hành, chuỗi lịch sử quan sát có thể chỉ có 3 hoặc 6 tuần thay vì 12 tuần tiêu chuẩn.
 \end{itemize}
 
-Hầu hết các nghiên cứu học đa phương thức truyền thống đều đặt trong giả định lý tưởng rằng toàn bộ các phương thức dữ liệu luôn hiện diện đầy đủ cả trong pha huấn luyện lẫn pha suy luận. Nghiên cứu kinh điển của Ma et al. \cite{ma2022are} (CVPR 2022) đã chỉ ra rằng các mô hình Multimodal Transformer chưa được điều chuẩn sẽ rơi vào tình trạng "sụp đổ biểu diễn" (representation collapse): mô hình trở nên phụ thuộc quá mức vào một kênh thông tin nhất định và suy giảm hiệu năng nghiêm trọng khi kênh đó đột ngột bị mất. 
+Hầu hết các nghiên cứu học đa phương thức truyền thống đều đặt trong giả định lý tưởng rằng toàn bộ các phương thức dữ liệu luôn hiện diện đầy đủ cả trong pha huấn luyện lẫn pha suy luận. Nghiên cứu của Ma et al. \cite{ma2022are} (CVPR 2022) cho thấy các mô hình Multimodal Transformer nhạy cảm với việc thiếu modality: hiệu năng có thể suy giảm mạnh, thậm chí thấp hơn mô hình đơn phương thức khi một kênh bị thiếu nhiều, và chiến lược fusion bền vững nhất phụ thuộc vào bộ dữ liệu. 
 
 Do đó, một câu hỏi khoa học và thực tiễn cấp bách được đặt ra: \emph{Làm thế nào để thiết kế một kiến trúc Transformer đa phương thức có khả năng dung nạp sự thiếu hụt dữ liệu, duy trì độ chính xác ổn định và tự động thích nghi bền vững trước các kịch bản mất mát thông tin trong thực tế?}
 
 \subsection{Mục tiêu và Câu hỏi nghiên cứu}
-Khóa luận này hướng tới mục tiêu thiết kế, hiện thực hóa và kiểm định thực nghiệm một hệ thống dự báo lượng bán quan sát đa phương thức cho ngành bán lẻ thời trang, đồng thời phân tích cơ chế học và đánh giá định lượng độ bền vững của mô hình khi các nguồn dữ liệu thành phần bị khuyết thiếu. Ba câu hỏi nghiên cứu định hướng xuyên suốt công trình bao gồm:
+Đồ án này hướng tới mục tiêu thiết kế, hiện thực hóa và kiểm định thực nghiệm một hệ thống dự báo lượng bán quan sát đa phương thức cho ngành bán lẻ thời trang, đồng thời phân tích cơ chế học và đánh giá định lượng độ bền vững của mô hình khi các nguồn dữ liệu thành phần bị khuyết thiếu. Ba câu hỏi nghiên cứu định hướng xuyên suốt công trình bao gồm:
 
 \begin{enumerate}[label=\textbf{RQ\arabic*.}]
   \item \textbf{Hiệu quả của mô hình học chuỗi thời gian sâu:} Các mô hình học sâu hiện đại (đặc biệt là Transformer) có cải thiện sai số dự báo một cách có ý nghĩa thống kê so với các phương pháp dự báo cơ sở (Last Value, Moving Average, Seasonal Naive) trên chuỗi giao dịch bán lẻ thưa hay không?
@@ -43,7 +43,7 @@ Khóa luận này hướng tới mục tiêu thiết kế, hiện thực hóa v�
 \end{enumerate}
 
 \subsection{Khuôn khổ toán học cho bài toán dự báo}
-Để đảm bảo tính chặt chẽ, bài toán được phát biểu hình thức dưới dạng toán học như sau. Gọi $\mathcal{I} = \{1, 2, \ldots, N\}$ là tập hợp gồm $N = 7.974$ sản phẩm thời trang được đưa vào nghiên cứu, và $\mathcal{W} = \{1, 2, \ldots, T\}$ là trục thời gian gồm $T = 104$ tuần ISO liên tiếp (từ tuần 2018-W38 đến tuần 2020-W38). Với mỗi sản phẩm $i \in \mathcal{I}$ và mỗi tuần $w \in \mathcal{W}$, biến mục tiêu lượng bán quan sát được định nghĩa bởi:
+Để đảm bảo tính chặt chẽ, bài toán được phát biểu hình thức dưới dạng toán học như sau. Gọi $\mathcal{I} = \{1, 2, \ldots, N\}$ là tập hợp gồm $N = 7\,974$ sản phẩm thời trang được đưa vào nghiên cứu, và $\mathcal{W} = \{1, 2, \ldots, T\}$ là trục thời gian gồm $T = 104$ tuần ISO liên tiếp (từ tuần 2018-W39 đến tuần 2020-W38). Với mỗi sản phẩm $i \in \mathcal{I}$ và mỗi tuần $w \in \mathcal{W}$, biến mục tiêu lượng bán quan sát được định nghĩa bởi:
 \begin{equation}
  y_{i,w} = \sum_{r \in \mathcal{R}} \mathbf{1}\bigl[\mathrm{article}(r) = i \;\land\; \mathrm{week}(r) = w\bigr],
  \label{eq:weekly-sales-ch1}
@@ -76,9 +76,9 @@ và tối ưu hóa hàm mất mát Mean Squared Error (MSE) trên không gian $z
 
 \begin{table}[!htbp]
 \centering
-\caption{Phạm vi bài toán và các quy ước thực nghiệm của khóa luận.}
+\caption{Phạm vi bài toán và các quy ước thực nghiệm của đồ án.}
 \label{tab:scope-ch1}
-\begin{tabular}{p{0.25\textwidth}p{0.68\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
 \toprule
 \textbf{Thành phần} & \textbf{Định nghĩa và Quy ước thực nghiệm} \\
 \midrule
@@ -87,31 +87,32 @@ Biến mục tiêu ($y_{i,w}$) & \textbf{Lượng bán quan sát} (số lượng
 Chân trời dự báo & Hai tuần kế tiếp đa bước trực tiếp ($H=2$: tuần $t+1$ và $t+2$). \\
 Lịch sử quan sát & 12 tuần giao dịch liên tục gần nhất ($L=12$: từ tuần $t-11$ đến tuần $t$). \\
 Dữ liệu đa phương thức & Embedding ảnh (768 chiều, trích xuất bởi CLIP ViT-B/32) và Embedding văn bản (384 chiều, trích xuất bởi all-MiniLM-L6-v2). \\
-Tập sản phẩm khảo sát & Cohort 7.974 sản phẩm có dữ liệu ảnh hợp lệ và giao dịch tích cực trong tập train. \\
-\textbf{Không thuộc phạm vi} & Nhu cầu tiềm năng chưa thỏa mãn do hết hàng (unobserved demand / stockout), bài toán sản phẩm hoàn toàn chưa có lịch sử ($L=0$; Chương 6 chỉ khảo sát riêng sản phẩm mới ra mắt với lịch sử ngắn), và tác động can thiệp nhân quả từ giá bán hoặc chiến dịch khuyến mãi. \\
+Tập sản phẩm khảo sát & Cohort 7\,974 sản phẩm có dữ liệu ảnh hợp lệ và giao dịch tích cực trong tập train. \\
+\textbf{Không thuộc phạm vi} & Nhu cầu tiềm năng chưa thỏa mãn do hết hàng (unobserved demand / stockout), bài toán sản phẩm hoàn toàn chưa có lịch sử ($L=0$; Chương VI chỉ khảo sát riêng sản phẩm mới ra mắt với lịch sử ngắn), và tác động can thiệp nhân quả từ giá bán hoặc chiến dịch khuyến mãi. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Những đóng góp chính của Khóa luận}
-Khóa luận mang lại 5 đóng góp khoa học và kỹ thuật cụ thể:
+\subsection{Những đóng góp chính của Đồ án}
+Đồ án mang lại 5 đóng góp khoa học và kỹ thuật cụ thể:
 \begin{enumerate}
-  \item \textbf{Thiết lập quy trình benchmark phân chia thời gian chuẩn mực}: Xây dựng pipeline dữ liệu panel cân bằng gồm 104 tuần trên 7.974 sản phẩm, phân tách nghiêm ngặt 80 tuần huấn luyện, 12 tuần kiểm định và 12 tuần kiểm tra (11 rolling origins, 175.428 mẫu dự báo), đảm bảo 100\% tính minh bạch và loại bỏ triệt để rò rỉ dữ liệu tương lai.
+  \item \textbf{Thiết lập quy trình benchmark phân chia thời gian chuẩn mực}: Xây dựng pipeline dữ liệu panel cân bằng gồm 104 tuần trên 7\,974 sản phẩm, phân tách nghiêm ngặt 80 tuần huấn luyện, 12 tuần kiểm định và 12 tuần kiểm tra (11 rolling origins, 175\,428 mẫu dự báo), không dùng dữ liệu tương lai khi chọn sản phẩm, chuẩn hóa hay chọn checkpoint.
   \item \textbf{Phát hiện và phân tích hiện tượng Sales Dominance trong bán lẻ warm-start}: Thực hiện đối sánh có kiểm soát trên 10 mô hình (4 baseline xác định và 6 mô hình học sâu Stage 4), ghi nhận bằng số liệu thực nghiệm rằng thêm đặc trưng ảnh và văn bản tĩnh chưa cải thiện MAE so với chỉ dùng chuỗi bán hàng ngắn hạn đối với các sản phẩm đang lưu hành.
   \item \textbf{Đánh giá toàn diện 5 kịch bản thiếu modality dưới giao thức Same-checkpoint}: Lượng hóa chính xác mức độ tổn thương của mô hình đa phương thức thông thường khi mất ảnh, văn bản hoặc lịch sử bán hàng, cung cấp bức tranh thực tế về rủi ro suy giảm hiệu năng trong môi trường sản xuất.
-  \item \textbf{Đánh giá giải pháp Modality Dropout ($p=0.2$)}: Phân tích thăm dò bằng Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy Modality Dropout giảm 96.5\% mức tăng MAE tương đối khi thiếu cả ảnh và văn bản, với khoảng tin cậy loại trừ số 0 ở hai trong ba seed; đồng thời ghi nhận rằng Learned Mask Token không cho thấy ưu thế so với phép điền 0 trong thí nghiệm này.
-  \item \textbf{Khảo sát bổ sung cho sản phẩm mới ra mắt (cold-start)}: Xây dựng cohort theo tuần ra mắt và giao thức đăng ký trước, đo lợi ích của metadata, ảnh và văn bản cùng độ bền khi mất kênh tĩnh (Chương 6); kết quả được báo cáo kể cả khi không thuận lợi.
+  \item \textbf{Đánh giá giải pháp Modality Dropout ($p=0.2$) và xây dựng hệ thống minh họa}: Phân tích thăm dò bằng Paired Bootstrap ($B=400$, CI 95\% theo từng seed) cho thấy Modality Dropout giảm 96.5\% mức tăng MAE tương đối khi thiếu cả ảnh và văn bản, với khoảng tin cậy loại trừ số 0 ở hai trong ba seed; đồng thời ghi nhận rằng Learned Mask Token không cho thấy ưu thế so với phép điền 0 trong thí nghiệm này và xây dựng ứng dụng web cục bộ minh họa trực tiếp các kịch bản thiếu dữ liệu.
+  \item \textbf{Khảo sát bổ sung cho sản phẩm mới ra mắt (cold-start)}: Xây dựng cohort theo tuần ra mắt và giao thức đăng ký trước, đo lợi ích của metadata, ảnh và văn bản cùng độ bền khi mất kênh tĩnh (Chương VI); kết quả được báo cáo kể cả khi không thuận lợi.
 \end{enumerate}
 
-\subsection{Bố cục của Khóa luận}
-Báo cáo khóa luận được tổ chức thành 7 chương với cấu trúc mạch lạc:
+\subsection{Bố cục của Đồ án}
+Báo cáo đồ án được tổ chức thành 8 chương với cấu trúc mạch lạc:
 \begin{itemize}
-  \item \textbf{Chương 1: Giới thiệu đề tài và Định nghĩa bài toán} -- Trình bày bối cảnh thực tiễn, động lực nghiên cứu, mục tiêu, các câu hỏi nghiên cứu, định nghĩa toán học và tóm lược các đóng góp cốt lõi.
-  \item \textbf{Chương 2: Tổng quan nghiên cứu và Cơ sở lý thuyết} -- Khảo cứu các công trình nghiên cứu về mô hình chuỗi thời gian bán lẻ, Transformer, các mô hình biểu diễn đa phương thức (CLIP, SBERT) và các phương pháp xử lý thiếu dữ liệu.
-  \item \textbf{Chương 3: Phương pháp và Kiến trúc Đề xuất} -- Trình bày chi tiết pipeline xử lý dữ liệu, kiến trúc Multimodal Transformer đề xuất, cơ chế biểu diễn đa phương thức và chiến lược điều chuẩn Modality Dropout.
-  \item \textbf{Chương 4: Thiết kế Thực nghiệm và Giao thức Đánh giá} -- Mô tả tập dữ liệu H\&M, cohort nghiên cứu, giao thức phân chia thời gian (rolling origin), các kịch bản thiếu modality có kiểm soát và phương pháp kiểm định thống kê Paired Bootstrap.
-  \item \textbf{Chương 5: Kết quả Thực nghiệm và Thảo luận Chuyên sâu} -- Trình bày toàn bộ số liệu thực nghiệm Stage 3, Stage 4 và Stage 5; thảo luận sâu về hiện tượng Sales Dominance, cơ chế phòng thủ của Modality Dropout, và phân tích các trường hợp thất bại của Learned Mask.
-  \item \textbf{Chương 6: Mở rộng: Dự báo Cold-start cho Sản phẩm Mới ra mắt} -- Cohort theo tuần ra mắt, mô hình có kênh metadata, Dropout theo nhóm, và đối chiếu năm giả thuyết đã đăng ký trước trên tập test đọc một lần.
-  \item \textbf{Chương 7: Kết luận, Giới hạn và Hướng Phát triển} -- Tổng kết các phát hiện khoa học, phân tích các giới hạn thực nghiệm khách quan và đề xuất định hướng nghiên cứu tiếp theo.
+  \item \textbf{Chương I: Giới thiệu đề tài và Định nghĩa bài toán} -- Trình bày bối cảnh thực tiễn, động lực nghiên cứu, mục tiêu, các câu hỏi nghiên cứu, định nghĩa toán học và tóm lược các đóng góp cốt lõi.
+  \item \textbf{Chương II: Tổng quan nghiên cứu và Cơ sở lý thuyết} -- Khảo cứu các công trình nghiên cứu về mô hình chuỗi thời gian bán lẻ, Transformer, các mô hình biểu diễn đa phương thức (CLIP, SBERT) và các phương pháp xử lý thiếu dữ liệu.
+  \item \textbf{Chương III: Phương pháp và Kiến trúc Đề xuất} -- Trình bày chi tiết pipeline xử lý dữ liệu, kiến trúc Multimodal Transformer đề xuất, cơ chế biểu diễn đa phương thức và chiến lược điều chuẩn Modality Dropout.
+  \item \textbf{Chương IV: Thiết kế Thực nghiệm và Giao thức Đánh giá} -- Mô tả tập dữ liệu H\&M, cohort nghiên cứu, giao thức phân chia thời gian (rolling origin), các kịch bản thiếu modality có kiểm soát và phương pháp kiểm định thống kê Paired Bootstrap.
+  \item \textbf{Chương V: Kết quả Thực nghiệm và Thảo luận Chuyên sâu} -- Trình bày toàn bộ số liệu thực nghiệm Stage 3, Stage 4 và Stage 5; thảo luận sâu về hiện tượng Sales Dominance, cơ chế phòng thủ của Modality Dropout, và phân tích các trường hợp thất bại của Learned Mask.
+  \item \textbf{Chương VI: Mở rộng: Dự báo Cold-start cho Sản phẩm Mới ra mắt} -- Cohort theo tuần ra mắt, mô hình có kênh metadata, Dropout theo nhóm, và đối chiếu năm giả thuyết đã đăng ký trước trên tập test đọc một lần.
+  \item \textbf{Chương VII: Hệ thống Minh họa} -- Ứng dụng web cục bộ cho phép giả lập thiếu dữ liệu và xem dự báo của các mô hình đã huấn luyện.
+  \item \textbf{Chương VIII: Kết luận, Giới hạn và Hướng Phát triển} -- Tổng kết các phát hiện khoa học, phân tích các giới hạn thực nghiệm khách quan và đề xuất định hướng nghiên cứu tiếp theo.
 \end{itemize}
 """

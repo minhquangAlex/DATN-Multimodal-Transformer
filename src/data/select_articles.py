@@ -63,16 +63,25 @@ def stratified_sample(frame, size, seed=42):
     ]).sort_values('article_id').reset_index(drop=True)
 
 
-def select_articles(raw_data_dir="raw_data", processed_data_dir="processed_data/v2", config=None):
+def select_articles(raw_data_dir="raw_data", processed_data_dir="processed_data/v2", config=None,
+                    aggregation_data_dir=None, evaluation_end=None):
     config = config or DataConfig()
     output = Path(processed_data_dir)
+    output.mkdir(parents=True, exist_ok=True)
     articles = pd.read_csv(Path(raw_data_dir) / 'articles.csv', dtype={'article_id': str})
     articles['article_id'] = articles.article_id.str.zfill(10)
     if articles.article_id.isna().any() or articles.article_id.duplicated().any():
         raise ValueError('Article IDs must be present and unique')
-    weekly = pd.read_csv(output / 'weekly_sales_all.csv', dtype={'article_id': str})
-    calendar = pd.read_csv(output / 'week_calendar.csv')
-    calendar = assign_time_split(calendar.loc[calendar.is_complete_week.eq(True)], config.train_end, config.val_end)
+    aggregation = Path(aggregation_data_dir) if aggregation_data_dir else output
+    weekly = pd.read_csv(aggregation / 'weekly_sales_all.csv', dtype={'article_id': str})
+    calendar = pd.read_csv(aggregation / 'week_calendar.csv')
+    calendar = calendar.loc[calendar.is_complete_week.eq(True)].copy()
+    if evaluation_end is not None:
+        cutoff = pd.Timestamp(evaluation_end)
+        if cutoff.weekday() != 6 or cutoff <= pd.Timestamp(config.val_end):
+            raise ValueError('evaluation_end must be a Sunday after val_end')
+        calendar = calendar.loc[pd.to_datetime(calendar.week_end).le(cutoff)]
+    calendar = assign_time_split(calendar, config.train_end, config.val_end)
     if set(calendar.split) != {'train', 'val', 'test'}:
         raise ValueError('The configured dates must produce nonempty train/val/test periods')
     weekly = weekly[weekly.year_week.isin(calendar.year_week)]
@@ -109,6 +118,9 @@ def select_articles(raw_data_dir="raw_data", processed_data_dir="processed_data/
         'dataset_index_sha256': file_sha256(output / 'dataset_index.csv'),
         'boundary_policy': 'exclude incomplete first and last calendar weeks',
     }
+    if aggregation_data_dir is not None or evaluation_end is not None:
+        summary['evaluation_end'] = evaluation_end
+        summary['aggregation_source'] = str(aggregation.resolve())
     write_json(output / 'stage1_summary.json', summary)
     print(f"Selected {len(selected):,} products; {len(calendar)} complete weeks; candidates from train only", flush=True)
     return summary

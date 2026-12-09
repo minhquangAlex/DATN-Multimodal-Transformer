@@ -1,6 +1,7 @@
 """Kaggle extraction: audit real images, never encode a substitute black image."""
 import argparse
 import importlib.metadata
+import re
 from pathlib import Path
 import pandas as pd
 import torch
@@ -30,6 +31,17 @@ def audit_images(selected, images_dir):
         records.append({'article_id': row.article_id, 'image_available': status == 'ok',
                         'image_status': status, 'text_available': bool(row.text_available)})
     return pd.DataFrame(records)
+
+
+def resolve_model_revision(model_name, revision):
+    """Pin moving Hub refs before loading either the model or its processor."""
+    if re.fullmatch(r'[0-9a-f]{40}', revision):
+        return revision
+    from huggingface_hub import HfApi
+    resolved = HfApi().model_info(model_name, revision=revision).sha
+    if not resolved or not re.fullmatch(r'[0-9a-f]{40}', resolved):
+        raise ValueError(f'Could not resolve immutable revision for {model_name}: {revision}')
+    return resolved
 
 
 def extract_embeddings(selected_articles_path, images_dir, output_dir='embeddings/v2', batch_size=64,
@@ -62,8 +74,10 @@ def extract_embeddings(selected_articles_path, images_dir, output_dir='embedding
     print(f'Extraction device: {device}; real images: {audit.image_available.sum()}/{len(audit)}', flush=True)
     image_name = 'openai/clip-vit-base-patch32'
     text_name = 'sentence-transformers/all-MiniLM-L6-v2'
-    vision = CLIPVisionModel.from_pretrained(image_name, revision=image_revision).to(device).eval()
-    processor = CLIPImageProcessor.from_pretrained(image_name, revision=image_revision, use_fast=False)
+    resolved_image_revision = resolve_model_revision(image_name, image_revision)
+    resolved_text_revision = resolve_model_revision(text_name, text_revision)
+    vision = CLIPVisionModel.from_pretrained(image_name, revision=resolved_image_revision).to(device).eval()
+    processor = CLIPImageProcessor.from_pretrained(image_name, revision=resolved_image_revision, use_fast=False)
     image_dim = vision.config.hidden_size
     image_dict = {key: torch.zeros(image_dim) for key in selected.article_id}
     available_ids = audit.loc[audit.image_available, 'article_id'].tolist()
@@ -78,11 +92,10 @@ def extract_embeddings(selected_articles_path, images_dir, output_dir='embedding
             vectors = torch.nn.functional.normalize(vision(pixel_values=pixels).pooler_output.float(), dim=-1).cpu()
             image_dict.update(zip(keys, vectors.unbind()))
             print(f'Image embeddings: {min(start + batch_size, len(available_ids))}/{len(available_ids)}', flush=True)
-    resolved_image_revision = getattr(vision.config, '_commit_hash', None)
     del vision
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
-    language = SentenceTransformer(text_name, revision=text_revision, device=device)
+    language = SentenceTransformer(text_name, revision=resolved_text_revision, device=device)
     text_dim = language.get_sentence_embedding_dimension()
     text_dict = {key: torch.zeros(text_dim) for key in selected.article_id}
     valid_text = selected.loc[selected.text_available.eq(True)]
@@ -105,7 +118,7 @@ def extract_embeddings(selected_articles_path, images_dir, output_dir='embedding
         'image_dim': image_dim, 'text_dim': text_dim, 'image_model': image_name, 'text_model': text_name,
         'image_revision_requested': image_revision, 'image_revision_resolved': resolved_image_revision,
         'text_revision_requested': text_revision,
-        'text_revision_resolved': getattr(language[0].auto_model.config, '_commit_hash', None),
+        'text_revision_resolved': resolved_text_revision,
         'image_feature': 'L2-normalized vision pooler_output', 'text_feature': 'L2-normalized sentence embedding',
         'packages': {name: importlib.metadata.version(name) for name in ['torch', 'transformers', 'sentence-transformers', 'Pillow']},
         'device': device,

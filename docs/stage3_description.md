@@ -2,9 +2,9 @@
 
 ## Trạng thái
 
-Đã sửa data loader, baseline, trainer, metric, hai protocol ablation và notebook. Đã chạy kiểm thử end-to-end trên dữ liệu nhỏ có embedding giả để kiểm tra luồng xử lý, **không xem kết quả đó là kết quả nghiên cứu**. Ba baseline không cần huấn luyện đã được đánh giá trên toàn bộ test của dữ liệu H&M v2 thật.
+Đã chạy run `20260920T085601Z_2c55ebb8` với tám baseline, seed 42/43/44 cho mô hình học và ablation. Manifest ghi `status: complete`, L=12, H=2, `log1p`; run dùng CPU trên 8.000 sản phẩm. Embedding v2 thật hiện đã có.
 
-Chưa chạy benchmark deep learning đầy đủ nhiều seed trên Kaggle và chưa có embedding ảnh thật v2. Vì vậy chưa thể kết luận multimodal tốt hơn time-series, hoặc giải pháp chịu thiếu modality có hiệu quả.
+Do 26 sản phẩm thiếu ảnh, MAE Stage 3 trên 8.000 sản phẩm không phải phép so sánh trực tiếp với các run Stage 4–5 trên 7.974 sản phẩm đủ ảnh/text. Baseline cố định đã được tính lại trên tập 7.974 sản phẩm ở phần dưới; các mô hình học Stage 3 vẫn được giữ như mốc bối cảnh, không chạy lại trong lượt đó.
 
 ## Data loader và sliding windows
 
@@ -185,7 +185,7 @@ Checkpoint optimizer state được lưu để truy vết; runner hiện chưa c
 
 ## Kết quả thực tế đã xác nhận
 
-Run `20260916T150005Z_ea67e16e` dùng toàn bộ 88.000 mẫu test v2, H=2, tương ứng 176.000 giá trị target. Đây là các baseline deterministic trên lượng bán gốc:
+Run `stage3_deterministic_baselines` (run ID: `20260916T150005Z_ea67e16e`) dùng toàn bộ 88.000 mẫu test v2, H=2, tương ứng 176.000 giá trị target. Đây là các baseline deterministic trên lượng bán gốc:
 
 | Model | MAE | RMSE | wMAPE (%) | sMAPE (%) |
 |---|---:|---:|---:|---:|
@@ -198,6 +198,19 @@ Run `20260916T150005Z_ea67e16e` dùng toàn bộ 88.000 mẫu test v2, H=2, tư�
 ![So sánh ba baseline đã chạy trên dữ liệu thật](figures/baseline_results_v2.png)
 
 **Hình 3.1.** So sánh bốn metric của ba baseline deterministic trên cùng tập test v2. Mỗi ô có trục riêng vì đơn vị/thang đo khác nhau; tất cả trục cột bắt đầu từ 0. Hình chưa có kết quả các mô hình học hoặc mô hình đề xuất. [Bản SVG](figures/baseline_results_v2.svg).
+
+### Đối chứng cùng tập sản phẩm với Giai đoạn 4–5
+
+Runner `src.pipeline.evaluate_matched_baselines` đã tính lại bốn quy tắc cố định trên đúng **7.974 sản phẩm** có đủ ảnh và văn bản, cùng 11 cửa sổ gốc test và H=2 (175.428 giá trị dự báo). `run_config.json` tại `results/matched-baselines-7974/` ghi `status: complete` và cohort SHA256 `4929fc52adfeea3aded83626c38d0e0caef2dc7e3e96f4fe6f1827bc235d1fc8`, trùng Giai đoạn 4–5. Không có mô hình nào được huấn luyện lại trong phép tính này.
+
+| Quy tắc | MAE | RMSE | wMAPE | Lịch sử dùng |
+|---|---:|---:|---:|---:|
+| Zero | 1,6658 | 12,1386 | 100,00% | 12 tuần |
+| Last value | 1,0163 | 7,1086 | 61,01% | 12 tuần |
+| Moving average 4 | 1,1685 | 7,4749 | 70,14% | 4/12 tuần |
+| Seasonal naive 52 | 8,5885 | 27,4664 | 515,57% | 52 tuần |
+
+Seasonal naive dùng tuần cùng kỳ năm trước, tức là được nhìn xa hơn cửa sổ L=12 của các mô hình còn lại; vì vậy đây là mốc tham khảo riêng. Kết quả Giai đoạn 3 trên 8.000 sản phẩm ở bảng trước chỉ có giá trị bối cảnh; để so trực tiếp với Giai đoạn 4–5, dùng bảng cùng 7.974 sản phẩm và hai đối chứng chuỗi đã huấn luyện trong run Giai đoạn 4 version 34.
 
 ## Cách chạy
 
@@ -223,11 +236,10 @@ Có thể đổi H=4 bằng `--pred-len 4`. Trước khi so sánh các horizon, 
 
 Trên Kaggle, dùng `notebooks/03_baselines.ipynb`, gắn đúng source/data/embedding v2. Kết quả ghi vào `/kaggle/working/results/v2`. Cell cuối tải archive của run vừa chạy.
 
-## Công việc còn lại ở Stage 4–5
+## Các điểm còn lại trước kết luận cuối
 
-1. Hoàn thành benchmark với embedding ảnh thật, đọc learning curves và kiểm tra ít nhất ba seed.
-2. Xây dựng Multimodal Transformer: projection riêng cho history/image/text, modality/type embedding và fusion.
-3. Thêm learnable mask token và modality dropout trong train; giữ riêng thí nghiệm zero-imputation làm đối chứng.
-4. Thêm missing-rate sweep, missing history có mask và các kiểu thiếu dữ liệu có chủ đích; dùng cùng mask giữa các phương pháp.
-5. Chỉ thêm alignment/contrastive loss khi đã có đối chứng fusion và dropout ổn định; cần ablation riêng cho từng thành phần.
-6. Attention weights dùng để minh họa cơ chế, không xem trực quan hóa là bằng chứng nhân quả về khả năng bù đắp.
+1. Archive gốc run chính Stage 4 đã được khôi phục với `run_config`, bảng test theo seed, dự báo và checkpoint đủ sáu cấu hình. Kết luận vẫn có điều kiện vì test đã được xem trong các vòng phát triển và một số mã nguồn hiện tại có hash khác lúc chạy version 21.
+2. Mẫu hiện có 8.000 sản phẩm, thấp hơn mục tiêu sơ bộ 10.000–15.000. Nếu mở rộng, phải tạo lại Stage 1, embedding và các run phụ thuộc; không ghép metric từ hai cohort.
+3. Tập test đã được xem qua nhiều vòng phát triển. Kết quả hiện tại phù hợp báo cáo tiến độ; xác nhận cuối cần một thiết kế đánh giá mới đã khóa trước.
+4. Alignment/contrastive loss chưa được triển khai. Đây là mở rộng có thể cân nhắc sau khi có giả thuyết cụ thể và ablation validation; không phải điều kiện để mô tả trung thực kết quả Stage 5.
+5. Attention weights có thể dùng minh họa, nhưng không chứng minh quan hệ nhân quả hay cơ chế bù đắp thông tin.

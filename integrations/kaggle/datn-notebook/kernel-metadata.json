@@ -11,18 +11,19 @@
   "enable_internet": true,
   "keywords": [],
   "dataset_sources": [
-    "alexnguyen147/hm-datn-source-code",
-    "alexnguyen147/hm-datn-source-v2",
-    "alexnguyen147/hm-datn-source-v2srcdata",
+    "alexnguyen147/hm-datn-source-combined-v1",
     "alexnguyen147/hm-embeddings-8k",
-    "alexnguyen147/hm-selected-articles-8k",
-    "alexnguyen147/hm-stage1-v2"
+    "alexnguyen147/hm-stage1-v2",
+    "alexnguyen147/hm-stage5-v33-checkpoints",
+    "alexnguyen147/hm-datn-stage4-v21-full-output",
+    "alexnguyen147/hm-datn-stage5-v35-predictions",
+    "alexnguyen147/hm-datn-temporal-folds-v1",
+    "alexnguyen147/hm-datn-coldstart-source-v1",
+    "alexnguyen147/hm-datn-coldstart-embeddings-v1"
   ],
   "kernel_sources": [],
   "competition_sources": [
     "h-and-m-personalized-fashion-recommendations"
   ],
-  "model_sources": [],
-  "docker_image": "gcr.io/kaggle-images/python@sha256:dafd4ce5668bbf1ad422e4c109e0f18c9623c3a7c7f48b0235f13142755c40b9",
-  "machine_shape": "None"
+  "model_sources": []
 }

@@ -1,0 +1,23 @@
+{
+  "id": "alexnguyen147/datn-notebook",
+  "id_no": 132020312,
+  "title": "DATN_Notebook",
+  "code_file": "datn-notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "alexnguyen147/hm-datn-report-evidence-v1",
+    "alexnguyen147/hm-stage1-v2",
+    "alexnguyen147/hm-embeddings-8k",
+    "alexnguyen147/hm-datn-stage4-v21-full-output",
+    "alexnguyen147/hm-stage5-v33-checkpoints"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

@@ -2,7 +2,7 @@
 
 ## Trạng thái và lỗi dữ liệu cũ
 
-Pipeline trích xuất đã được sửa, nhưng **embedding v2 từ ảnh thật chưa được tạo trong phiên làm việc local này**. Cần chạy `notebooks/02_MultiModal_Vector.ipynb` trên Kaggle, nơi có bộ ảnh H&M và các encoder.
+Embedding v2 đã được trích xuất trên Kaggle và lưu trong workspace local. Metadata ghi `validation: passed`, 8.000 vector text 384 chiều, 7.974 vector ảnh 768 chiều; `availability.csv` và validation report khớp với danh sách Stage 1. Tập có đủ cả ảnh và text gồm 7.974 sản phẩm. Lần extraction cho phép tỷ lệ thiếu ảnh thấp đã khai báo; vì vậy “passed” nghĩa là bundle hợp lệ theo policy đã lưu, không có nghĩa cả 8.000 sản phẩm đều có ảnh. Lần chạy được ghi bằng PyTorch CPU; đây là embedding extraction, không phải huấn luyện mô hình. Metadata của **bundle đã tạo** ghim commit text encoder, còn `image_revision_resolved` là `null`; hash embedding lưu để nhận diện đúng file hiện có, nhưng chưa đủ tái tạo chính xác encoder image từ revision bất biến. Mã extraction hiện tại đã sửa để resolve cả hai encoder sang commit bất biến **trước khi trích xuất trong một run mới**. Sửa mã không tự thay đổi metadata hoặc vector của bundle cũ.
 
 Kiểm tra bộ local cũ trước khi chuyển sang v2:
 
@@ -52,17 +52,17 @@ flowchart TD
     class X,R warning;
 ```
 
-*Sơ đồ mô tả pipeline đã có mã. Encoder thực tế vẫn phải được chạy lại trên Kaggle cho danh sách v2. 768d và 384d là hai không gian khác nhau, chưa có alignment học được.*
+*Sơ đồ mô tả pipeline đã được chạy trên danh sách v2. 768d và 384d là hai không gian khác nhau, chưa có alignment học được.*
 
 ## Workload Stage 2
 
 | Công việc | Khối lượng / đầu ra mong đợi | Trạng thái |
 |---|---|---|
-| Kiểm tra đường dẫn và xem ảnh | 10 ảnh minh họa, audit 8.000 sản phẩm | Mã đã có; chờ chạy trên Kaggle |
-| Trích xuất ảnh | Tối đa 8.000 vector 768d từ ảnh thật | Chờ chạy |
-| Trích xuất text | Tối đa 8.000 vector 384d theo text_available | Chờ chạy |
+| Kiểm tra đường dẫn và xem ảnh | 10 ảnh minh họa, audit 8.000 sản phẩm | Đã chạy |
+| Trích xuất ảnh | 7.974 vector 768d từ ảnh đọc được | Đã chạy; 26 sản phẩm thiếu ảnh |
+| Trích xuất text | 8.000 vector 384d theo text_available | Đã chạy |
 | Ghi provenance và độ phủ | Hash selected, embedding, availability; revision encoder | Mã đã có |
-| Kiểm định và đóng gói | metadata, audit, validation report và archive mới | Mã đã có; chờ kết quả thật |
+| Kiểm định và đóng gói | metadata, audit, validation report và archive mới | `validation: passed` |
 
 Với batch size 64 và mọi modality đều có sẵn, mỗi encoder xử lý **125 batch**. Đây là số batch tính từ 8.000 sản phẩm, không phải ước lượng thời gian GPU. Encoder chỉ cần trích xuất một lần cho cùng danh sách, văn bản và revision; các seed huấn luyện tái sử dụng cùng bộ embedding.
 

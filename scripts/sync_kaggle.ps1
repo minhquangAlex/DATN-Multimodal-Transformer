@@ -1,4 +1,7 @@
-param([ValidateSet('pull', 'save', 'status', 'output')][string]$Action = 'status')
+param(
+    [ValidateSet('pull', 'save', 'status', 'output')][string]$Action = 'status',
+    [ValidateRange(60, 43200)][int]$TimeoutSeconds = 7200
+)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $mirror = Join-Path $projectRoot 'integrations\kaggle\datn-notebook'
@@ -8,13 +11,14 @@ $bundle = (& python -c 'import certifi; print(certifi.where())').Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Cannot locate certifi certificate bundle.' }
 $env:REQUESTS_CA_BUNDLE = $bundle
 $env:SSL_CERT_FILE = $bundle
+$env:PYTHONIOENCODING = 'utf-8'
 switch ($Action) {
     'pull' {
         $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
         $download = Join-Path $projectRoot "integrations\kaggle\downloads\$stamp"
         & kaggle kernels pull $kernel -p $download -m
     }
-    'save' { & kaggle kernels push -p $mirror --no-run }
+    'save' { & kaggle kernels push -p $mirror -t $TimeoutSeconds }
     'status' { & kaggle kernels status $kernel }
     'output' {
         $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'

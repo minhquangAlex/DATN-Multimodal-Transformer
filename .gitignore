@@ -1,5 +1,8 @@
 __pycache__/
 .pytest_cache/
+pytest-cache-files-*
+_pytest_*
+kaggle_inspect/
 .test_runs/
 .history/
 .ipynb_checkpoints/
@@ -30,4 +33,16 @@ tmp/
 *.out
 *.synctex*
 *.toc
+*.lof
+*.lot
 *.xdv
+
+# Ảnh H&M tải cho demo: chỉ dùng cục bộ
+demo/images/
+
+# Báo cáo (LaTeX, PDF, hình) chỉ lưu cục bộ
+reports/
+
+# Artifact xác minh cục bộ và dữ liệu mô tả H&M (điều lệ cuộc thi không cho phân phối lại)
+reference/
+demo/descriptions_vi.json

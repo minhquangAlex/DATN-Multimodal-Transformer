@@ -1,64 +1,35 @@
-# Làm việc với VS Code và Kaggle — v2
+# Hướng dẫn chạy các giai đoạn trên Kaggle
 
-## Bộ file để đưa lên Kaggle
+Notebook tổng hợp riêng tư hiện ở [DATN_Notebook](https://www.kaggle.com/code/alexnguyen147/datn-notebook). Bản local và metadata nằm trong `integrations/kaggle/datn-notebook/`; lịch sử version, source dataset và lệnh đồng bộ được ghi tại [README tích hợp Kaggle](../integrations/kaggle/README.md).
 
-Trong workspace đã chuẩn bị:
+## Đầu vào
 
-- `artifacts/kaggle/source-v2.zip`: mã trong `src/`, notebook, requirements, tests và tài liệu v2.
-- `artifacts/kaggle/hm-stage1-v2.zip`: dữ liệu Stage 1 mới, bao gồm index, selected articles, lịch tuần, bảng tổng hợp và metadata.
-- `src.zip`: được cập nhật cùng mã nguồn mới để tương thích cách upload hiện tại.
+- Stage 1 v2: `selected_articles.csv`, `dataset_index.csv`, `stage1_summary.json`.
+- Embedding v2: `image/`, `text/`, `availability.csv`, `metadata.json`, validation report.
+- Source thống nhất: dataset Kaggle `alexnguyen147/hm-datn-source-combined-v1`.
+- Ảnh gốc cần thiết khi chạy lại Stage 2; checkpoint version 33 chỉ cần cho các cell follow-up tương ứng của Stage 5.
 
-Chỉ dùng hai archive hiện hành trong `artifacts/kaggle/`. Archive cũ và tạm đã được loại khỏi workspace để tránh upload nhầm hoặc tạo input nhập nhằng.
+Các input hiện tại đã được gắn vào notebook. Không chạy lại trích xuất hoặc huấn luyện chỉ để xem các metric đã lưu. Các cờ đều tắt mặc định; bật cờ chỉ khi chủ động tạo run mới. Kiểm tra accelerator thực tế trước khi dùng GPU.
 
-## 1. Tạo dataset input mới
+**Chạy lại để xem kết quả cũ:** notebook tổng hợp ở chế độ mặc định sẽ đọc bảng Stage 3, pilot và archive gốc Stage 4 version 21, checkpoint cùng lịch sử học Stage 5 version 33, rồi các bảng phân tích version 34–35. Dùng **Save & Run All** trên CPU khi chỉ cần trình bày. Các cell hiển thị metric cũ ghi run/version nguồn; việc chạy lại không tạo metric mới. Dataset source `hm-datn-source-combined-v1` chứa `reference/verified/` và manifest SHA256; dataset riêng tư `hm-datn-stage4-v21-full-output` cung cấp CSV test, dự báo, lịch sử học và checkpoint cho Stage 4; `hm-stage5-v33-checkpoints` cung cấp lịch sử học và checkpoint cho Stage 5.
 
-Upload archive source thành dataset source v2 và archive Stage 1 thành dataset H&M Stage 1 v2. Giữ nguyên cấu trúc trong archive. Input cho extraction phải có `selected_articles.csv` từ v2; input cho training phải có cả `dataset_index.csv` và `stage1_summary.json`.
+Archive gốc sáu mô hình Stage 4 version 21 có `run_config.json`, CSV test theo seed, 18 checkpoint và 18 tệp dự báo. Notebook kiểm SHA256 từng tệp theo `archive_manifest.json` trước khi hiển thị bảng hay vẽ biểu đồ. Dataset này chứa kết quả huấn luyện cũ; việc Save Version ở chế độ xem lại không tạo run huấn luyện mới.
 
-Đã dựng Stage 1 local nên không bắt buộc chạy notebook 01 lại trên Kaggle. Không sửa selected CSV hoặc index bằng Excel sau khi đóng gói vì sẽ thay đổi hash.
+Mục **Phân tích ghép cặp bổ sung** cần dataset riêng tư `alexnguyen147/hm-datn-stage5-v35-predictions`, chứa archive nguyên byte của dự báo Stage 5 version 35. Notebook kiểm hash archive và từng tệp, rồi tính lại 90 so sánh theo seed với dự báo gốc Stage 4. Bảng và hình là phân tích lại test lịch sử, không tạo một test độc lập hoặc huấn luyện mới; xem [protocol và kết quả](paired_evidence_v1.md).
 
-## 2. Chạy notebook 02 để tạo embedding
+## Các bước chạy
 
-Gắn source v2, Stage 1 v2, H&M competition. Bật GPU và Internet khi cần tải encoder. Dùng `notebooks/02_MultiModal_Vector.ipynb` mới.
+1. **Stage 1:** dùng `notebooks/01` hoặc hàm `src.pipeline.run_stage1_stage2`; tạo dữ liệu mới sẽ đổi hash và buộc chạy lại các bước phụ thuộc.
+2. **Stage 2:** dùng `notebooks/02_MultiModal_Vector.ipynb`; kiểm tra ảnh thật, availability và hash trước khi tải archive embedding về.
+3. **Stage 3:** dùng `notebooks/03_baselines.ipynb`; giữ cố định split, L=12, H=2 và `log1p` khi so sánh với các run hiện có.
+4. **Stage 4–5:** dùng notebook tổng hợp hoặc notebook riêng giai đoạn. Đối chiếu protocol/result docs trước khi chạy; full run tốn GPU và các metric test hiện tại đã được dùng trong quá trình phát triển.
 
-Notebook tự phát hiện thư mục khi chỉ có một bộ phù hợp. Nếu có nhiều bộ, đặt `CODE_ROOT_OVERRIDE`, `DATA_DIR_OVERRIDE`, `RAW_DATA_OVERRIDE` và/hoặc `IMAGES_DIR_OVERRIDE` bằng đường dẫn thực tế trong Input. Không dùng giả định `../raw_data` hay lấy file đầu tiên tìm được.
+Kaggle `Save & Run All` có thể chạy toàn notebook; các flag tắt không chạy các tác vụ train/extraction nhưng vẫn thực thi cell kiểm tra và hiển thị. Chỉ báo cáo run là hoàn tất khi manifest của nó ghi `status: complete`.
 
-Nếu môi trường thiếu dependencies, có thể chạy một cell cài đặt sau khi đã xác định CODE_ROOT:
-
-```python
-import subprocess, sys
-subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-r', str(CODE_ROOT/'requirements-extraction.txt')])
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\sync_kaggle.ps1 status
+powershell -ExecutionPolicy Bypass -File scripts\sync_kaggle.ps1 pull
+powershell -ExecutionPolicy Bypass -File scripts\sync_kaggle.ps1 save -TimeoutSeconds 3600
 ```
 
-Nếu đã import phiên bản thư viện khác trước khi cài, khởi động lại session/kernel trước khi chạy tiếp. Các requirements định nghĩa khoảng phiên bản tương thích; metadata ghi phiên bản thực tế và revision encoder để tái lập lần chạy.
-
-Xem 10 ảnh mẫu, kiểm tra audit rồi chạy extraction. Mặc định gặp ảnh thiếu/hỏng thì dừng để xử lý; không có fallback encode ảnh đen. Không tăng ngưỡng thiếu để che một đường dẫn ảnh sai.
-
-Tải **hm-embeddings-v2.zip** từ output vừa tạo. Archive phải chứa `image/`, `text/`, `metadata.json`, `availability.csv`, `image_audit.json`, `validation_report.json`.
-
-## 3. Chạy notebook 03
-
-Upload embedding mới thành dataset input mới, gắn cùng source v2 và Stage 1 v2. Mở `notebooks/03_baselines.ipynb`.
-
-Mặc định chạy 8 baseline, 3 seed cho các mô hình học, 30 epoch tối đa, patience 5. Bật retrained ablation để có thêm bảng huấn luyện lại từng tổ hợp. Việc dùng cùng full checkpoint dưới các tình huống missing đã được thực hiện tự động cho multimodal MLP.
-
-Để thử trước khi có embedding mới:
-
-```python
-MODELS = ['zero', 'last_value', 'moving_average', 'linear', 'mlp', 'lstm', 'transformer']
-RETRAINED_ABLATION = False
-```
-
-Đặt hai giá trị ngay trong cell cấu hình trước khi chạy các dòng giải quyết đường dẫn. Chế độ sales-only không nạp embedding.
-
-Kết quả nằm trong `/kaggle/working/results/v2/<run_id>/`. Download archive ở cell cuối, bao gồm config, checkpoint, dự đoán và các bảng đánh giá.
-
-## 4. Đưa kết quả về VS Code
-
-- Giải nén embedding vào `embeddings/v2/` sao cho đường dẫn cuối là `embeddings/v2/image/image_embeddings.pt` và `embeddings/v2/metadata.json`.
-- Giữ kết quả từng run trong một thư mục riêng; không trộn checkpoint/CSV giữa các seed hoặc phiên bản dữ liệu.
-- Chạy `python -m src.features.verify_embeddings` để kiểm định lại ở local.
-- Nếu đổi danh sách sản phẩm, nội dung text hoặc cách chia dữ liệu: tạo lại các artifact phụ thuộc và một run mới.
-
-## Phạm vi tự động hóa
-
-Mã, dữ liệu v2, kiểm thử và archive đã được chuẩn bị local. Việc upload dataset, bật GPU, chấp nhận điều khoản competition nếu tài khoản yêu cầu và chạy notebook trên tài khoản Kaggle do người dùng thực hiện. Chưa có kết quả trích xuất ảnh thật v2 hoặc benchmark deep learning đầy đủ trong lần sửa này.
+`save` tạo version mới và chạy notebook; không dùng lệnh đó để chỉ tải mã nếu không muốn khởi chạy. Xem [protocol Stage 4](stage4_description.md), [protocol Stage 5](stage5_final_protocol.md) và [kết quả Stage 5](stage5_final_results_v35.md).
