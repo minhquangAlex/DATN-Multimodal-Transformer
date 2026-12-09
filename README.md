@@ -13,7 +13,7 @@
 | 5 — Thiếu modality | Version 35 hoàn tất huấn luyện và đánh giá ba seed trên 7.974 sản phẩm. Dropout giảm mức suy giảm khi thiếu modality so với huấn luyện đủ modality; chưa chứng minh p=0,3 tốt hơn p=0,2 hoặc fusion tốt hơn sales-only. |
 | Mở rộng — Cold-start & Hệ thống minh họa | Khảo sát sản phẩm mới ra mắt (Kaggle version 55–56, đọc tập test một lần, 5 seed) cho thấy metadata giảm MAE log1p rõ rệt và Dropout theo nhóm giữ lợi thế khi mất metadata. Hệ thống minh họa cục bộ (`demo/`) khớp kết quả đã lưu với sai lệch tối đa `7.1e-08`. |
 
-Toàn bộ dữ liệu, mã nguồn và artifact đã hoàn tất cho báo cáo Đồ án tốt nghiệp tại `reports/final/main.pdf`. Archive kết quả Stage 4 đã đầy đủ; một số hash của mã nguồn hiện tại khác mã lúc chạy version 21. Tập test của bài toán warm-start (Stage 4–5) đã được dùng lại trong quá trình phát triển nên các so sánh ghép cặp ở phần này mang tính thăm dò, chưa phải xác nhận độc lập.
+Toàn bộ dữ liệu, mã nguồn và artifact đã hoàn tất của đồ án. Archive kết quả Stage 4 đã đầy đủ; một số hash của mã nguồn hiện tại khác mã lúc chạy version 21. Tập test của bài toán warm-start (Stage 4–5) đã được dùng lại trong quá trình phát triển nên các so sánh ghép cặp ở phần này mang tính thăm dò, chưa phải xác nhận độc lập.
 
 ## Bắt đầu
 
@@ -50,19 +50,10 @@ streamlit run demo/app.py
 - [Backtest hồi cứu theo ba mốc thời gian và pilot GPU](docs/temporal_backtest_protocol.md)
 - [Hướng dẫn Kaggle](docs/kaggle_workflow.md) và [đồng bộ notebook hiện tại](integrations/kaggle/README.md)
 - [Biên bản sửa pipeline v2](docs/revision_v2.md)
-- [Báo cáo Đồ án tốt nghiệp PDF](reports/final/main.pdf) và [source LaTeX](reports/final/main.tex)
-- [Báo cáo giữa kỳ PDF](reports/midterm/main.pdf) và [source LaTeX](reports/midterm/main.tex)
 
 ## Artifact và tái lập
 
 `processed_data/v2/`, `embeddings/v2/` và `results/` chứa dữ liệu cùng kết quả thí nghiệm; không ghép file có hash khác nhau. Mỗi run chính thức cần có `run_config.json` với `status: complete`. Bảng và hình báo cáo phải dẫn về run, seed và protocol cụ thể.
-
-Máy cần XeLaTeX/latexmk để sinh và biên dịch lại báo cáo:
-
-```bash
-python scripts/build_expanded_40page_thesis.py
-latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd reports/final/main.tex
-```
 
 ## Cấu trúc thư mục
 
@@ -75,7 +66,6 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error -cd reports/final/main.
 | `processed_data/v2/`, `embeddings/v2/` | Artifact dữ liệu đầu vào đã kiểm định. |
 | `results/` | Kết quả từng run, manifest và các lần tải từ Kaggle. |
 | `docs/` | Workflow, protocol và mô tả kết quả theo giai đoạn. |
-| `reports/` | Báo cáo LaTeX/PDF. |
 | `scripts/`, `tests/` | Script đóng gói/đồng bộ và kiểm tra source. |
 
 Giao dịch quan sát là đại diện cho lượng bán theo sản phẩm–tuần; dữ liệu hiện dùng không có tồn kho để suy ra toàn bộ nhu cầu tiềm ẩn.
