@@ -46,3 +46,10 @@ reports/
 # Artifact xác minh cục bộ và dữ liệu mô tả H&M (điều lệ cuộc thi không cho phân phối lại)
 reference/
 demo/descriptions_vi.json
+
+# Cấu hình công cụ hỗ trợ lập trình, chỉ dùng cục bộ
+.claude/
+.codex/
+AGENTS.md
+custom-skills/
+docs/subagent_workflow.md
